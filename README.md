@@ -28,7 +28,7 @@
 
 ## Story missions
 
-The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
+The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Your Loadout primary gun comes with you into every story level, so Armory upgrades count. Enemy health and damage each grow with the square root of the level boost (so a fight is about 7.5% harder per level overall), and enemies only shoot from where you can see them, except snipers, who show a red laser first. After dying in an objective mission you come back near the objective, and Kabir and Veer get back up after 7 seconds. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
 
 ## Play on a laptop
 
