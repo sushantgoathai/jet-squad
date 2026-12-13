@@ -107,6 +107,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .sitem .btn{min-height:36px;padding:6px 12px;font-size:14px}
 .shopnote{color:var(--muted);font-size:13px;margin:0 0 8px}
 .lv .st{font-size:12px;letter-spacing:1px;color:#ffd23f}
+.lv .pw{font-family:var(--f-display);font-size:11px;font-weight:600;letter-spacing:.06em;color:#9fb0c9}
+.lv .pw.all{color:#7ee0a0}
 .savebox{display:flex;flex-direction:column;gap:6px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .savebox span{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .savebox textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px;font:12px ui-monospace,Menlo,monospace;resize:vertical;-webkit-user-select:text;user-select:text}
@@ -498,7 +500,7 @@ function startGame(diff) {
   online = false;
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
-  bullets = []; parts = []; feed = []; grenades = []; booms = []; guns = []; mines = []; scopeOn = false; scopeK = 1; isHost = false;
+  bullets = []; parts = []; feed = []; grenades = []; booms = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
   roundT = 0; streakBanner.t = 0; modeName = 'Quick battle';
   player = dressPlayer(mkEnt('You', '#ffd700', false));
   ents = [player,
@@ -1109,7 +1111,7 @@ function fillPauseStats() {
   const acc = player.shots ? Math.round(100 * (player.hitsLanded || 0) / player.shots) : 0;
   const L = storyMode ? curL() : null;
   const mode = storyMode ? (SPECIAL ? SPECIAL.name : 'Level ' + (currentLevel + 1) + ' · ' + L.name) : online ? (onlineMode === 'team' ? 'Online team match' : onlineMode === 'ctf' ? 'Online capture the flag' : 'Online match') : (modeName || 'Quick battle');
-  const obj = storyMode ? SPECIAL ? SPECIAL.sub() : (L.boss ? 'Destroy ' + L.bossName : (wv.defeated + ' / ' + L.target + ' enemies')) : online && onlineMode === 'ctf' ? 'Flags: Blue ' + netCaps.A + ' – ' + netCaps.B + ' Red · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'Blue ' + teamScore.A + ' – ' + teamScore.B + ' Red · first to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT;
+  const obj = storyMode ? SPECIAL ? SPECIAL.sub() : (L.boss ? 'Destroy ' + L.bossName : storyMission() ? storyMission().hud() : (wv.defeated + ' / ' + L.target + ' enemies')) : online && onlineMode === 'ctf' ? 'Flags: Blue ' + netCaps.A + ' – ' + netCaps.B + ' Red · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'Blue ' + teamScore.A + ' – ' + teamScore.B + ' Red · first to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT;
   const cells = [['Mission', mode], ['Objective', obj], ['Time', fmtTime(roundT)], ['Kills', player.kills], ['Deaths', player.deaths], ['Accuracy', acc + '%'], ['Grenades', player.nades]];
   el.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
 }
@@ -1165,13 +1167,14 @@ function watchFps(dt) {
 }
 
 // ====================== Progress: stars, scores, coins, shop, save codes ======================
-const PROG_DEFAULT = {up: {g: {}, armor: 0, nade: 0}, seen: {}, tut: 0, stars: {}, best: {}, coins: 0, owned: {color_gold: 1, helm_classic: 1, skin_std: 1}, equip: {color: 'color_gold', helm: 'helm_classic', skin: 'skin_std'}, survival: 0};
+const PROG_DEFAULT = {up: {g: {}, armor: 0, nade: 0}, seen: {}, tut: 0, stars: {}, best: {}, pow: {}, coins: 0, owned: {color_gold: 1, helm_classic: 1, skin_std: 1}, equip: {color: 'color_gold', helm: 'helm_classic', skin: 'skin_std'}, survival: 0};
 let PROG = JSON.parse(JSON.stringify(PROG_DEFAULT));
 function loadProg(raw) {
   const p = JSON.parse(JSON.stringify(PROG_DEFAULT));
   if (raw && typeof raw === 'object') {
     if (raw.stars && typeof raw.stars === 'object') for (const k in raw.stars) { const i = +k; if (i >= 0 && i < 64) p.stars[i] = clamp(raw.stars[k] | 0, 0, 3); }
     if (raw.best && typeof raw.best === 'object') for (const k in raw.best) { const i = +k, b = raw.best[k]; if (i >= 0 && i < 64 && b && typeof b === 'object') p.best[i] = {time: clamp(+b.time || 0, 0, 36000), score: clamp(+b.score || 0, 0, 1e7) | 0}; }
+    if (raw.pow && typeof raw.pow === 'object') for (const k in raw.pow) { const i = +k; if (i >= 0 && i < 64 && (raw.pow[k] | 0) > 0) p.pow[i] = clamp(raw.pow[k] | 0, 0, 3); }
     if (raw.seen && typeof raw.seen === 'object') for (const k of ['prologue', 'lanka', 'asura', 'ending']) if (raw.seen[k]) p.seen[k] = 1;
     p.tut = raw.tut ? 1 : 0;
     if (raw.up && typeof raw.up === 'object') {
@@ -1488,7 +1491,7 @@ function startMode(key) {
   SPECIAL = MODES[key](); SPECIAL_KEY = key; modeName = SPECIAL.name;
   const map = getModeMap(SPECIAL); applyMap(map);
   D = modeD(.2);
-  bullets = []; parts = []; feed = []; grenades = []; booms = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = [];
+  bullets = []; parts = []; feed = []; grenades = []; booms = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = []; MISSION = null; CAPTIVES = [];
   player = dressPlayer(mkEnt('You', '#ffd700', false)); player.team = 'A';
   player.loadout = [0, randomDrop(-1)]; roundT = 0; streakBanner.t = 0;
   ents = [player]; wv = {spawned: 0, defeated: 0, n: 0, timer: 3.8, seq: 0}; zoneIdx = 0; zoneShown = -1;
@@ -1556,7 +1559,7 @@ function updateMovers(dt) {
     }
     p.x = nx;
     // anyone the platform runs into is pushed aside, or lifted on top / dropped below, never into rock
-    for (const e of ents) if (!e.dead && !e.remote && e.x < p.x + p.w && e.x + e.w > p.x && e.y < p.y + p.h && e.y + e.h > p.y) {
+    for (const e of ents) if (!e.dead && !e.remote && !e.obj && !e.mini && e.x < p.x + p.w && e.x + e.w > p.x && e.y < p.y + p.h && e.y + e.h > p.y) {
       const nx = dx > 0 ? p.x + p.w : p.x - e.w;
       if (!gridBox(nx, e.y, e.w, e.h)) e.x = nx;
       else if (!gridBox(e.x, p.y - e.h, e.w, e.h)) { e.y = p.y - e.h; e.vy = Math.min(0, e.vy); }
@@ -1571,7 +1574,7 @@ function boxSolidExcept(x, y, w, h, skip) {
 }
 function updatePads() {
   for (const pd of PADS) for (const e of ents) {
-    if (e.dead || e.remote || e.vy < -200) continue;
+    if (e.dead || e.remote || e.obj || e.mini || e.vy < -200) continue;
     if (Math.abs(e.x + 12 - pd.x) < 26 && Math.abs(e.y + e.h - pd.y) < 12) {
       e.vy = -1000; e.boost = .45; e.onGround = false; sfx('pad', pd.x, pd.y);
       for (let k = 0; k < 8; k++) addPart(pd.x + rnd(-14, 14), pd.y - 4, rnd(-40, 40), rnd(-260, -120), rnd(.3, .5), '#7df9ff', rnd(2, 4), 0, 'glow');
@@ -2162,6 +2165,7 @@ function hit(e, dmg, owner, b) {
   if (e.hp <= 0) die(e, owner);
 }
 function die(e, killer) {
+  if (e.obj) { if (!e.dead) objDie(e, killer); return; }
   e.dead = true; e.respawn = 3; e.thr = false;
   if (e === player) { player.killedBy = killer && killer !== e ? {name: killer.name, wi: killer.wi, color: killer.color} : null; }
   dropOnDeath(e);
@@ -2187,7 +2191,8 @@ function die(e, killer) {
     else if (storyMode) {
       const L = STORY[currentLevel];
       if (e.isBoss) { if (killer === player) levelComplete(); }
-      else if (e.isBot) { wv.defeated++; if (!L.boss && wv.defeated >= L.target) levelComplete(); }
+      else if (e.ally) { if (MISSION && MISSION.allyDown) MISSION.allyDown(e); }
+      else if (e.isBot) { wv.defeated++; if (!L.boss && wv.defeated >= L.target) targetReached(); }
     }
     else if (killer && killer.kills >= KILL_LIMIT) endGame(killer);
   }
@@ -2472,9 +2477,11 @@ function update(dt) {
 
   for (const e of ents) {
     if (e.remote) { updateRemote(e, dt); continue; }
+    if (e.obj) continue;
     if (e.dead) { if (!e.isBoss) { e.respawn -= dt; if (e.respawn <= 0) { if (storyMode && e !== player && !(SPECIAL && SPECIAL.respawn)) e.gone = true; else spawnEnt(e, SPECIAL && SPECIAL.spawnFor ? SPECIAL.spawnFor(e) : e === player && ZONES ? ZONES[Math.min(zoneIdx, ZONES.length - 1)].start : undefined); } } continue; }
     e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
     if (e.reload > 0) { e.reload -= dt; if (e.reload <= 0) { e.reload = 0; e.ammo[e.reloadW] = magOf(e, e.reloadW); } }
+    if (e.bossType === 'vimana') { vimanaUpdate(e, dt); continue; }
     const inp = e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
     applyInput(e, inp, dt);
     if (!e.isBoss) regenHealth(e, dt);
@@ -2519,7 +2526,7 @@ function update(dt) {
   for (const pk of pickups) {
     if (pk.cd > 0) { pk.cd -= dt; continue; }
     for (const e of ents) {
-      if (e.remote || e.dead || e.isBoss || Math.hypot(e.x + 12 - pk.x, e.y + 22 - pk.y) > 30) continue;
+      if (e.remote || e.dead || e.isBoss || e.obj || Math.hypot(e.x + 12 - pk.x, e.y + 22 - pk.y) > 30) continue;
       if (pk.type === 'health') { if (e.hp >= 100) continue; e.hp = Math.min(100, e.hp + 40); }
       else if (pk.type === 'nade') { if ((e.nades || 0) >= 5) continue; e.nades = (e.nades || 0) + 1; }
       else { e.ammo = WEAPONS.map((w, i) => magOf(e, i)); e.reload = 0; }
@@ -2529,6 +2536,7 @@ function update(dt) {
 
   if (TERR) { updateMovers(dt); updatePads(); }
   updateGuns(dt); updateMines(dt); if (online) updateNetFlags(dt);
+  if (storyMode && !SPECIAL && state === 'play' && !completing) { updateCaptives(dt); if (MISSION) MISSION.update(dt); }
   for (const e of ents) if (e.mineCd > 0) e.mineCd -= dt;
   if (storyMode) {
     if (SPECIAL && SPECIAL.update && !completing) SPECIAL.update(dt);
@@ -2879,6 +2887,8 @@ let shake = 0;
 
 function drawEnt(e) {
   if (e.dead) return;
+  if (e.obj) { drawObjEnt(e); return; }
+  if (e.mini) { drawMiniBoss(e); return; }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2, d = e.dir;
   if (e.onGround) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, e.y + e.h + 1, 14 * (e.sc || 1), 3.5 * (e.sc || 1), 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.save(); ctx.translate(cx, cy);
@@ -2997,6 +3007,7 @@ function render() {
   }
   drawDrops();
   drawMines();
+  if (storyMode && !SPECIAL) drawMission();
   drawGuns();
   drawGrenades();
   drawFlags();
@@ -3121,6 +3132,7 @@ function drawMinimap(x, y, u, maxW) {
     const r = e === player ? 3.2 * u : e.isBoss ? 4 * u : 2.6 * u;
     ctx.fillRect(x + (e.x + e.w / 2) * sx - r / 2, y + (e.y + e.h / 2) * sy - r / 2, r, r);
   }
+  if (storyMode && !SPECIAL) for (const p of missionPoints()) { ctx.fillStyle = p.pow ? '#7ee0a0' : '#ffd23f'; ctx.beginPath(); ctx.arc(x + p.x * sx, y + p.y * sy, 3 * u, 0, Math.PI * 2); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
   ctx.strokeRect(x + cam.x * sx, y + cam.y * sy, (W / zoom) * sx, (H / zoom) * sy);
 }
@@ -3259,15 +3271,16 @@ function drawHud() {
   if (storyMode) {
     const L = curL(), boss = ents.find(e => e.isBoss);
     // ---- mission pill: level, name, objective progress
-    const pw = Math.min(W * .46, 360 * u), px = W / 2 - pw / 2, py = inset.t + 8 * u, ph = 36 * u;
+    const SM = storyMission();
+    const pw = Math.min(W * (SM ? .56 : .46), (SM ? 440 : 360) * u), px = W / 2 - pw / 2, py = inset.t + 8 * u, ph = 36 * u;
     glass(px, py, pw, ph, ph / 2, 'rgba(255,179,71,.35)');
     rrPath(px + 4 * u, py + 4 * u, 44 * u, ph - 8 * u, (ph - 8 * u) / 2); ctx.fillStyle = L.boss ? '#e5484d' : '#ffb347'; ctx.fill();
     hudText(L.boss ? 'BOSS' : SPECIAL ? SPECIAL.badge : 'LV ' + (currentLevel + 1), px + 26 * u, py + ph / 2 + 5 * u, 13 * u, L.boss ? '#fff' : '#1b1f2b', 'center');
     hudText(L.name.toUpperCase(), px + 58 * u, py + 15 * u, 13 * u, '#fff', 'left');
     const target = L.target || 1, done = Math.min(target, wv.defeated);
-    const sub = SPECIAL ? SPECIAL.sub() : L.boss ? 'Destroy ' + L.bossName : ZONES ? 'Zone ' + (zoneIdx + 1) + '/' + ZONES.length + ' · ' + (target - done) + ' enemies left' : 'Wave ' + wv.n + ' · ' + done + '/' + target + ' defeated';
+    const sub = SPECIAL ? SPECIAL.sub() : L.boss ? 'Destroy ' + L.bossName : SM ? SM.hud() : ZONES ? 'Zone ' + (zoneIdx + 1) + '/' + ZONES.length + ' · ' + (target - done) + ' enemies left' : 'Wave ' + wv.n + ' · ' + done + '/' + target + ' defeated';
     hudText(sub, px + 58 * u, py + 29 * u, 11 * u, '#aab6d3', 'left', 600);
-    const pfrac = SPECIAL ? (SPECIAL.progress ? SPECIAL.progress() : null) : done / target;
+    const pfrac = SPECIAL ? (SPECIAL.progress ? SPECIAL.progress() : null) : SM ? SM.frac() : done / target;
     if (!L.boss && pfrac !== null) { const pbw = pw * .22; rrPath(px + pw - pbw - 14 * u, py + ph / 2 - 3 * u, pbw, 6 * u, 3); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill(); rrPath(px + pw - pbw - 14 * u, py + ph / 2 - 3 * u, pbw * clamp(pfrac, 0, 1), 6 * u, 3); ctx.fillStyle = '#7ee0a0'; ctx.fill(); }
     feedY = py + ph + 18 * u;
     if (boss && !boss.dead) {
@@ -3279,8 +3292,8 @@ function drawHud() {
     }
     if (SET.mini) drawMinimap(x0, below, u);
     // off-screen enemy arrows
-    for (const e of ents) {
-      if (e === player || e.dead || e.dormant) continue;
+    for (const e of ents.concat(missionPoints().map(p => ({x: p.x - 12, y: p.y - 22, w: 24, h: 44, color: p.pow ? '#7ee0a0' : '#ffd23f', goal: true})))) {
+      if (e === player || e.dead || e.dormant || e.obj) continue;
       const ex = (e.x + e.w / 2 - cam.x) * zoom, ey = (e.y + e.h / 2 - cam.y) * zoom;
       if (ex > 0 && ex < W && ey > 0 && ey < H) continue;
       const a = Math.atan2(ey - H / 2, ex - W / 2), co = Math.cos(a), si = Math.sin(a);
@@ -4810,6 +4823,8 @@ function missionBrief(i, L, map) {
     text = 'Level ' + n + ', ' + L.name + '. Clear ' + L.target + ' enemies. ' + (gs === 1 ? 'They will come at you one by one.' : 'They will attack in groups of up to ' + gs + '.');
     objs.push('Defeat ' + L.target + ' enemies', gs === 1 ? 'Enemies arrive one by one' : 'Groups of up to ' + gs + ' together' + (i >= 10 ? ', and new groups arrive before the last is down' : ''));
   }
+  if (L.mission) { const mb = missionBriefFor(i, L); title = mb.title; big = mb.big; text = mb.text; objs.length = 0; objs.push(...mb.objs); }
+  if (!L.boss && powLevels().includes(i)) { const got = (PROG.pow && PROG.pow[i]) | 0, left = POW_PER_LEVEL - ((got & 1) + ((got >> 1) & 1)); if (left) objs.push(left + ' hidden prisoner' + (left > 1 ? 's' : '') + ' to free here for a bonus'); }
   if (haz) objs.push(haz + ' floor: do not touch it');
   if (i > 0) objs.push('Enemy strength +' + Math.round((storyK(i) - 1) * 100) + '% (every level is 7.5% harder). Upgrade your guns in the Armory');
   objs.push('Weapon drop: ' + gun + '. Airdrops bring more guns');
@@ -4855,24 +4870,26 @@ function spawnBossBullet(b, x, y, ang, spd, dmg) {
   bullets.push({x:x, y:y, vx:Math.cos(ang) * spd, vy:Math.sin(ang) * spd, dmg:dmg * (b.dmgK || 1), owner:b, life:3, col:'#ff5b5b', lw:4, px:x, py:y});
 }
 function bossInput(b, dt) {
+  if (b.mini) return miniInput(b, dt);
   b.fuel = 100;
   const ai = b.ai, inp = {mx:0, thrust:false, fire:false, aim:b.aim};
   const t = player && !player.dead ? player : null;
   if (!t) { inp.thrust = b.vy > 60; return inp; }
   const cx = b.x + b.w / 2, cy = b.y + b.h * .35, tx = t.x + 12, ty = t.y + 22, dx = tx - cx, dy = ty - cy, d = Math.hypot(dx, dy), ideal = Math.atan2(dy, dx);
-  const rage = b.hp < b.maxhp * .5;
+  const rage = b.hp < b.maxhp * .5, phase = bossPhase(b);
   inp.aim = turn(b.aim, ideal, 6 * dt);
   inp.mx = (d < 380 ? -Math.sign(dx) : d > 700 ? Math.sign(dx) : Math.sin(time * .8) * .6) * (rage ? 1 : .8);
   inp.thrust = cy > ty - 150 && b.vy > -170;
   ai.atk -= dt;
   if (ai.atk <= 0) {
-    ai.atk = rage ? 1.5 : 2.3;
-    const pats = rage ? [0, 1, 2, 1] : [0, 1];
+    ai.atk = phase === 3 ? 1.05 : rage ? 1.5 : 2.3;
+    const pats = phase === 3 ? [0, 3, 1, 2] : rage ? [0, 1, 2, 1] : [0, 1];
     ai.pat = (ai.pat + 1) % pats.length;
     const p = pats[ai.pat];
     if (p === 0) { for (let k = -4; k <= 4; k++) spawnBossBullet(b, cx, cy, ideal + k * .1, 520, 8); }
     else if (p === 1) { ai.burst = 6; ai.burstT = 0; }
-    else { for (let k = 0; k < 16; k++) spawnBossBullet(b, cx, cy, k * Math.PI / 8, 400, 8); }
+    else if (p === 2) { for (let k = 0; k < 16; k++) spawnBossBullet(b, cx, cy, k * Math.PI / 8, 400, 8); }
+    else { for (let k = 0; k < 24; k++) spawnBossBullet(b, cx, cy, k * Math.PI / 12 + time, 330, 7); for (let k = -2; k <= 2; k++) spawnBossBullet(b, cx, cy, ideal + k * .07, 760, 9); }
   }
   if (ai.burst > 0) { ai.burstT -= dt; if (ai.burstT <= 0) { spawnBossBullet(b, cx, cy, ideal + rnd(-.06, .06), 700, 9); ai.burst--; ai.burstT = .12; } }
   return inp;
@@ -4910,7 +4927,8 @@ function minionsAlive() { return ents.filter(e => e.isBot && !e.isBoss && !e.dea
 function updateWaves(dt) {
   if (completing || state !== 'play' || ZONES || (SPECIAL && !SPECIAL.waves)) return;
   const i = SPECIAL ? SPECIAL.lvl() : currentLevel, L = curL();
-  const remaining = (L.boss || L.endless) ? 99 : L.target - wv.spawned;
+  const SM = storyMission();
+  const remaining = (L.boss || L.endless || (SM && SM.endless)) ? 99 : L.target - wv.spawned;
   if (remaining <= 0) return;
   const gate = i >= 10 ? 1 : 0;                           // from level 11 the next group arrives before the last one is cleared
   if (minionsAlive() > gate) { wv.timer = Math.max(wv.timer, Math.max(1.2, 3 - i * .1)); return; }
@@ -4929,7 +4947,7 @@ function updateWaves(dt) {
   const k = i / (STORY.length - 1);
   group.forEach(sp => {
     const [n, c] = NAMES[wv.seq++ % NAMES.length];
-    const be = mkEnt(n, c, true); be.maxhp = Math.round(80 * (SPECIAL ? 1 + 1.1 * k : STORYK)); be.nades = i < 2 ? 0 : i < 9 ? 1 : 2; armBot(be, botGunFor(i));
+    const be = mkEnt(n, c, true); be.maxhp = Math.round(80 * (SPECIAL ? 1 + 1.1 * k : STORYK)); be.nades = i < 2 ? 0 : i < 9 ? 1 : 2; armBot(be, SM && SM.type === 'snipers' ? (Math.random() < .6 ? 10 : 14) : botGunFor(i));
     ents.push(be); spawnEnt(be, sp);
   });
   wv.spawned += size;
@@ -4981,18 +4999,422 @@ function drawDrops() {
   }
 }
 
+// ====================== Story missions (escort, rescue, towers, defend, defuse, allies, extraction), prisoners, mini-bosses ======================
+const MISSIONS = {
+  1: {type: 'escort', what: 'supply cart', speed: 80},
+  2: {type: 'rescue', n: 5, who: 'pilgrim', time: 160},
+  3: {type: 'towers', n: 3},
+  4: {type: 'mini', boss: 'rath'},
+  6: {type: 'snipers'},
+  7: {type: 'defend', time: 90},
+  8: {type: 'defuse', n: 3, time: 150},
+  10: {type: 'allies', n: 2},
+  11: {type: 'rescue', n: 6, who: 'prisoner'},
+  12: {type: 'towers', n: 4},
+  13: {type: 'escort', what: 'Soma cart', speed: 75},
+  14: {type: 'mini', boss: 'vimana'},
+  15: {type: 'extract', time: 120},
+  17: {type: 'rescue', n: 8, who: 'prisoner'}
+};
+STORY.forEach((L, i) => { if (MISSIONS[i]) L.mission = MISSIONS[i]; });
+const MINI = {rath: {name: 'Rath Walker', hp: 500, col: '#b5651d'}, vimana: {name: 'Vimana Gunship', hp: 450, col: '#d4af37'}};
+const POW_PER_LEVEL = 2;
+const powLevels = () => STORY.map((L, i) => i).filter(i => !STORY[i].boss);
+const powTotal = () => powLevels().length * POW_PER_LEVEL;
+const powFreed = () => powLevels().reduce((a, i) => a + ((PROG.pow && PROG.pow[i]) & 1) + (((PROG.pow && PROG.pow[i]) >> 1) & 1), 0);
+let MISSION = null, CAPTIVES = [];
+
+function fmtClock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function groundBelow(x, y0, maxD) { for (let y = Math.max(0, y0); y < Math.min(WORLD_H, y0 + maxD); y += 6) if (solidAt(x, y)) return y; return null; }
+// n spawn points spread along the map, kept away from where the player starts
+function spreadSpots(n, avoidX, minGap) {
+  const S = spawns.slice().sort((a, b) => a.x - b.x), out = [];
+  if (!S.length) return out;
+  for (let k = 0; k < n; k++) {
+    const want = WORLD_W * (k + .6) / (n + .2);
+    let best = null, bd = 1e9;
+    for (const s of S) { if (out.includes(s) || Math.abs(s.x - avoidX) < (minGap || 500)) continue; const d = Math.abs(s.x - want); if (d < bd) { bd = d; best = s; } }
+    out.push(best || S[(k * 7) % S.length]);
+  }
+  return out;
+}
+function mkObj(name, color, team, hp, w, h) {
+  const o = mkEnt(name, color, false); o.obj = true; o.isBot = false; o.team = team; o.maxhp = o.hp = Math.round(hp); o.w = w; o.h = h; o.shield = 0; o.loadout = [0];
+  return o;
+}
+function missionFail(why) {
+  if (completing || state !== 'play') return;
+  completing = true; sfx('lose'); buzz([60, 40, 120]);
+  const i = currentLevel;
+  showDialogBox([{speaker: 'Commander Meera', text: why + ' Regroup, Arjun. We go again.'}], () => startLevel(i, true));
+}
+function targetReached() {
+  if (!MISSION || MISSION.type === 'snipers' || MISSION.type === 'allies') return levelComplete();
+  if (MISSION.type === 'mini') { if (!MISSION.spawned) spawnMini(MISSION.cfg.boss); return; }
+  MISSION.cleared = true;   // the objective decides when the level ends
+}
+
+// ---- captives: pilgrims and prisoners for rescue missions, plus 2 hidden prisoners in every normal level ----
+function addCaptive(s, kind, powBit) { CAPTIVES.push({x: s.x + 12, y: s.y + 44, kind, powBit, prog: 0, freed: false, t: 0}); }
+function placePOWs(i) {
+  if (STORY[i].boss) return;
+  const have = (PROG.pow && PROG.pow[i]) | 0, spots = spreadSpots(2, player.x, 700).reverse();
+  spots.forEach((s, k) => { if (s && !(have & (1 << k))) addCaptive(s, 'pow', k); });
+}
+const POW_REWARDS = ['coins', 'health', 'nade', 'ammo'];
+function freeCaptive(c) {
+  c.freed = true; c.t = 0; sfx('pickup'); buzz(25);
+  for (let k = 0; k < 18; k++) addPart(c.x, c.y - 20, rnd(-160, 160), rnd(-260, -40), rnd(.4, .8), k % 2 ? '#ffd23f' : '#7ee0a0', rnd(2, 4), 500, 'glow');
+  if (c.kind === 'pow') {
+    PROG.pow = PROG.pow || {}; PROG.pow[currentLevel] = (PROG.pow[currentLevel] | 0) | (1 << c.powBit); saveProg();
+    const r = POW_REWARDS[(currentLevel + c.powBit) % POW_REWARDS.length];
+    let what = '';
+    if (r === 'coins') { addCoins(25); what = '+25 coins'; }
+    else if (r === 'health') { player.hp = 100; what = 'Full health'; }
+    else if (r === 'nade') { player.nades = (player.nades || 0) + 1; what = '+1 grenade'; }
+    else { player.ammo = WEAPONS.map((w, i) => magOf(player, i)); player.reload = 0; what = 'Ammo refilled'; }
+    addCoins(10);
+    showToast('PRISONER FREED · ' + what.toUpperCase(), 2.6, 'Prisoners freed: ' + powFreed() + ' / ' + powTotal());
+  } else showToast((c.kind === 'pilgrim' ? 'PILGRIM' : 'PRISONER') + ' FREED', 1.8, MISSION ? MISSION.hud() : '');
+}
+function updateCaptives(dt) {
+  for (const c of CAPTIVES) {
+    if (c.freed) { c.t += dt; continue; }
+    const near = player && !player.dead && Math.abs(player.x + 12 - c.x) < 46 && Math.abs(player.y + 44 - c.y) < 56;
+    c.prog = near ? c.prog + dt : Math.max(0, c.prog - dt * .5);
+    if (c.prog >= 1) freeCaptive(c);
+  }
+  CAPTIVES = CAPTIVES.filter(c => !c.freed || c.t < 2.5);
+}
+function drawCaptive(c) {
+  const x = c.x, y = c.y, a = c.freed ? clamp(1 - c.t / 2.5, 0, 1) : 1, d = c.freed ? c.t * 60 : 0;
+  ctx.globalAlpha = a;
+  const robe = c.kind === 'pilgrim' ? '#f0a43a' : c.kind === 'pow' ? '#7f8c5a' : '#8a8f9c';
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 13, 3, 0, 0, Math.PI * 2); ctx.fill();
+  if (!c.freed) {
+    // kneeling, hands tied to a post
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x + 9, y - 40, 5, 40);
+    ctx.fillStyle = robe; rrPath(x - 9, y - 22, 18, 20, 6); ctx.fill();
+    ctx.fillStyle = '#f0c9a4'; ctx.beginPath(); ctx.arc(x, y - 28, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d9c38a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 4, y - 14); ctx.lineTo(x + 11, y - 18); ctx.moveTo(x + 4, y - 10); ctx.lineTo(x + 11, y - 12); ctx.stroke();
+    if (c.kind === 'pilgrim') { ctx.fillStyle = '#fff3c4'; ctx.fillRect(x - 7, y - 36, 14, 3); }
+    // prompt and progress ring
+    const bob = Math.sin(time * 4 + x) * 3;
+    ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 12px Rajdhani, system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(c.prog > 0 ? 'FREEING…' : c.kind === 'pow' ? 'HELP!' : 'FREE ME', x, y - 50 + bob);
+    if (c.prog > 0) { ctx.strokeStyle = '#7ee0a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 28, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(c.prog, 0, 1)); ctx.stroke(); }
+  } else {
+    // freed: stands up, waves and runs off to safety
+    ctx.fillStyle = robe; rrPath(x - 8 - d, y - 34, 16, 32, 6); ctx.fill();
+    ctx.fillStyle = '#f0c9a4'; ctx.beginPath(); ctx.arc(x - d, y - 40, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f0c9a4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - d + 6, y - 28); ctx.lineTo(x - d + 12, y - 44 + Math.sin(time * 14) * 4); ctx.stroke();
+    ctx.fillStyle = '#7ee0a0'; ctx.font = 'bold 12px Rajdhani, system-ui'; ctx.textAlign = 'center'; ctx.fillText('THANK YOU!', x - d, y - 56);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+}
+
+// ---- mission objects ----
+function makeMission(i, L) {
+  const cfg = L.mission, M = {type: cfg.type, cfg, t: 0, cleared: false, done: false};
+  const startX = player.x;
+  if (cfg.type === 'escort') {
+    const s = spawns.slice().sort((a, b) => a.x - b.x)[0] || {x: 200, y: 200};
+    spawnEnt(player, s); M.dest = WORLD_W - 280;
+    const cart = mkObj(cfg.what === 'Soma cart' ? 'Soma cart' : 'Supply cart', '#d9a441', 'A', 520, 64, 34);
+    cart.x = s.x + 40; cart.y = s.y; cart.kind = 'cart'; ents.push(cart); M.cart = cart; M.state = 'WAITING FOR YOU';
+    M.hud = () => 'Escort the ' + cfg.what + ' · ' + Math.round(M.frac() * 100) + '% · ' + M.state;
+    M.frac = () => clamp((M.cart.x - M.x0) / (M.dest - M.x0), 0, 1); M.x0 = cart.x;
+    M.points = () => M.cart.dead ? [] : [{x: M.cart.x + 32, y: M.cart.y}];
+    M.update = dt => {
+      const c = M.cart; if (c.dead) return;
+      const near = !player.dead && Math.abs(player.x - c.x) < 560 && Math.abs(player.y - c.y) < 600;
+      const foe = ents.some(e => e.isBot && e.team === 'B' && !e.dead && !e.dormant && Math.hypot(e.x - c.x, e.y - c.y) < 230);
+      M.state = !near ? 'WAITING FOR YOU' : foe ? 'UNDER ATTACK' : 'MOVING';
+      if (near && !foe) c.x = Math.min(M.dest, c.x + cfg.speed * dt);
+      if (!ents.some(e => e.isBot && e.team === 'B' && !e.dead && Math.hypot(e.x - c.x, e.y - c.y) < 600)) c.hp = Math.min(c.maxhp, c.hp + 8 * dt);
+      const fx = c.x + c.w / 2, feet = c.y + c.h + 20;
+      let ty = c.y;
+      if (solidAt(fx, feet - 4)) ty = c.y - 160 * dt;
+      else { const g = groundBelow(fx, feet, 520); if (g !== null) ty = g - c.h - 22; }
+      c.y += (ty + Math.sin(time * 3) * 3 - c.y) * Math.min(1, dt * 4);
+      if (c.x >= M.dest - 1) { M.done = true; showToast('DELIVERED!', 2.5); levelComplete(); }
+    };
+    M.objDown = () => missionFail('The ' + cfg.what + ' was destroyed.');
+  } else if (cfg.type === 'rescue') {
+    for (const s of spreadSpots(cfg.n, startX, 450)) if (s) addCaptive(s, cfg.who, -1);
+    M.total = CAPTIVES.filter(c => c.kind === cfg.who).length; M.left = cfg.time || 0;
+    const freed = () => M.total - CAPTIVES.filter(c => c.kind === cfg.who && !c.freed).length;
+    M.hud = () => 'Free the ' + cfg.who + 's ' + freed() + '/' + M.total + (cfg.time ? ' · ' + fmtClock(M.left) : '');
+    M.frac = () => freed() / M.total;
+    M.points = () => CAPTIVES.filter(c => c.kind === cfg.who && !c.freed).map(c => ({x: c.x, y: c.y - 30}));
+    M.update = dt => {
+      if (cfg.time) { M.left -= dt; if (M.left <= 0) return missionFail('Time ran out and the ' + cfg.who + 's were taken away.'); }
+      if (freed() >= M.total) { M.done = true; levelComplete(); }
+    };
+  } else if (cfg.type === 'towers') {
+    M.towers = spreadSpots(cfg.n, startX, 600).filter(Boolean).map((s, k) => { const o = mkObj('Relay tower', '#e5484d', 'B', 260 * Math.sqrt(STORYK), 34, 96); o.x = s.x - 5; o.y = s.y + 44 - 96; o.kind = 'tower'; for (let k = 0; k < 40 && boxSolid(o.x + 2, o.y + 2, o.w - 4, o.h - 4); k++) o.y -= 4; ents.push(o); return o; });
+    const down = () => M.towers.filter(o => o.dead).length;
+    M.hud = () => 'Destroy relay towers ' + down() + '/' + M.towers.length;
+    M.frac = () => down() / M.towers.length;
+    M.points = () => M.towers.filter(o => !o.dead).map(o => ({x: o.x + 17, y: o.y}));
+    M.update = () => { if (down() >= M.towers.length) { M.done = true; levelComplete(); } };
+    M.objDown = o => showToast('TOWER DOWN', 1.8, M.hud());
+  } else if (cfg.type === 'defend') {
+    const s = spawns.slice().sort((a, b) => Math.abs(a.x - WORLD_W / 2) - Math.abs(b.x - WORLD_W / 2))[0] || {x: WORLD_W / 2, y: 300};
+    M.zone = {x: s.x + 12, y: s.y + 44, r: 240}; M.left = cfg.time; M.endless = true; M.inside = false;
+    M.hud = () => 'Hold the bridge · ' + fmtClock(M.left) + (M.inside ? '' : ' · GET INTO THE ZONE');
+    M.frac = () => 1 - M.left / cfg.time;
+    M.points = () => [{x: M.zone.x, y: M.zone.y - 40}];
+    M.update = dt => {
+      M.inside = !player.dead && Math.hypot(player.x + 12 - M.zone.x, player.y + 30 - M.zone.y) < M.zone.r;
+      if (M.inside) M.left -= dt;
+      if (M.left <= 0) { M.done = true; showToast('BRIDGE HELD!', 2.5); levelComplete(); }
+    };
+  } else if (cfg.type === 'defuse') {
+    M.bombs = spreadSpots(cfg.n, startX, 500).filter(Boolean).map(s => ({x: s.x + 12, y: s.y + 44, prog: 0, off: false}));
+    M.left = cfg.time;
+    const off = () => M.bombs.filter(b => b.off).length;
+    M.hud = () => 'Defuse the charges ' + off() + '/' + M.bombs.length + ' · ' + fmtClock(M.left);
+    M.frac = () => off() / M.bombs.length;
+    M.points = () => M.bombs.filter(b => !b.off).map(b => ({x: b.x, y: b.y - 20}));
+    M.update = dt => {
+      M.left -= dt;
+      for (const b of M.bombs) {
+        if (b.off) continue;
+        const near = !player.dead && Math.abs(player.x + 12 - b.x) < 46 && Math.abs(player.y + 44 - b.y) < 56;
+        b.prog = near ? b.prog + dt / 3 : Math.max(0, b.prog - dt * .25);
+        if (b.prog >= 1) { b.off = true; sfx('pickup'); showToast('CHARGE DEFUSED', 1.8, M.hud()); }
+      }
+      if (off() >= M.bombs.length) { M.done = true; levelComplete(); return; }
+      if (M.left <= 0) { for (const b of M.bombs) if (!b.off) explode({x: b.x, y: b.y - 10, owner: null, radius: 200, dmg: 120}); missionFail('The charges went off.'); }
+    };
+  } else if (cfg.type === 'allies') {
+    const near = spawns.slice().sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x));
+    M.allies = ['Kabir', 'Veer'].slice(0, cfg.n).map((n, k) => {
+      const a = mkEnt(n, k ? '#2ee6c5' : '#3ba9ff', true); a.team = 'A'; a.ally = true; a.maxhp = a.hp = 160; a.nades = 1; armBot(a, botGunFor(i));
+      ents.push(a); spawnEnt(a, near[k + 1] || near[0]); return a;
+    });
+    const alive = () => M.allies.filter(a => !a.dead && !a.gone).length;
+    M.hud = () => 'Defeat ' + L.target + ' · ' + Math.min(L.target, wv.defeated) + ' down · squad alive ' + alive() + '/' + M.allies.length;
+    M.frac = () => Math.min(1, wv.defeated / L.target);
+    M.points = () => [];
+    M.update = () => {};
+    M.allyDown = a => { showToast(a.name.toUpperCase() + ' IS DOWN', 2, 'Keep the rest of the squad alive'); if (!M.allies.some(o => o !== a && !o.dead && !o.gone)) missionFail('Your squad was wiped out.'); };
+  } else if (cfg.type === 'extract') {
+    M.left = cfg.time; M.endless = true; M.heli = null;
+    M.hud = () => M.heli ? 'Reach the helicopter · ' + Math.round(Math.hypot(player.x - M.heli.x, player.y - M.heli.y) / 26) + ' m' : 'Survive until extraction · ' + fmtClock(M.left);
+    M.frac = () => M.heli ? 1 : 1 - M.left / cfg.time;
+    M.points = () => M.heli ? [{x: M.heli.x, y: M.heli.y - 60}] : [];
+    M.update = dt => {
+      if (!M.heli) {
+        M.left -= dt;
+        if (M.left <= 0) {
+          const s = spawns.slice().sort((a, b) => Math.abs(b.x - player.x) - Math.abs(a.x - player.x))[Math.floor(spawns.length * .15)] || spawns[0];
+          M.heli = {x: s.x + 12, y: s.y + 44}; M.endless = false; showToast('EXTRACTION IS HERE!', 3, 'Get to the helicopter'); sfx('weapon');
+        }
+      } else if (!player.dead && Math.abs(player.x + 12 - M.heli.x) < 80 && Math.abs(player.y + 44 - M.heli.y) < 120) { M.done = true; showToast('EXTRACTED!', 2.5); levelComplete(); }
+    };
+  } else if (cfg.type === 'mini') {
+    M.spawned = false;
+    M.hud = () => M.spawned ? 'Destroy the ' + MINI[cfg.boss].name : 'Wave ' + wv.n + ' · ' + Math.min(L.target, wv.defeated) + '/' + L.target + ' · then the ' + MINI[cfg.boss].name;
+    M.frac = () => M.spawned ? null : wv.defeated / L.target;
+    M.points = () => []; M.update = () => {};
+  } else {   // snipers: a normal fight, but everyone brought a rifle
+    M.hud = () => 'Wave ' + wv.n + ' · ' + Math.min(L.target, wv.defeated) + '/' + L.target + ' snipers down';
+    M.frac = () => wv.defeated / L.target; M.points = () => []; M.update = () => {};
+  }
+  return M;
+}
+function missionBriefFor(i, L) {
+  const c = L.mission, n = i + 1, nm = 'Level ' + n + ', ' + L.name + '. ';
+  switch (c.type) {
+    case 'escort': return {title: 'Escort the ' + c.what, big: 'ESCORT · ' + c.what.toUpperCase(), text: nm + 'The ' + c.what + ' must reach the far side. It only moves while you stay close and no enemy is next to it.', objs: ['Stay near the ' + c.what + ' so it keeps moving', 'Enemies will shoot it. Clear them fast', 'Mission fails if the ' + c.what + ' is destroyed']};
+    case 'rescue': return {title: 'Rescue the ' + c.who + 's', big: c.n + ' ' + c.who.toUpperCase() + 'S' + (c.time ? ' · ' + fmtClock(c.time) : ''), text: nm + c.n + ' ' + c.who + 's are tied up across this area. Stand next to each one to cut them free' + (c.time ? ', before the time runs out.' : '.'), objs: ['Stand next to a ' + c.who + ' for a moment to free them', c.time ? 'You have ' + fmtClock(c.time) + ' to free all ' + c.n : 'Free all ' + c.n + ' to finish', 'Gold arrows point to the ones still waiting']};
+    case 'towers': return {title: 'Destroy the relay towers', big: c.n + ' RELAY TOWERS', text: nm + 'Ravana\'s drones take orders from ' + c.n + ' relay towers. Bring every one of them down.', objs: ['Shoot or blow up all ' + c.n + ' towers', 'Grenades and rockets work best', 'Enemies will keep defending them']};
+    case 'mini': return {title: 'Beat the ' + MINI[c.boss].name, big: L.target + ' ENEMIES + MINI-BOSS', text: nm + 'Clear ' + L.target + ' enemies. Then the ' + MINI[c.boss].name + ' joins the fight. ' + (c.boss === 'rath' ? 'It walks, sweeps bullets and fires missiles.' : 'It flies overhead, drops bombs and sends paratroopers.'), objs: ['Defeat ' + L.target + ' enemies', 'Then destroy the ' + MINI[c.boss].name, c.boss === 'rath' ? 'Jump over its bullet sweep. Missiles explode on impact' : 'Keep moving: bombs fall where you stand']};
+    case 'snipers': return {title: 'Out-shoot the snipers', big: L.target + ' SNIPERS', text: nm + 'Ravana\'s snipers hold the treetops. You start with an AWM of your own.', objs: ['Defeat ' + L.target + ' snipers', 'They keep their distance and hide when hurt', 'Use the scope button to see further']};
+    case 'defend': return {title: 'Hold the bridge', big: 'HOLD · ' + fmtClock(c.time), text: nm + 'Engineers are repairing the bridge. Stay inside the marked zone for ' + c.time + ' seconds while the enemy throws everything at you.', objs: ['Stay inside the glowing zone', 'The timer only runs while you are inside', 'Enemies keep coming until the timer ends']};
+    case 'defuse': return {title: 'Defuse the charges', big: c.n + ' CHARGES · ' + fmtClock(c.time), text: nm + c.n + ' explosive charges are set on the shore. Stand at each one for 3 seconds to defuse it.', objs: ['Stand next to a charge for 3 seconds', 'Defuse all ' + c.n + ' within ' + fmtClock(c.time), 'If time runs out, the charges explode']};
+    case 'allies': return {title: 'Save the pinned squad', big: L.target + ' ENEMIES · KEEP 1 ALIVE', text: nm + 'Kabir and Veer are pinned down. Fight with them and keep at least one alive.', objs: ['Defeat ' + L.target + ' enemies', 'Kabir and Veer fight on your side', 'Mission fails if both of them fall']};
+    case 'extract': return {title: 'Survive until extraction', big: 'SURVIVE ' + fmtClock(c.time), text: nm + 'The helicopter is ' + c.time + ' seconds out. Stay alive, then get to it.', objs: ['Survive for ' + fmtClock(c.time), 'Enemies never stop coming', 'Then reach the helicopter']};
+  }
+}
+function spawnMini(kind) {
+  const def = MINI[kind], b = mkEnt(def.name, def.col, true);
+  b.isBoss = true; b.mini = true; b.bossType = kind; b.maxhp = b.hp = Math.round(def.hp * STORYK); b.dmgK = Math.sqrt(STORYK);
+  b.ai.atk = 2; b.ai.pat = 0; b.ai.burst = 0; b.ai.burstT = 0; b.ai.n = 0;
+  const far = spawns.slice().sort((p, q) => Math.abs(q.x - player.x) - Math.abs(p.x - player.x));
+  const s = far.find(p => Math.abs(p.x - player.x) < 1400 && Math.abs(p.x - player.x) > 650) || far[0];
+  if (kind === 'rath') { b.w = 96; b.h = 74; b.x = s.x - 36; b.y = s.y + 44 - 74 - 20; }
+  else { b.w = 150; b.h = 52; b.x = clamp(s.x - 60, 0, WORLD_W - 150); b.y = Math.max(40, player.y - 180); b.hoverY = b.y; }
+  b.shield = 1.5; ents.push(b);
+  MISSION.spawned = true;
+  showToast('MINI-BOSS · ' + def.name.toUpperCase(), 3, kind === 'rath' ? 'A walking war chariot is coming' : 'A gunship is overhead');
+  shake = 10; sfx('boom', b.x, b.y);
+}
+function miniInput(b, dt) {
+  const ai = b.ai, inp = {mx: 0, thrust: false, fire: false, aim: b.aim};
+  const t = player && !player.dead ? player : null;
+  const cx = b.x + b.w / 2, cy = b.y + (b.bossType === 'rath' ? 18 : b.h * .8);
+  if (!t) return inp;
+  const tx = t.x + 12, ty = t.y + 22, dx = tx - cx, d = Math.hypot(dx, ty - cy), ang = Math.atan2(ty - cy, dx);
+  inp.aim = turn(b.aim, ang, 4 * dt); b.dir = dx > 0 ? 1 : -1;
+  const rage = b.hp < b.maxhp * .5;
+  if (b.bossType === 'rath') {
+    inp.mx = (d > 620 ? Math.sign(dx) : d < 300 ? -Math.sign(dx) : 0) * .32;
+    ai.atk -= dt;
+    if (ai.atk <= 0) {
+      ai.atk = rage ? 1.8 : 2.6; ai.n++;
+      if (ai.n % 2) { ai.burst = rage ? 14 : 10; ai.burstT = 0; ai.sweep = -.55; }
+      else for (let k = -1; k <= 1; k++) { const a2 = ang - .35 + k * .18; bullets.push({x: cx, y: cy - 10, vx: Math.cos(a2) * 420, vy: Math.sin(a2) * 420, dmg: 0, owner: b, life: 3, col: '#ffb347', lw: 5, px: cx, py: cy, rocket: true, blast: {r: 95, dmg: 30 * b.dmgK}}); }
+    }
+    if (ai.burst > 0) { ai.burstT -= dt; if (ai.burstT <= 0) { spawnBossBullet(b, cx + b.dir * 40, cy, ang + ai.sweep, 640, 8); ai.sweep += .08; ai.burst--; ai.burstT = .07; } }
+  } else {
+    ai.atk -= dt;
+    if (ai.atk <= 0) {
+      ai.atk = rage ? 1.5 : 2.2; ai.n++;
+      if (ai.n % 3 === 0 && minionsAlive() < 4) {
+        for (let k = 0; k < 2; k++) { const [nm, c] = NAMES[wv.seq++ % NAMES.length]; const be = mkEnt(nm, c, true); be.maxhp = Math.round(80 * STORYK); be.nades = 1; armBot(be, botGunFor(currentLevel)); ents.push(be); spawnEnt(be, {x: cx - 20 + k * 40, y: b.y + b.h + 10}); be.shield = .5; }
+        showToast('PARATROOPERS!', 1.6);
+      } else if (ai.n % 3 === 1) { for (let k = 0; k < (rage ? 6 : 4); k++) { const a2 = Math.PI / 2 + rnd(-.35, .35); bullets.push({x: cx + rnd(-50, 50), y: b.y + b.h, vx: Math.cos(a2) * 330 + (dx > 0 ? 60 : -60), vy: Math.sin(a2) * 330, dmg: 0, owner: b, life: 4, col: '#ff6b35', lw: 6, px: cx, py: b.y + b.h, rocket: true, blast: {r: 90, dmg: 28 * b.dmgK}}); } }
+      else { ai.burst = 7; ai.burstT = 0; }
+    }
+    if (ai.burst > 0) { ai.burstT -= dt; if (ai.burstT <= 0) { spawnBossBullet(b, cx, cy, ang + rnd(-.05, .05), 680, 8); ai.burst--; ai.burstT = .1; } }
+  }
+  return inp;
+}
+// the gunship flies on its own: it hovers above you and drifts side to side, through rock and sky
+function vimanaUpdate(b, dt) {
+  const inp = miniInput(b, dt); b.aim = inp.aim;
+  if (player) {
+    const wantX = clamp(player.x - b.w / 2 + Math.sin(time * .7) * 320, 0, WORLD_W - b.w), wantY = clamp(player.y - 165 + Math.sin(time * 1.3) * 18, 30, WORLD_H - 250);
+    b.vx += clamp((wantX - b.x) * 1.4 - b.vx, -300 * dt, 300 * dt) * 1; b.vy = (wantY - b.y) * 1.2;
+    b.vx = clamp(b.vx, -170, 170); b.x += b.vx * dt; b.y += b.vy * dt;
+  }
+}
+function drawMiniBoss(e) {
+  const x = e.x, y = e.y, w = e.w, h = e.h, d = e.dir || 1;
+  ctx.save();
+  if (e.shield > 0 && Math.floor(time * 12) % 2) ctx.globalAlpha = .5;
+  if (e.hurt > 0) ctx.filter = 'brightness(1.8)';
+  if (e.bossType === 'rath') {
+    // four mechanical legs walking
+    const walk = time * (Math.abs(e.vx) > 5 ? 7 : 1.5);
+    ctx.strokeStyle = '#3d2a1a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const lx = x + 14 + k * 22, ph = walk + k * Math.PI / 2, kx = lx + Math.cos(ph) * 8, fy = y + h - Math.max(0, Math.sin(ph)) * 8; ctx.beginPath(); ctx.moveTo(lx, y + 40); ctx.lineTo(kx, y + 56); ctx.lineTo(lx + Math.cos(ph) * 12, fy); ctx.stroke(); }
+    // chariot body
+    ctx.fillStyle = '#b5651d'; rrPath(x, y + 14, w, 32, 8); ctx.fill(); ctx.strokeStyle = '#3d2a1a'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#d4af37'; ctx.fillRect(x + 6, y + 20, w - 12, 5);
+    for (let k = 0; k < 5; k++) { ctx.fillStyle = '#7a3f12'; ctx.beginPath(); ctx.arc(x + 14 + k * 17, y + 36, 4, 0, Math.PI * 2); ctx.fill(); }
+    // turret + cannon aimed at you
+    ctx.fillStyle = '#8a4b16'; ctx.beginPath(); ctx.arc(x + w / 2, y + 14, 18, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(x + w / 2, y + 8); ctx.rotate(e.aim); ctx.fillStyle = '#2b2f36'; ctx.fillRect(0, -5, 46, 10); ctx.fillStyle = '#ffb347'; ctx.fillRect(40, -6, 6, 12); ctx.restore();
+    // saffron pennant
+    ctx.strokeStyle = '#3d2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, y + 14); ctx.lineTo(x + 8, y - 26); ctx.stroke();
+    ctx.fillStyle = '#ff9933'; ctx.beginPath(); ctx.moveTo(x + 9, y - 26); ctx.lineTo(x + 30 + Math.sin(time * 6) * 3, y - 20); ctx.lineTo(x + 9, y - 13); ctx.fill();
+  } else {
+    // flying chariot: golden hull, curved prow, dome, glowing thrusters
+    const bob = Math.sin(time * 2) * 3;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .3 * Math.sin(time * 20); ctx.drawImage(GLOW.fire, x + 10, y + h - 10 + bob, 40, 50); ctx.drawImage(GLOW.fire, x + w - 50, y + h - 10 + bob, 40, 50); ctx.restore();
+    ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.moveTo(x, y + 22 + bob); ctx.quadraticCurveTo(x + w / 2, y + h + 14 + bob, x + w, y + 22 + bob); ctx.lineTo(x + w - 12, y + 14 + bob); ctx.lineTo(x + 12, y + 14 + bob); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#6b4f0a'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#b8860b'; ctx.fillRect(x + 16, y + 22 + bob, w - 32, 5);
+    ctx.fillStyle = '#8e2b22'; ctx.beginPath(); ctx.arc(x + w / 2, y + 14 + bob, 26, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + w / 2 - 2, y - 22 + bob, 4, 12); ctx.beginPath(); ctx.arc(x + w / 2, y - 24 + bob, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(127,220,255,.8)'; ctx.fillRect(x + w / 2 - 14, y + 2 + bob, 28, 5);
+    ctx.save(); ctx.translate(x + w / 2, y + h * .8 + bob); ctx.rotate(e.aim); ctx.fillStyle = '#2b2f36'; ctx.fillRect(0, -4, 34, 8); ctx.restore();
+  }
+  ctx.restore(); ctx.filter = 'none';
+}
+function drawObjEnt(e) {
+  const x = e.x, y = e.y;
+  if (e.kind === 'cart') {
+    const hov = Math.sin(time * 3) * 2;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45; ctx.drawImage(GLOW.cyan, x + 4, y + e.h - 6, 56, 36); ctx.restore();
+    ctx.fillStyle = '#6b4a2b'; rrPath(x, y + 8 + hov, e.w, e.h - 10, 6); ctx.fill(); ctx.strokeStyle = '#3a2614'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = e.name === 'Soma cart' ? '#7df9ff' : '#d9a441'; for (let k = 0; k < 3; k++) { rrPath(x + 6 + k * 19, y - 4 + hov, 16, 14, 3); ctx.fill(); }
+    ctx.fillStyle = '#ff9933'; ctx.fillRect(x + e.w - 8, y - 18 + hov, 3, 26); ctx.beginPath(); ctx.moveTo(x + e.w - 5, y - 18 + hov); ctx.lineTo(x + e.w + 10, y - 13 + hov); ctx.lineTo(x + e.w - 5, y - 8 + hov); ctx.fill();
+  } else if (e.kind === 'tower') {
+    ctx.strokeStyle = '#4a4f5c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + e.h); ctx.lineTo(x + e.w / 2, y + 14); ctx.lineTo(x + e.w, y + e.h); ctx.stroke();
+    for (let k = 1; k < 5; k++) { const yy = y + 14 + k * (e.h - 14) / 5, hw = (e.w / 2) * k / 5; ctx.beginPath(); ctx.moveTo(x + e.w / 2 - hw, yy); ctx.lineTo(x + e.w / 2 + hw, yy); ctx.stroke(); }
+    ctx.fillStyle = '#2b2f36'; ctx.beginPath(); ctx.ellipse(x + e.w / 2, y + 12, 14, 6, -.4, 0, Math.PI * 2); ctx.fill();
+    const on = Math.sin(time * 6 + x) > 0; ctx.fillStyle = on ? '#ff3b30' : '#6b1a16'; ctx.beginPath(); ctx.arc(x + e.w / 2, y + 2, 4, 0, Math.PI * 2); ctx.fill();
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5; ctx.drawImage(GLOW.red, x + e.w / 2 - 20, y - 18, 40, 40); ctx.restore(); }
+  }
+  // health bar + name
+  const cx = x + e.w / 2, top = y - 22, hw = 50;
+  ctx.fillStyle = 'rgba(8,12,22,.65)'; rr(cx - hw / 2 - 1, top - 1, hw + 2, 6, 3);
+  ctx.fillStyle = e.team === 'A' ? '#7ee0a0' : '#ff6b6b'; rr(cx - hw / 2, top, hw * clamp(e.hp / e.maxhp, 0, 1), 4, 2);
+  ctx.font = 'bold 11px Rajdhani, system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(e.name, cx, top - 6); ctx.fillStyle = '#fff'; ctx.fillText(e.name, cx, top - 6); ctx.textAlign = 'left';
+}
+function objDie(e, killer) {
+  e.dead = true; e.hp = 0;
+  for (let k = 0; k < 40; k++) addPart(e.x + e.w / 2, e.y + e.h / 2, rnd(-320, 320), rnd(-380, 120), rnd(.5, 1.1), k % 2 ? '#ffb347' : '#5a5f6c', rnd(3, 7), 700, k % 3 ? '' : 'glow');
+  sfx('boom', e.x, e.y); shake = Math.min(14, shake + 6);
+  if (MISSION && MISSION.objDown) MISSION.objDown(e, killer);
+}
+function drawMission() {
+  for (const c of CAPTIVES) drawCaptive(c);
+  if (!MISSION) return;
+  if (MISSION.zone) {
+    const z = MISSION.zone, on = MISSION.inside;
+    ctx.save(); ctx.globalAlpha = .22 + .1 * Math.sin(time * 3); ctx.fillStyle = on ? '#7ee0a0' : '#ffb347'; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * .28, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = on ? '#7ee0a0' : '#ffb347'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * .28, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#d9d2c3'; ctx.fillRect(z.x - 1.5, z.y - 90, 3, 90); ctx.fillStyle = '#ff9933'; ctx.fillRect(z.x + 1.5, z.y - 90, 26, 8); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(z.x + 1.5, z.y - 82, 26, 8); ctx.fillStyle = '#1f9d3a'; ctx.fillRect(z.x + 1.5, z.y - 74, 26, 8);
+    ctx.font = 'bold 16px Rajdhani, system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(fmtClock(MISSION.left), z.x, z.y - 100); ctx.textAlign = 'left';
+  }
+  if (MISSION.bombs) for (const b of MISSION.bombs) {
+    ctx.fillStyle = b.off ? '#3d6b4a' : '#2b2f36'; rrPath(b.x - 16, b.y - 22, 32, 22, 4); ctx.fill(); ctx.strokeStyle = '#11141a'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(b.x - 12, b.y - 30, 6, 8); ctx.fillRect(b.x + 6, b.y - 30, 6, 8);
+    ctx.fillStyle = '#0b0f14'; ctx.fillRect(b.x - 12, b.y - 18, 24, 10);
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = b.off ? '#7ee0a0' : Math.sin(time * 8) > 0 ? '#ff3b30' : '#a01d14'; ctx.fillText(b.off ? 'SAFE' : fmtClock(MISSION.left), b.x, b.y - 10);
+    if (!b.off && b.prog > 0) { ctx.strokeStyle = '#7ee0a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y - 12, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(b.prog, 0, 1)); ctx.stroke(); }
+    if (!b.off) { ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 12px Rajdhani, system-ui'; ctx.fillText(b.prog > 0 ? 'DEFUSING…' : 'DEFUSE', b.x, b.y - 40 + Math.sin(time * 4) * 3); }
+    ctx.textAlign = 'left';
+  }
+  if (MISSION.heli) {
+    const hx = MISSION.heli.x, hy = MISSION.heli.y - 170 + Math.sin(time * 2) * 6;
+    ctx.strokeStyle = '#c9b27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx - 6, hy + 30); ctx.lineTo(hx - 6, MISSION.heli.y); ctx.moveTo(hx + 6, hy + 30); ctx.lineTo(hx + 6, MISSION.heli.y); ctx.stroke();
+    for (let yy = hy + 40; yy < MISSION.heli.y; yy += 14) { ctx.beginPath(); ctx.moveTo(hx - 6, yy); ctx.lineTo(hx + 6, yy); ctx.stroke(); }
+    ctx.fillStyle = '#3f5a3a'; rrPath(hx - 60, hy, 120, 34, 16); ctx.fill(); ctx.fillRect(hx + 50, hy + 8, 70, 10); ctx.fillRect(hx + 112, hy - 8, 8, 22);
+    ctx.fillStyle = 'rgba(127,220,255,.8)'; rrPath(hx - 54, hy + 6, 30, 16, 6); ctx.fill();
+    ctx.fillStyle = '#1b1f2b'; ctx.fillRect(hx - 2, hy - 10, 4, 10);
+    const sp = (time * 30) % 2; ctx.fillStyle = 'rgba(30,30,40,.8)'; ctx.fillRect(hx - 90 * Math.abs(1 - sp), hy - 12, 180 * Math.abs(1 - sp), 4);
+    ctx.font = 'bold 14px Rajdhani, system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#7ee0a0'; ctx.fillText('EXTRACTION', hx, hy - 22); ctx.textAlign = 'left';
+  }
+}
+function missionPoints() {
+  const pts = MISSION && MISSION.points ? MISSION.points() : [];
+  for (const c of CAPTIVES) if (c.kind === 'pow' && !c.freed) pts.push({x: c.x, y: c.y - 30, pow: true});
+  return pts;
+}
+// ---- boss phases: Ravana phase 2 at half health, Asura Prime phase 2 at half and phase 3 at a quarter ----
+function bossPhase(b) {
+  const f = b.hp / b.maxhp, ph = f < .25 && b.bossType === 'asura' ? 3 : f < .5 ? 2 : 1;
+  if (ph > (b.phase || 1)) {
+    b.phase = ph; shake = 12; sfx('boom', b.x, b.y);
+    showToast(b.name.toUpperCase() + ' · PHASE ' + ph, 2.6, ph === 3 ? 'Faster attacks and reinforcements' : 'It is enraged');
+    if (ph === 3) for (let k = 0; k < 3; k++) { const [nm, c] = NAMES[wv.seq++ % NAMES.length]; const be = mkEnt(nm, c, true); be.maxhp = Math.round(80 * STORYK); be.nades = 1; armBot(be, botGunFor(currentLevel)); ents.push(be); spawnEnt(be); }
+  }
+  return b.phase || 1;
+}
+
+function storyMission() { return storyMode && !SPECIAL ? MISSION : null; }
+
 // ---- level select ----
 function buildLevelGrid() {
   let h = '';
   const sw = L => L.boss ? (L.bossCol || '#e5484d') : L.zoneMap ? '#8fc4e8' : ((THEMES[L.theme] || {}).bg || ['#ffb347', '#ffb347'])[1];
-  const tag = L => L.boss ? 'Boss · ' + L.bossName : L.zoneMap ? '5 zones · ' + L.target + ' enemies' : ((THEMES[L.theme] || {}).label || L.theme || '') + ' · ' + L.target + ' enemies';
+  const MLAB = {escort: 'Escort', rescue: 'Rescue', towers: 'Towers', mini: 'Mini-boss', snipers: 'Snipers', defend: 'Hold', defuse: 'Defuse', allies: 'Squad', extract: 'Extraction'};
+  const tag = L => L.mission ? ((THEMES[L.theme] || {}).label || L.theme || '') + ' · ' + MLAB[L.mission.type] : L.boss ? 'Boss · ' + L.bossName : L.zoneMap ? '5 zones · ' + L.target + ' enemies' : ((THEMES[L.theme] || {}).label || L.theme || '') + ' · ' + L.target + ' enemies';
   STORY.forEach((L, i) => {
     const locked = i > unlocked;
     h += '<button class="lv' + (L.boss ? ' boss' : '') + (i === unlocked ? ' now' : '') + '" style="--sw:' + sw(L) + '" data-act="startStory:' + i + '"' + (locked ? ' disabled' : '') + '>' +
-      '<span class="n">' + String(i + 1).padStart(2, '0') + (locked ? ' 🔒' : '') + '</span>' + (PROG.stars[i] ? '<span class="st">' + '★'.repeat(PROG.stars[i]) + '☆'.repeat(3 - PROG.stars[i]) + (PROG.best[i] ? '  ' + fmtTime(PROG.best[i].time) : '') + '</span>' : '') + '<span class="nm">' + esc(L.name) + '</span><span class="tg">' + esc(tag(L)) + '</span></button>';
+      '<span class="n">' + String(i + 1).padStart(2, '0') + (locked ? ' 🔒' : '') + '</span>' + (PROG.stars[i] ? '<span class="st">' + '★'.repeat(PROG.stars[i]) + '☆'.repeat(3 - PROG.stars[i]) + (PROG.best[i] ? '  ' + fmtTime(PROG.best[i].time) : '') + '</span>' : '') + '<span class="nm">' + esc(L.name) + '</span><span class="tg">' + esc(tag(L)) + '</span>' + (!L.boss && !locked ? (() => { const g = (PROG.pow && PROG.pow[i]) | 0, n = (g & 1) + ((g >> 1) & 1); return '<span class="pw' + (n === POW_PER_LEVEL ? ' all' : '') + '">⛓ ' + n + '/' + POW_PER_LEVEL + ' freed</span>'; })() : '') + '</button>';
   });
   document.getElementById('lvGrid').innerHTML = h;
-  const pr = document.getElementById('lvProg'); if (pr) pr.innerHTML = '<b>' + (unlocked + 1) + '</b> / ' + STORY.length + ' unlocked';
+  const pr = document.getElementById('lvProg'); if (pr) pr.innerHTML = '<b>' + (unlocked + 1) + '</b> / ' + STORY.length + ' unlocked · <b>' + Object.values(PROG.stars).reduce((x, y) => x + y, 0) + '</b> / ' + STORY.length * 3 + ' ★ · <b>' + powFreed() + '</b> / ' + powTotal() + ' prisoners freed';
 }
 function showLevels() { buildLevelGrid(); showMenu('levels', ''); }
 function continueStory() { startStory(unlocked); }
@@ -5032,6 +5454,9 @@ function startLevel(i, skipCut) {
   cam.x = player.x - 400; cam.y = player.y - 300;
   menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
   if (isTouch) { enterFS(); keepAwake(); }
+  CAPTIVES = []; MISSION = L.mission ? makeMission(i, L) : null; placePOWs(i);
+  if (MISSION && MISSION.type === 'snipers') { player.loadout = [0, 10]; player.wi = 10; player.ammo[10] = magOf(player, 10); }
+  cam.x = player.x - 400; cam.y = player.y - 300;
   showDialogBox([missionBrief(i, L, map)].concat(L.intro), () => {
     state = 'play';
     const w = WEAPONS[player.loadout[1]];

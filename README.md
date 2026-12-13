@@ -26,6 +26,10 @@
 - **Right thumb:** aim; push it far out to fire (a little aim assist helps near enemies).
 - **SWAP / RELOAD** buttons on the right, a **scope** button next to SWAP (each gun has its own zoom; the AWM sniper sees furthest), a **PICK UP** button that appears when you stand on a dropped gun, **grenade** and **knife** buttons at the bottom, **II** to pause, corner icon for fullscreen. Settings → Edit layout moves any button.
 
+## Story missions
+
+The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
+
 ## Play on a laptop
 
 Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `X` lay a mine, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.
