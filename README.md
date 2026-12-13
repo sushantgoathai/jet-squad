@@ -28,7 +28,7 @@
 
 ## Play on a laptop
 
-Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.
+Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `X` lay a mine, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.
 
 Phones and laptops can play in the same room.
 
@@ -38,16 +38,18 @@ Everyone who types the same **Room** name lands in the same match. A link like `
 
 Tap **Online lobby** to see the open rooms with their player counts and your server ping. Use **Quick join** to drop into the fullest open room, or create your own room. Tick **Private** to get a 5-letter code that only your friends can use, because private rooms never appear in the list. Every player earns XP (10 a kill, 5 a match, 50 for a win, 30 for a team win) and climbs ten ranks from Recruit to General, shown next to their name. The **Leaderboard** tab shows the top 25. In a match, the chat bubble button (or `T`, then 1–6 on a laptop) sends quick messages such as "Attack!" or "Need help!", and the ping shows under the pause button. A scoreboard with everyone's XP appears when a match ends.
 
-Pick **All vs all** or **Teams** before joining. The first player in a room decides, and later players join whatever that room is playing. In team matches the server splits players evenly into blue and red, there is no friendly fire, and the first team to 25 kills wins.
+Pick **All vs all**, **Teams** or **Capture the flag** before joining. The first player in a room decides, and later players join whatever that room is playing. In team matches the server splits players evenly into blue and red, there is no friendly fire, and the first team to 25 kills wins. In capture the flag, touch the red flag to carry it and bring it to your blue base while your own flag is at home; the first team to 3 captures wins. A dropped flag goes home after 15 seconds, or straight away when a teammate touches it.
 
-Online matches are played on a big terrain arena (hills, floating islands and jump pads). Everyone starts with three guns, 3 grenades per life and a knife. Better guns arrive by parachute airdrop, and when a player dies the gun in their hands falls to the ground for anyone to pick up. The server checks every pickup and only lets players fire guns they really picked up.
+Quiet rooms fill up with bots (to 4 fighters by default), and a bot steps out whenever a person joins. The first player in the room runs the bots on their device; if they leave, the next player takes over.
+
+Online matches are played on a big terrain arena (hills, floating islands and jump pads). Everyone starts with the chakra plus the two guns picked on the **Loadout** screen (main menu), 3 grenades and 2 proximity mines per life (`X`, or the mine button) and a knife. Picking up a second Uzi, MP5 or Vector gives you dual guns: twice the fire rate and magazine, but no scope. Better guns arrive by parachute airdrop, and when a player dies the gun in their hands falls to the ground for anyone to pick up. The server checks every pickup and only lets players fire guns they really picked up.
 
 ## Notes
 
 - Each player's own device decides whether they got hit, which keeps it smooth, but a modified client could cheat. Fine for friends, not for strangers.
 - Pickups (health, ammo) are per player, not shared.
 - You can also open `public/index.html` straight from a file for offline practice; for online play from a file, type the server address in the box that appears.
-- Settings via environment variables: `PORT`, `KILL_LIMIT`, `TEAM_LIMIT`, `RESET_MS`, `TRUST_PROXY` (see HOSTING.md).
+- Settings via environment variables: `PORT`, `KILL_LIMIT`, `TEAM_LIMIT`, `CTF_LIMIT`, `BOT_FILL`, `RESET_MS`, `TRUST_PROXY` (see HOSTING.md).
 
 ## Security
 

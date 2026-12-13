@@ -23,6 +23,20 @@ const IDLE_MS = 60000;
 const MAX_STRIKES = 25;
 const KILL_LIMIT = +process.env.KILL_LIMIT || 15;
 const TEAM_LIMIT = +process.env.TEAM_LIMIT || 25;
+const CTF_LIMIT = +process.env.CTF_LIMIT || 3;
+// flag bases in the shared online arena (the lowest spawn at each end; the client works them out the same way)
+const FLAG_HOME = { A: { x: 282, y: 1447 }, B: { x: 3456, y: 1319 } };
+const FLAG_RETURN_MS = 15000;
+const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
+const isTeam = room => room.mode === 'team' || room.mode === 'ctf';
+const newFlags = () => ({ A: { carrier: 0, x: FLAG_HOME.A.x, y: FLAG_HOME.A.y, dropT: 0 }, B: { carrier: 0, x: FLAG_HOME.B.x, y: FLAG_HOME.B.y, dropT: 0 } });
+const flagHome = f => !f.carrier && !f.dropT;
+function flagsPub(room) { return room.flags ? { A: room.flags.A, B: room.flags.B, c: room.caps } : undefined; }
+function flagEvent(room, ev, by, f) { bcast(room, { t: 'fl', ev, by, f, fl: flagsPub(room) }); }
+function dropFlagOf(room, p) {
+  if (!room.flags) return;
+  for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.carrier === p.id) { f.carrier = 0; f.x = p.pos ? Math.round(p.pos.x + 12) : FLAG_HOME[t].x; f.y = p.pos ? Math.round(p.pos.y + 44) : FLAG_HOME[t].y; f.dropT = Date.now(); flagEvent(room, 'drop', p.id, t); } }
+}
 const NADES_PER_LIFE = 3;
 const RESET_MS = +process.env.RESET_MS || 8000;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -40,6 +54,12 @@ const WEP = [
   {rate: 1.5, spd: 720, pellets: 1}
 ];
 const BASE_GUNS = [0, 1, 2];
+// guns you can hold two of (pick up a second one): double fire rate
+const DUAL_GUNS = new Set([6, 12, 13]);
+// bots fill a room up to this many fighters while it has few people; the first person in the room runs them
+const BOT_FILL = Math.max(0, Math.min(MAX_PLAYERS - 1, +(process.env.BOT_FILL ?? 4)));
+const BOT_NAMES = ['Arjun', 'Bheem', 'Karna', 'Nakul', 'Sahdev', 'Shikhandi', 'Drona', 'Ashwa', 'Vikrant', 'Tejas'];
+const MAX_MINES = 2, MINE_RADIUS = 110;
 const DROP_LIFE_MS = 30000, AIRDROP_MS = +process.env.AIRDROP_MS || 25000, MAX_DROPS = 24;
 // must match the client's online arena (ARENA in public/index.html)
 const WORLD = {w: 3600, h: 1700};
@@ -54,7 +74,7 @@ const DATA_FILE = path.join(DATA_DIR, 'players.json');
 const MAX_PROFILES = 50000;
 const RANKS = [[0, 'Recruit', 'REC'], [100, 'Private', 'PVT'], [300, 'Corporal', 'CPL'], [600, 'Sergeant', 'SGT'], [1000, 'Lieutenant', 'LT'],
   [1600, 'Captain', 'CPT'], [2500, 'Major', 'MAJ'], [4000, 'Colonel', 'COL'], [6000, 'Brigadier', 'BRIG'], [9000, 'General', 'GEN']];
-const XP = {kill: 10, match: 5, win: 50, teamWin: 30};
+const XP = {kill: 10, match: 5, win: 50, teamWin: 30, cap: 20};
 const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) r = i; return r; };
 let profiles = {}, profDirty = false;
 try { const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (raw && raw.v === 1 && raw.players && typeof raw.players === 'object') profiles = raw.players; } catch (e) {}
@@ -133,7 +153,7 @@ const server = http.createServer((req, res) => {
     // read-only public data for the lobby; open to other origins so the phone app and local files can read it
     if (!take(apiBucket(clientIp(req)))) { res.writeHead(429, secHeaders()); return res.end('Too many requests'); }
     const body = url === '/rooms'
-      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, players: r.players.size, max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
+      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, players: humansIn(r), bots: r.players.size - humansIn(r), max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
       : { top: leaderboard(), ranks: RANKS.map(r => [r[1], r[2], r[0]]) };
     res.writeHead(200, secHeaders({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }));
     return res.end(req.method === 'HEAD' ? undefined : JSON.stringify(body));
@@ -188,11 +208,11 @@ const wss = new WebSocketServer({
 });
 
 const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : 0; };
-const pub = p => ({ id: p.id, name: p.name, color: p.color, kills: p.kills, deaths: p.deaths, team: p.team, r: p.prof ? rankOf(p.prof.xp) : 0 });
+const pub = p => ({ id: p.id, name: p.name, color: p.color, kills: p.kills, deaths: p.deaths, team: p.team, r: p.prof ? rankOf(p.prof.xp) : 0, b: p.bot ? 1 : undefined });
 const scores = room => [...room.players.values()].map(p => [p.id, p.kills, p.deaths]);
 function bcast(room, obj, except) {
   const s = JSON.stringify(obj);
-  for (const p of room.players.values()) if (p !== except && p.ws.readyState === 1 && p.ws.bufferedAmount < 1 << 20) p.ws.send(s);
+  for (const p of room.players.values()) if (p !== except && p.ws && p.ws.readyState === 1 && p.ws.bufferedAmount < 1 << 20) p.ws.send(s);
 }
 // token bucket: refill rate per second, burst size
 function bucket(rate, burst) { return {rate, burst, tokens: burst, t: Date.now()}; }
@@ -210,21 +230,24 @@ wss.on('connection', (ws, req) => {
   let room = rooms.get(roomName);
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: q.get('mode') === 'team' ? 'team' : 'ffa', private: q.get('priv') === '1', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS) }; rooms.set(roomName, room); }
-  if (room.players.size >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
+  // make room for a person: a bot steps out first
+  if (room.players.size >= MAX_PLAYERS) removeBots(room, 1);
 
   const used = new Set([...room.players.values()].map(p => p.color));
   let team = null, color;
-  if (room.mode === 'team') {
+  if (isTeam(room)) {
     const n = {A: 0, B: 0}; for (const o of room.players.values()) n[o.team]++;
     team = n.A <= n.B ? 'A' : 'B';
     color = TEAM_COLORS[team].find(c => !used.has(c)) || TEAM_COLORS[team][0];
   } else color = COLORS.find(c => !used.has(c)) || COLORS[0];
   const now0 = Date.now();
   const p = { id: nextId++, ws, name, color, team, kills: 0, deaths: 0, lastDeath: 0, strikes: 0, lastMsg: now0,
-    pos: null, posT: 0, teleportOk: now0 + 5000, prof: null, gain: 0, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
-    rl: {s: bucket(30, 45), b: bucket(25, 30), d: bucket(1, 3), g: bucket(1 / .45, 2), m: bucket(1 / .5, 2), p: bucket(4, 4), qc: bucket(.5, 2), ping: bucket(2, 4), hello: bucket(.2, 1), all: bucket(60, 90)} };
+    pos: null, posT: 0, teleportOk: now0 + 5000, prof: null, gain: 0, loadout: [], dual: new Set(), mines: MAX_MINES, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), dualBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
+    rl: {s: bucket(30, 45), b: bucket(25, 30), d: bucket(1, 3), g: bucket(1 / .45, 2), m: bucket(1 / .5, 2), p: bucket(4, 4), qc: bucket(.5, 2), ping: bucket(2, 4), f: bucket(4, 6), bots: bucket(35 * MAX_PLAYERS, 50 * MAX_PLAYERS), hello: bucket(.2, 1), all: bucket(60, 90)} };
   room.players.set(p.id, p);
+  if (!room.hostId || !room.players.has(room.hostId)) room.hostId = p.id;
 
   const strike = (n, why) => {
     p.strikes += n;
@@ -235,14 +258,17 @@ wss.on('connection', (ws, req) => {
 
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  ws.send(JSON.stringify({ t: 'welcome', id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
+  ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
   bcast(room, { t: 'join', p: pub(p) }, p);
+  syncBots(room);
 
   ws.on('message', (raw, isBinary) => {
     if (isBinary || raw.length > 4096) return strike(5, 'bad packet');
-    if (!take(p.rl.all)) return strike(1, 'flooding');
     let m; try { m = JSON.parse(raw); } catch (e) { return strike(2, 'bad packet'); }
     if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string') return strike(2, 'bad packet');
+    // the host also reports for every bot (each bot has its own limits), so bot reports get their own allowance
+    const forBot = BOT_MSGS.has(m.t) && m.id && +m.id !== p.id && p.id === room.hostId;
+    if (!take(forBot ? p.rl.bots : p.rl.all)) return strike(1, 'flooding');
     p.lastMsg = Date.now();
 
     if (m.t === 'hello') {
@@ -252,6 +278,71 @@ wss.on('connection', (ws, req) => {
       p.prof = pr;
       ws.send(JSON.stringify({ t: 'me', xp: pr.xp, r: rankOf(pr.xp), kills: pr.kills, deaths: pr.deaths, wins: pr.wins, matches: pr.matches }));
       bcast(room, { t: 'prof', id: p.id, r: rankOf(pr.xp) });
+    } else if (m.t === 'lo') {
+      // loadout: two guns of your choice on top of the starting three, set before you spawn
+      if (!take(p.rl.ping)) return;
+      const lo = Array.isArray(m.w) ? m.w.slice(0, 2).map(v => num(v, 0, WEP.length - 1) | 0) : [];
+      p.loadout = [...new Set(lo)]; for (const w of p.loadout) p.owned.add(w);
+    } else if (m.t === 'ft' || m.t === 'fc') {
+      // capture the flag: you (or, for the host, one of its bots) touch a flag or bring one home
+      if (!room.flags || room.over) return;
+      let a = p;
+      if (m.id && +m.id !== p.id) { if (p.id !== room.hostId) return strike(2, 'not the host'); a = room.players.get(+m.id); if (!a || !a.bot) return; }
+      if (!take(a.rl.f) || !a.pos || Date.now() - a.lastDeath < 1500) return;
+      const ax = a.pos.x + 12, ay = a.pos.y + 44;
+      if (m.t === 'ft') {
+        const t = m.f === 'A' || m.f === 'B' ? m.f : null; if (!t) return;
+        const f = room.flags[t];
+        if (f.carrier || Math.hypot(ax - f.x, ay - f.y) > 110) return;
+        if (a.team !== t) { f.carrier = a.id; f.dropT = 0; flagEvent(room, 'take', a.id, t); }
+        else if (!flagHome(f)) { f.x = FLAG_HOME[t].x; f.y = FLAG_HOME[t].y; f.dropT = 0; flagEvent(room, 'ret', a.id, t); }
+      } else {
+        const et = a.team === 'A' ? 'B' : 'A', enemy = room.flags[et], own = room.flags[a.team], h = FLAG_HOME[a.team];
+        if (enemy.carrier !== a.id || !flagHome(own) || Math.hypot(ax - h.x, ay - h.y) > 120) return;
+        enemy.carrier = 0; enemy.x = FLAG_HOME[et].x; enemy.y = FLAG_HOME[et].y; enemy.dropT = 0;
+        room.caps[a.team]++; a.lastShot = Date.now();
+        if (!a.bot) addXp(a, XP.cap);
+        flagEvent(room, 'cap', a.id, et);
+        if (room.caps[a.team] >= CTF_LIMIT) endMatch(room, a);
+      }
+    } else if (m.t === 'bs' || m.t === 'bb' || m.t === 'bd') {
+      // the room's host runs the bots and reports for them; anyone else sending these is cheating
+      if (p.id !== room.hostId) return strike(3, 'not the host');
+      const b = room.players.get(+m.id); if (!b || !b.bot) return;
+      if (m.t === 'bs') {
+        if (!take(b.rl.s)) return;
+        const x = num(m.x, -100, WORLD.w + 100), y = num(m.y, -100, WORLD.h + 100), now = Date.now(), dead = m.d ? 1 : 0;
+        if (b.pos && !dead && now > b.teleportOk && Math.hypot(x - b.pos.x, y - b.pos.y) > 1500 * Math.max(.05, (now - b.posT) / 1000) + 140) return;
+        b.pos = {x, y}; b.posT = now; b.w = num(m.w, 0, WEP.length - 1) | 0;
+        bcast(room, { t: 's', id: b.id, x, y, vx: num(m.vx, -1500, 1500), vy: num(m.vy, -1500, 1500), a: num(m.a, -7, 7), w: b.w, hp: num(m.hp, 0, 100), d: dead, th: m.th ? 1 : 0, g: m.g ? 1 : 0 }, p);
+      } else if (m.t === 'bb') {
+        if (!Array.isArray(m.b)) return;
+        const wi = num(m.w, 0, WEP.length - 1) | 0, W = WEP[wi];
+        if (!take(b.shotBucket[wi]) || m.b.length > W.pellets) return;
+        const out = [];
+        for (const r of m.b) {
+          if (!Array.isArray(r) || r.length < 4) return;
+          const bx = num(r[0], -100, WORLD.w + 100), by = num(r[1], -100, WORLD.h + 100), vx = num(r[2], -3000, 3000), vy = num(r[3], -3000, 3000);
+          if (Math.hypot(vx, vy) > W.spd * 1.08 || (b.pos && Math.hypot(bx - (b.pos.x + 12), by - (b.pos.y + 18)) > 260)) return;
+          out.push([bx, by, vx, vy]);
+        }
+        b.lastShot = Date.now();
+        bcast(room, { t: 'b', id: b.id, w: wi, b: out }, p);
+      } else onDeath(room, b, +m.k);
+    } else if (m.t === 'mine') {
+      // proximity mine: two a life, laid where you stand
+      if (!take(p.rl.g) || p.mines <= 0 || !p.pos) return;
+      const x = num(m.x, -100, WORLD.w + 100), y = num(m.y, -100, WORLD.h + 100);
+      if (Math.hypot(x - (p.pos.x + 12), y - (p.pos.y + 44)) > 120) return strike(2, 'mine origin');
+      p.mines--; const id = ++room.mineSeq; room.mines.set(id, { id, x, y, owner: p.id, team: p.team, t: Date.now() });
+      if (room.mines.size > 24) room.mines.delete(room.mines.keys().next().value);
+      bcast(room, { t: 'mine', id, x, y, o: p.id });
+    } else if (m.t === 'mx') {
+      // someone (or the host's bot) stepped on a mine: everyone sees it blow
+      if (!take(p.rl.p)) return;
+      const mn = room.mines.get(+m.id); if (!mn) return;
+      room.mines.delete(mn.id); const o = room.players.get(mn.owner); if (o) o.lastNade = Date.now();
+      bcast(room, { t: 'mx', id: mn.id, x: mn.x, y: mn.y, o: mn.owner });
     } else if (m.t === 'ping') {
       if (!take(p.rl.ping)) return;
       ws.send(JSON.stringify({ t: 'pong', c: num(m.c, 0, 1e13) }));
@@ -276,7 +367,7 @@ wss.on('connection', (ws, req) => {
       if (!take(p.rl.b) || !Array.isArray(m.b)) return strike(1, 'fire rate');
       const wi = num(m.w, 0, WEP.length - 1) | 0, W = WEP[wi];
       if (!p.owned.has(wi)) return strike(2, 'weapon not owned');
-      if (!take(p.shotBucket[wi])) return strike(2, 'fire rate');
+      if (!take(p.shotBucket[wi]) && !(p.dual.has(wi) && take(p.dualBucket[wi]))) return strike(2, 'fire rate');
       if (m.b.length > W.pellets) return strike(3, 'pellets');
       const out = [];
       for (const r of m.b) {
@@ -310,51 +401,97 @@ wss.on('connection', (ws, req) => {
       const d = room.drops.get(+m.id), now = Date.now();
       if (!d || now - d.t > DROP_LIFE_MS || !p.pos) return;
       if (Math.abs(p.pos.x + 12 - d.x) > 170 || p.pos.y < d.y - 220) return strike(1, 'pickup range');
-      room.drops.delete(d.id); p.owned.add(d.wi);
+      room.drops.delete(d.id); if (p.owned.has(d.wi) && DUAL_GUNS.has(d.wi)) p.dual.add(d.wi); p.owned.add(d.wi);
       bcast(room, { t: 'pk', id: d.id, by: p.id, wi: d.wi });
     } else if (m.t === 'd') {
       if (!take(p.rl.d)) return;
-      const now = Date.now();
-      if (room.over || now - p.lastDeath < 1500) return;
-      p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE;
-      // the gun in their hands falls where they died (Mini Militia style); they respawn with the starting guns
-      const drop = p.pos && p.w >= BASE_GUNS.length && p.owned.has(p.w) ? addDrop(room, p.w, p.pos.x + 12, p.pos.y + 24, false) : null;
-      p.owned = new Set(BASE_GUNS); p.w = 0;
-      let k = room.players.get(+m.k);
-      // a kill only counts if the named killer really attacked recently (gun, grenade or knife) and was within range
-      const attacked = k && (now - k.lastShot < 3000 || now - k.lastNade < 5000 || now - k.lastMelee < 2000);
-      if (k && k !== p && (!attacked || (k.pos && p.pos && Math.hypot(k.pos.x - p.pos.x, k.pos.y - p.pos.y) > 2600))) k = null;
-      if (k && k !== p && room.mode === 'team' && k.team === p.team) k = null;   // no credit for hitting your own team
-      if (k && k !== p) { k.kills++; addXp(k, XP.kill, 'kills'); }
-      if (p.prof) { p.prof.deaths++; profDirty = true; }
-      bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
-      const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
-      const won = k && k !== p && (room.mode === 'team' ? teamKills(k.team) >= TEAM_LIMIT : k.kills >= KILL_LIMIT);
-      if (won) {
-        room.over = true;
-        for (const o of room.players.values()) {
-          addXp(o, XP.match, 'matches');
-          if (room.mode === 'team' ? o.team === k.team : o === k) addXp(o, room.mode === 'team' ? XP.teamWin : XP.win, 'wins');
-        }
-        bcast(room, { t: 'over', w: k.id, team: room.mode === 'team' ? k.team : undefined, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
-        for (const o of room.players.values()) if (o.prof) { o.ws.readyState === 1 && o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches })); }
-        room.timer = setTimeout(() => {
-          room.over = false;
-          room.drops.clear(); for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; q2.nades = NADES_PER_LIFE; q2.owned = new Set(BASE_GUNS); q2.w = 0; q2.teleportOk = Date.now() + 5000; }
-          bcast(room, { t: 'reset', s: scores(room) });
-        }, RESET_MS);
-      }
+      onDeath(room, p, +m.k);
     } else strike(2, 'unknown message');
   });
 
   ws.on('close', () => {
     clearInterval(heal); release();
+    dropFlagOf(room, p);
     room.players.delete(p.id);
-    if (room.players.size === 0) { clearTimeout(room.timer); rooms.delete(room.name); }
-    else bcast(room, { t: 'leave', id: p.id });
+    if (humansIn(room) === 0) { clearTimeout(room.timer); rooms.delete(room.name); }
+    else { bcast(room, { t: 'leave', id: p.id }); if (room.hostId === p.id) handOverHost(room); syncBots(room); }
   });
   ws.on('error', () => {});
 });
+
+// ---------- deaths, kills and match end (people and bots alike) ----------
+function onDeath(room, p, killerId) {
+  const now = Date.now();
+  if (room.over || now - p.lastDeath < 1500) return;
+  p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE; p.mines = MAX_MINES;
+  dropFlagOf(room, p);
+  // the gun in their hands falls where they died (Mini Militia style); they respawn with their starting guns
+  const drop = p.pos && p.w >= BASE_GUNS.length && p.owned.has(p.w) && !p.loadout.includes(p.w) ? addDrop(room, p.w, p.pos.x + 12, p.pos.y + 24, false) : null;
+  if (!p.bot) { p.owned = new Set(BASE_GUNS.concat(p.loadout)); p.dual = new Set(); p.w = 0; }
+  let k = room.players.get(killerId);
+  // a kill only counts if the named killer really attacked recently (gun, grenade, mine or knife) and was within range
+  const attacked = k && (now - k.lastShot < 3000 || now - k.lastNade < 5000 || now - k.lastMelee < 2000);
+  if (k && k !== p && (!attacked || (k.pos && p.pos && Math.hypot(k.pos.x - p.pos.x, k.pos.y - p.pos.y) > 2600))) k = null;
+  if (k && k !== p && isTeam(room) && k.team === p.team) k = null;   // no credit for hitting your own team
+  if (k && k !== p) { k.kills++; if (!p.bot) addXp(k, XP.kill, 'kills'); }
+  if (p.prof) { p.prof.deaths++; profDirty = true; }
+  bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
+  const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
+  const won = k && k !== p && room.mode !== 'ctf' && (room.mode === 'team' ? teamKills(k.team) >= TEAM_LIMIT : k.kills >= KILL_LIMIT);
+  if (won) endMatch(room, k);
+}
+function endMatch(room, k) {
+  room.over = true;
+  for (const o of room.players.values()) {
+    addXp(o, XP.match, 'matches');
+    if (isTeam(room) ? o.team === k.team : o === k) addXp(o, isTeam(room) ? XP.teamWin : XP.win, 'wins');
+  }
+  bcast(room, { t: 'over', w: k.id, team: isTeam(room) ? k.team : undefined, caps: room.flags ? room.caps : undefined, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
+  for (const o of room.players.values()) if (o.prof && o.ws && o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches }));
+  room.timer = setTimeout(() => {
+    room.over = false;
+    room.drops.clear(); room.mines.clear(); room.caps = { A: 0, B: 0 }; if (room.flags) room.flags = newFlags();
+    for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; q2.nades = NADES_PER_LIFE; q2.mines = MAX_MINES; if (!q2.bot) { q2.owned = new Set(BASE_GUNS.concat(q2.loadout)); q2.dual = new Set(); } q2.w = 0; q2.teleportOk = Date.now() + 5000; }
+    bcast(room, { t: 'reset', s: scores(room), flags: flagsPub(room) });
+  }, RESET_MS);
+}
+
+// ---------- bots that fill quiet rooms ----------
+function humansIn(room) { let n = 0; for (const p of room.players.values()) if (!p.bot) n++; return n; }
+function hostWs(room) { const h = room.players.get(room.hostId); return h && h.ws && h.ws.readyState === 1 ? h.ws : null; }
+function mkBot(room) {
+  const used = new Set([...room.players.values()].map(p => p.name));
+  let team = null, color;
+  if (isTeam(room)) { const n = {A: 0, B: 0}; for (const o of room.players.values()) n[o.team]++; team = n.A <= n.B ? 'A' : 'B'; color = TEAM_COLORS[team][room.players.size % 4]; }
+  else color = COLORS[(room.players.size * 3) % COLORS.length];
+  const name = (BOT_NAMES.find(n => !used.has(n + ' (bot)')) || 'Bot') + ' (bot)';
+  const now = Date.now();
+  return { id: nextId++, bot: true, ws: null, name, color, team, kills: 0, deaths: 0, lastDeath: 0, pos: null, posT: 0, teleportOk: now + 5000,
+    lastShot: 0, lastNade: 0, lastMelee: 0, w: 0, owned: new Set(WEP.map((_, i) => i)), loadout: [], dual: new Set(), nades: 0, mines: 0, prof: null, gain: 0,
+    shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), rl: { s: bucket(30, 45), f: bucket(4, 6) } };
+}
+function removeBots(room, n) {
+  const bots = [...room.players.values()].filter(p => p.bot).slice(-n);
+  for (const b of bots) { dropFlagOf(room, b); room.players.delete(b.id); bcast(room, { t: 'leave', id: b.id }); }
+}
+function syncBots(room) {
+  const humans = humansIn(room), bots = room.players.size - humans;
+  const want = humans ? Math.max(0, Math.min(MAX_PLAYERS - humans, BOT_FILL - humans)) : 0;
+  if (bots > want) removeBots(room, bots - want);
+  else if (bots < want) {
+    const added = [];
+    for (let i = bots; i < want; i++) { const b = mkBot(room); room.players.set(b.id, b); added.push(b); }
+    const hw = hostWs(room);
+    for (const b of added) for (const o of room.players.values()) if (o.ws && o.ws.readyState === 1 && o.ws !== hw) o.ws.send(JSON.stringify({ t: 'join', p: pub(b) }));
+    if (hw) hw.send(JSON.stringify({ t: 'bots', add: added.map(pub) }));
+  }
+}
+function handOverHost(room) {
+  const next = [...room.players.values()].find(p => !p.bot && p.ws && p.ws.readyState === 1);
+  room.hostId = next ? next.id : 0;
+  const bots = [...room.players.values()].filter(p => p.bot);
+  if (next && bots.length) next.ws.send(JSON.stringify({ t: 'bots', add: bots.map(pub), takeover: 1 }));
+}
 
 // ---------- dropped guns and airdrops ----------
 function liveDrops(room) { const now = Date.now(); return [...room.drops.values()].filter(d => now - d.t < DROP_LIFE_MS).map(d => ({ id: d.id, wi: d.wi, x: d.x, y: d.y, air: d.air, age: now - d.t })); }
@@ -367,6 +504,7 @@ function addDrop(room, wi, x, y, air) {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
+    if (room.flags) for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.dropT && now - f.dropT > FLAG_RETURN_MS) { f.x = FLAG_HOME[t].x; f.y = FLAG_HOME[t].y; f.dropT = 0; flagEvent(room, 'ret', 0, t); } }
     if (room.over || now < room.nextAir || !room.players.size) continue;
     room.nextAir = now + AIRDROP_MS * (.8 + Math.random() * .4);
     if ([...room.drops.values()].filter(d => d.air && now - d.t < DROP_LIFE_MS).length >= 3) continue;
@@ -378,7 +516,7 @@ setInterval(() => {
 // drop dead or idle connections (also keeps hosting proxies from idling the socket)
 setInterval(() => {
   const now = Date.now();
-  for (const r of rooms.values()) for (const p of r.players.values()) if (now - p.lastMsg > IDLE_MS && p.ws.readyState === 1) { p.ws.send(JSON.stringify({ t: 'kick', why: 'Disconnected for being idle' })); p.ws.close(4000, 'idle'); }
+  for (const r of rooms.values()) for (const p of r.players.values()) if (p.ws && now - p.lastMsg > IDLE_MS && p.ws.readyState === 1) { p.ws.send(JSON.stringify({ t: 'kick', why: 'Disconnected for being idle' })); p.ws.close(4000, 'idle'); }
   for (const ws of wss.clients) {
     if (!ws.isAlive) { ws.terminate(); continue; }
     ws.isAlive = false; ws.ping();
