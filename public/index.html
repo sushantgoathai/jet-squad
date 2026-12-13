@@ -41,8 +41,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .ms{color:var(--muted);font-size:13px;margin-top:4px}
 .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mrow > *{min-width:0}
-#menu .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}
+#menu .btn,#rotate .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}
 #menu .btn:hover{filter:brightness(1.06)}
+#rotate .btn:focus-visible,#menu .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #menu .btn:active{transform:translateY(1px) scale(.99)}
 #menu .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.22);box-shadow:none}
 #menu .btn.ghost:hover{border-color:var(--saffron);color:var(--saffron)}
@@ -146,8 +147,17 @@ table.lb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin
 .mcard span{font-size:13px;color:var(--muted)}
 #installTip{margin:0;font-size:12px;color:#7c88a6;display:none}
 body.touch:not(.standalone) #installTip{display:block}
-#rotate{display:none;position:fixed;inset:0;z-index:10;background:#0e1424;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:20px;gap:12px}
-@media (orientation:portrait){body.touch #rotate{display:flex}}
+#rotate{display:none;position:fixed;inset:0;z-index:10;background:radial-gradient(120% 70% at 50% 100%,#c8664a 0%,#3a2c55 45%,#0b1430 100%);color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:16px;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));font-family:var(--f-body)}
+@media (orientation:portrait){body.touch #rotate{display:flex}body.touch.intro #rotate{display:none}}
+#rotate .rLogo{font-family:var(--f-display);font-weight:700;font-size:44px;letter-spacing:.04em;line-height:1;color:#fff}
+#rotate .rLogo b{color:var(--saffron)}
+#rotate .rPhone{width:64px;height:64px;display:grid;place-items:center;margin:14px 0 4px}
+#rotate .rPhone i{display:block;width:34px;height:58px;border:3px solid #ffd23f;border-radius:9px;box-sizing:border-box;animation:rTurn 2.2s ease-in-out infinite}
+@keyframes rTurn{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rotate .rPhone i{animation:none;transform:rotate(-90deg)}}
+#rotate .rT{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:.03em;text-transform:uppercase}
+#rotate .rS{font-size:15px;line-height:1.45;color:#c9d3ea;max-width:30ch}
+#rotate .btn{margin-top:8px}
 @media (max-width:760px){#main{grid-template-columns:1fr;gap:16px}}
 @media (max-height:460px){
   #panel{padding:10px 16px;gap:8px}
@@ -192,7 +202,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="eyebrow">Jetpack combat</div>
         <h1>Jet<span>Squad</span></h1>
         <p>Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. Play the campaign offline or squad up online.</p>
-        <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>10</b> weapons</span><span><b>8</b>-player online</span></div>
+        <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>16</b> guns</span><span><b>8</b>-player online</span></div>
         <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🛒 Shop · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
       </header>
       <div class="modes">
@@ -303,7 +313,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <p id="installTip">Tip: add this page to your Home Screen for true full-screen play.</p>
   </div>
 </div>
-<div id="rotate"><div style="font-size:56px">📱↻</div><div>Rotate your phone to landscape</div></div>
+<div id="rotate"><div class="rLogo">JET <b>SQUAD</b></div><div class="rPhone"><i></i></div><div class="rT">Turn your phone sideways</div><div class="rS">Jet Squad plays in landscape. Turn off rotation lock if the game does not turn.</div><button class="btn" data-act="goFS">Play full screen</button></div>
 <div id="story"><div id="storyBox"><canvas id="portrait" width="144" height="144"></canvas><div id="dlgMain"><div id="spk"></div><div id="txt"></div><div id="mission"></div><button id="nextBtn" data-act="advanceDialog">Next ▶</button></div></div></div>
 <script>
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -551,7 +561,7 @@ function resumeGame() {
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
 const ACTIONS = {continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
-  openSettings: () => openSettings(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
+  openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -5055,52 +5065,156 @@ function storyFinishedNow() {
   showMenu('main', 'Story complete! 🏆 Asura Prime is defeated. Thanks for playing.');
 }
 
-// ====================== Intro: a jetpack soldier blasts in, the title slams down, tap to start ======================
+// ====================== Intro: night over an Indian skyline, searchlights, the squad shoots down a drone, the title slams down ======================
 let INTRO = null;
 function introStart() {
   if (typeof document === 'undefined' || !menu || !cv) return;
-  INTRO = {t: 0, boomed: false}; state = 'intro'; menu.style.display = 'none';
+  INTRO = {t: 0, boomed: false, drone: false, embers: []}; state = 'intro'; menu.style.display = 'none';
+  if (document.body) document.body.classList.add('intro');
 }
 function introEnd() {
   if (state !== 'intro') return;
-  INTRO = null; state = 'menu'; showMenu('main', ''); audioInit(); sfx('weapon');
+  INTRO = null; parts = []; state = 'menu'; if (document.body) document.body.classList.remove('intro');
+  showMenu('main', ''); audioInit(); sfx('weapon');
+  if (isTouch && H > W) enterFS();   // on Android this also turns the screen sideways
+}
+// skyline silhouette: India Gate, a temple spire, domes with minarets, a tall minar, city blocks
+function drawSkyline(baseY, s, col, lit) {
+  ctx.fillStyle = col;
+  const R = (x, y, w, h) => ctx.fillRect(x, y, w, h);
+  const blocks = (x0, x1, seed) => { let x = x0, i = seed; while (x < x1) { const w = (28 + (i * 37) % 40) * s, h = (40 + (i * 53) % 90) * s; R(x, baseY - h, w + 1, h); if (lit) { ctx.fillStyle = 'rgba(255,200,120,.55)'; for (let wy = baseY - h + 8 * s; wy < baseY - 8 * s; wy += 14 * s) for (let wx = x + 6 * s; wx < x + w - 6 * s; wx += 11 * s) if (((wx * 7 + wy * 3 + i) | 0) % 5 === 0) R(wx, wy, 3 * s, 4 * s); ctx.fillStyle = col; } x += w + 4 * s; i++; } };
+  const gate = x => { R(x - 60 * s, baseY - 150 * s, 120 * s, 24 * s); R(x - 52 * s, baseY - 126 * s, 30 * s, 126 * s); R(x + 22 * s, baseY - 126 * s, 30 * s, 126 * s); R(x - 40 * s, baseY - 168 * s, 80 * s, 18 * s); R(x - 26 * s, baseY - 180 * s, 52 * s, 12 * s); ctx.beginPath(); ctx.arc(x, baseY - 104 * s, 22 * s, Math.PI, 0); ctx.lineTo(x + 22 * s, baseY - 126 * s); ctx.lineTo(x - 22 * s, baseY - 126 * s); ctx.fill(); };
+  const spire = x => { ctx.beginPath(); ctx.moveTo(x - 46 * s, baseY); ctx.lineTo(x - 46 * s, baseY - 60 * s); ctx.quadraticCurveTo(x - 40 * s, baseY - 170 * s, x, baseY - 200 * s); ctx.quadraticCurveTo(x + 40 * s, baseY - 170 * s, x + 46 * s, baseY - 60 * s); ctx.lineTo(x + 46 * s, baseY); ctx.fill(); R(x - 2 * s, baseY - 222 * s, 4 * s, 24 * s); ctx.beginPath(); ctx.arc(x, baseY - 206 * s, 6 * s, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(x, baseY - 222 * s); ctx.lineTo(x + 16 * s, baseY - 216 * s); ctx.lineTo(x, baseY - 211 * s); ctx.fill(); };
+  const domes = x => { R(x - 70 * s, baseY - 70 * s, 140 * s, 70 * s); ctx.beginPath(); ctx.moveTo(x - 40 * s, baseY - 70 * s); ctx.bezierCurveTo(x - 50 * s, baseY - 120 * s, x - 10 * s, baseY - 130 * s, x, baseY - 150 * s); ctx.bezierCurveTo(x + 10 * s, baseY - 130 * s, x + 50 * s, baseY - 120 * s, x + 40 * s, baseY - 70 * s); ctx.fill(); for (const m of [-78, 74]) { R(x + m * s, baseY - 150 * s, 6 * s, 150 * s); ctx.beginPath(); ctx.arc(x + (m + 3) * s, baseY - 150 * s, 6 * s, Math.PI, 0); ctx.fill(); } };
+  const minar = x => { ctx.beginPath(); ctx.moveTo(x - 16 * s, baseY); ctx.lineTo(x - 8 * s, baseY - 230 * s); ctx.lineTo(x + 8 * s, baseY - 230 * s); ctx.lineTo(x + 16 * s, baseY); ctx.fill(); for (const k of [.3, .55, .78]) R(x - 15 * s + k * 7 * s, baseY - k * 230 * s - 4 * s, 30 * s - k * 14 * s, 5 * s); R(x - 3 * s, baseY - 246 * s, 6 * s, 16 * s); };
+  blocks(-20, W * .14, 1); gate(W * .22); blocks(W * .29, W * .4, 4); spire(W * .46); blocks(W * .51, W * .6, 7); domes(W * .7); blocks(W * .79, W * .86, 2); minar(W * .9); blocks(W * .93, W + 20, 9);
+  R(0, baseY - 1, W, H - baseY + 2);
+}
+function drawSearchlights(t, baseY, u) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const [x0, ph, sp] of [[W * .12, 0, .55], [W * .58, 2.1, .7], [W * .86, 4, .45]]) {
+    const a = -Math.PI / 2 + Math.sin(t * sp + ph) * .55, len = Math.hypot(W, H), wdt = .07;
+    const g = ctx.createLinearGradient(x0, baseY, x0 + Math.cos(a) * len, baseY + Math.sin(a) * len);
+    g.addColorStop(0, 'rgba(255,236,190,.22)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, baseY);
+    ctx.lineTo(x0 + Math.cos(a - wdt) * len, baseY + Math.sin(a - wdt) * len); ctx.lineTo(x0 + Math.cos(a + wdt) * len, baseY + Math.sin(a + wdt) * len); ctx.fill();
+  }
+  ctx.restore();
+}
+function introTitleSize(text, maxW, cap) { ctx.font = '700 100px Rajdhani, "Arial Narrow", system-ui'; return Math.min(cap, maxW / ctx.measureText(text).width * 100); }
+function drawPhoneHint(x, y, u, t) {
+  // a little phone turning sideways
+  const k = clamp(((t * .6) % 1.4) / .7, 0, 1), ang = -k * Math.PI / 2 * (k < 1 ? k * (2 - k) : 1);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5 * u; rrPath(-11 * u, -19 * u, 22 * u, 38 * u, 5 * u); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(-4 * u, 13 * u, 8 * u, 2 * u); ctx.restore();
 }
 function drawIntro() {
-  const t = INTRO.t;
+  const t = INTRO.t, portrait = H > W * 1.05;
   drawMenuBackdrop();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // darkness lifting
-  ctx.fillStyle = 'rgba(5,7,16,' + clamp(1 - t * .7, .5, 1).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-  const u = Math.min(W / 900, H / 500), cx = W / 2, cy = H * .44;
-  // the hero flies in from the bottom left with a long flame trail
-  const k = clamp(t / 1.5, 0, 1), ease = k * k * (3 - 2 * k);
-  const hx = -120 + (W + 260) * ease, hy = H * .92 - (H * .92 + 160) * ease * ease + Math.sin(t * 3) * 6 * u;
-  if (t < 1.6 && !LOWGFX && Math.random() < .9) { addPart(hx + rnd(-4, 4), hy + 24 * u, rnd(-60, 0), rnd(120, 240), rnd(.3, .6), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(3, 6) * u, 0, 'glow'); addPart(hx, hy + 34 * u, rnd(-40, 10), rnd(40, 90), rnd(.6, 1.1), 'rgba(190,195,210,.5)', rnd(6, 12) * u, -60, 'smoke'); }
+  const u = portrait ? Math.min(W / 420, H / 760) : Math.min(W / 900, H / 500);
+  const baseY = H - Math.max(inset.b, 0) - (portrait ? H * .12 : H * .1);
+  // night falls over the backdrop, lifting slowly
+  ctx.fillStyle = 'rgba(5,7,16,' + clamp(.92 - t * .22, .38, .92).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+  drawSearchlights(t, baseY, u);
+  drawSkyline(baseY + 4 * u, u * .9 * (portrait ? .75 : 1), '#0a0b16', true);
+  // embers drifting up
+  if (!LOWGFX && INTRO.embers.length < 50 && Math.random() < .6) INTRO.embers.push({x: Math.random() * W, y: H + 6, v: 20 + Math.random() * 50, s: 1 + Math.random() * 2.2, ph: Math.random() * 6});
+  ctx.fillStyle = '#ffb066';
+  for (const e of INTRO.embers) { e.y -= e.v / 60; ctx.globalAlpha = clamp(e.y / H, 0, .8); ctx.fillRect(e.x + Math.sin(t * 2 + e.ph) * 8, e.y, e.s, e.s); }
+  INTRO.embers = INTRO.embers.filter(e => e.y > -10); ctx.globalAlpha = 1;
+  // the squad: hero plus two wingmen fly up from the bottom left; they shoot down a drone
+  const drone = {x: W * (portrait ? .74 : .7), y: H * (portrait ? .2 : .26)};
+  const squad = [{color: '#ffd700', wi: 10, d: 0, off: 0}, {color: '#3ba9ff', wi: 3, d: .14, off: -1}, {color: '#2ee6c5', wi: 13, d: .26, off: 1}];
+  for (const m of squad) {
+    const k = clamp((t - m.d) / 1.55, 0, 1), ease = k * k * (3 - 2 * k);
+    m.x = -140 + (W + 300) * ease + m.off * 40 * u; m.y = H * .95 - (H * .95 + 180) * ease * ease + Math.sin(t * 3 + m.d * 9) * 6 * u + m.off * 30 * u;
+    m.aim = Math.atan2(drone.y - m.y, drone.x - m.x);
+    if (k > 0 && k < 1 && !LOWGFX && Math.random() < .8) { addPart(m.x + rnd(-4, 4), m.y + 24 * u, rnd(-60, 0), rnd(120, 240), rnd(.25, .5), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(3, 6) * u, 0, 'glow'); addPart(m.x, m.y + 34 * u, rnd(-40, 10), rnd(40, 90), rnd(.5, 1), 'rgba(120,124,140,.32)', rnd(6, 12) * u, -60, 'smoke'); }
+    // tracers at the drone
+    if (!INTRO.drone && t > .45 + m.d && t < 1.02 && Math.random() < .35) addPart(m.x + Math.cos(m.aim) * 30 * u, m.y + Math.sin(m.aim) * 30 * u, Math.cos(m.aim) * 1500, Math.sin(m.aim) * 1500, .35, '#fff6d0', 3 * u, 0, 'tracer');
+  }
+  // the drone, until it blows up
+  if (t < 1.05) {
+    const bob = Math.sin(t * 5) * 6 * u, dx = drone.x, dy = drone.y + bob;
+    ctx.fillStyle = '#2a2f3d'; rrPath(dx - 26 * u, dy - 8 * u, 52 * u, 16 * u, 8 * u); ctx.fill();
+    ctx.fillStyle = '#ff3b30'; ctx.fillRect(dx - 3 * u, dy - 3 * u, 6 * u, 6 * u);
+    ctx.strokeStyle = '#596075'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(dx - 36 * u, dy - 12 * u); ctx.lineTo(dx - 16 * u, dy - 12 * u); ctx.moveTo(dx + 16 * u, dy - 12 * u); ctx.lineTo(dx + 36 * u, dy - 12 * u); ctx.stroke();
+  } else if (!INTRO.drone) {
+    INTRO.drone = true; sfx('boom', 0, 0);
+    for (let i = 0; i < 36; i++) addPart(drone.x, drone.y, rnd(-420, 420), rnd(-420, 260), rnd(.4, 1), i % 3 ? '#ffb347' : '#fff1c1', rnd(3, 7) * u, 500, 'glow');
+    for (let i = 0; i < 12; i++) addPart(drone.x, drone.y, rnd(-160, 160), rnd(-160, 60), rnd(.8, 1.4), 'rgba(80,80,90,.6)', rnd(10, 18) * u, -40, 'smoke');
+  }
+  if (INTRO.drone && t < 1.5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(1.5 - t, 0, 1); ctx.drawImage(GLOW.fire, drone.x - 140 * u, drone.y - 140 * u, 280 * u, 280 * u); ctx.restore(); }
+  // particles
   for (const p of parts) { p.life -= 1 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.vy += (p.grav || 0) / 60; }
   parts = parts.filter(p => p.life > 0);
-  for (const p of parts) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; if (p.kind === 'smoke') { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (2 - p.life / p.max), 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(p.x, p.y, p.size, p.size); }
+  for (const p of parts) {
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color;
+    if (p.kind === 'smoke') { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (2 - p.life / p.max), 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'tracer') { ctx.strokeStyle = p.color; ctx.lineWidth = p.size * .8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .02, p.y - p.vy * .02); ctx.stroke(); }
+    else ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
   ctx.globalAlpha = 1;
-  const hero = {dir: 1, aim: -.15 + Math.sin(t * 2) * .05, wi: 10, color: '#ffd700', thr: true, onGround: false, x: hx, vx: 0, hurt: 0, flash: t > 1.6 && (t * 2.2) % 1 < .05 ? .05 : 0};
-  if (t < 1.7) { ctx.setTransform(dpr * 2.4 * u, 0, 0, dpr * 2.4 * u, hx * dpr, hy * dpr); drawSoldier(hero); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  for (const m of squad) {
+    if (t < m.d || t > m.d + 1.6) continue;
+    const e = {dir: 1, aim: m.aim, wi: m.wi, color: m.color, thr: true, onGround: false, x: m.x, vx: 0, hurt: 0, flash: t > .45 && t < 1.05 && (t * 9 + m.d * 5) % 1 < .25 ? .05 : 0};
+    const sc = (m.d ? 1.9 : 2.4) * u;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, m.x * dpr, m.y * dpr); drawSoldier(e); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
   // title slam
+  const cx = W / 2, cy = portrait ? H * .36 : H * .42;
+  const fs = portrait ? introTitleSize('SQUAD', W * .84, 150 * u) : introTitleSize('JET SQUAD', W * .84, 118 * u);
   if (t > 1.15) {
-    if (!INTRO.boomed) { INTRO.boomed = true; sfx('boom', 0, 0); }
+    if (!INTRO.boomed) {
+      INTRO.boomed = true; sfx('boom', 0, 0);
+      for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI * 2, v = rnd(200, 700); addPart(cx, cy - fs * .3, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), i % 2 ? '#ffd23f' : '#ff8a3d', rnd(2, 5) * u, 300, 'glow'); }
+    }
     const s = 1 + Math.max(0, 1.45 - t) * 2.2, a = clamp((t - 1.15) * 5, 0, 1), sh = Math.max(0, 1.6 - t) * 18 * u;
+    // shockwave ring
+    const rt = t - 1.15; if (rt < .6) { ctx.strokeStyle = 'rgba(255,220,160,' + (.8 * (1 - rt / .6)).toFixed(3) + ')'; ctx.lineWidth = 6 * u * (1 - rt / .6) + 1; ctx.beginPath(); ctx.ellipse(cx, cy - fs * .3, rt * 1100 * u, rt * 520 * u, 0, 0, Math.PI * 2); ctx.stroke(); }
     ctx.save(); ctx.translate(cx + (Math.random() - .5) * sh, cy + (Math.random() - .5) * sh); ctx.scale(s, s); ctx.globalAlpha = a;
-    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(GLOW.fire, -330 * u, -170 * u, 660 * u, 300 * u); ctx.globalCompositeOperation = 'source-over';
-    ctx.textAlign = 'center'; ctx.font = '700 ' + Math.round(118 * u) + 'px Rajdhani, "Arial Narrow", system-ui';
-    ctx.lineJoin = 'round'; ctx.lineWidth = 10 * u; ctx.strokeStyle = '#120d1c'; ctx.strokeText('JET SQUAD', 0, 0);
-    const g = ctx.createLinearGradient(0, -90 * u, 0, 10 * u); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#ffb347'); g.addColorStop(1, '#ff6b35');
-    ctx.fillStyle = g; ctx.fillText('JET SQUAD', 0, 0);
-    ctx.font = '600 ' + Math.round(19 * u) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#dfe6f5'; ctx.globalAlpha = a * clamp((t - 1.5) * 3, 0, 1);
-    ctx.fillText('JETPACK COMBAT  •  20 LEVELS  •  16 GUNS  •  ONLINE', 0, 40 * u);
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(GLOW.fire, -fs * 2.9, -fs * 1.6, fs * 5.8, fs * 2.6); ctx.globalCompositeOperation = 'source-over';
+    ctx.textAlign = 'center'; ctx.font = '700 ' + Math.round(fs) + 'px Rajdhani, "Arial Narrow", system-ui'; ctx.lineJoin = 'round';
+    const lines = portrait ? [['JET', -fs * .92], ['SQUAD', 0]] : [['JET SQUAD', 0]];
+    for (const [txt, ly] of lines) {
+      ctx.lineWidth = fs * .1; ctx.strokeStyle = '#120d1c'; ctx.strokeText(txt, 0, ly);
+      const g = ctx.createLinearGradient(0, ly - fs * .78, 0, ly + fs * .08); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#ffb347'); g.addColorStop(1, '#ff6b35');
+      ctx.fillStyle = g; ctx.fillText(txt, 0, ly);
+      // a glint sweeping across the letters
+      const gx = ((t - 1.6) * 1.1 % 2.2) * fs * 6 - fs * 3;
+      if (t > 1.6) { ctx.save(); ctx.globalCompositeOperation = 'source-atop'; const gl = ctx.createLinearGradient(gx - fs * .4, 0, gx + fs * .4, 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.5, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillText(txt, 0, ly); ctx.restore(); }
+    }
+    // tricolour underline that draws out from the middle
+    const ul = clamp((t - 1.45) / .5, 0, 1), uw = (portrait ? W * .62 : fs * 4.2) * ul, uy = fs * .22, uh = Math.max(3, fs * .045);
+    if (ul > 0) { ctx.fillStyle = '#ff9933'; ctx.fillRect(-uw / 2, uy, uw / 3, uh); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-uw / 6, uy, uw / 3, uh); ctx.fillStyle = '#1f9d3a'; ctx.fillRect(uw / 6, uy, uw / 3, uh); }
+    ctx.font = '600 ' + Math.round(Math.max(13, fs * .17)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#dfe6f5'; ctx.globalAlpha = a * clamp((t - 1.55) * 3, 0, 1); ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,8,20,.7)';
+    const sub = (txt, y) => { ctx.strokeText(txt, 0, y); ctx.fillText(txt, 0, y); };
+    if (portrait) { sub('JETPACK COMBAT  •  20 LEVELS', uy + fs * .48); sub('16 GUNS  •  ONLINE BATTLES', uy + fs * .74); }
+    else sub('JETPACK COMBAT  •  20 LEVELS  •  16 GUNS  •  ONLINE', uy + fs * .45);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     ctx.restore(); ctx.globalAlpha = 1;
   }
-  // white flash on impact
   if (t > 1.15 && t < 1.45) { ctx.fillStyle = 'rgba(255,240,210,' + ((1.45 - t) * 2.2).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
-  if (t > 2) {
-    ctx.globalAlpha = .55 + .45 * Math.sin(t * 4); ctx.textAlign = 'center'; ctx.font = '700 ' + Math.round(20 * u) + 'px Rajdhani, system-ui';
-    ctx.fillStyle = '#ffd23f'; ctx.fillText(isTouch ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY', cx, H * .8); ctx.globalAlpha = 1;
+  // start prompt, kept clear of the notch and the home bar
+  if (t > 2.1) {
+    const fa = clamp((t - 2.1) * 3, 0, 1), pulse = .5 + .5 * Math.sin(t * 4);
+    const label = isTouch ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY', pf = Math.round(Math.max(15, 20 * u));
+    ctx.font = '700 ' + pf + 'px Rajdhani, system-ui';
+    const pw = ctx.measureText(label).width + pf * 2.2, ph = pf * 2, px = cx - pw / 2, py = (portrait ? H * .7 : H * .73) - ph / 2;
+    ctx.globalAlpha = fa;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fa * (.25 + .35 * pulse); ctx.drawImage(GLOW.gold, px - 30, py - 30, pw + 60, ph + 60); ctx.restore();
+    ctx.globalAlpha = fa; rrPath(px, py, pw, ph, ph / 2); ctx.fillStyle = 'rgba(18,14,30,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,210,63,' + (.55 + .45 * pulse).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.fillText(label, cx, py + ph * .66);
+    if (portrait && isTouch) {
+      drawPhoneHint(cx, py + ph + 52 * u, 1.3 * u, t);
+      ctx.font = '600 ' + Math.round(Math.max(13, 15 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#c9d3ea';
+      ctx.fillText('TURN YOUR PHONE SIDEWAYS TO PLAY', cx, py + ph + 100 * u);
+    }
+    ctx.font = '600 ' + Math.round(Math.max(11, 12 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = 'rgba(201,211,234,.6)';
+    ctx.fillText('MADE IN INDIA', cx, H - Math.max(inset.b, 0) - 12);
+    ctx.globalAlpha = 1;
   }
   ctx.textAlign = 'left';
 }
