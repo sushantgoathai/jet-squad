@@ -40,6 +40,15 @@ The 20-level story now mixes up its objectives: escort a supply cart (it only mo
 
 No paid timers, loot boxes or gambling.
 
+## Sound
+
+All sound is made in code with WebAudio, so the game needs no sound files.
+- Each gun has its own shot sound. Small random pitch and volume changes keep fast fire from sounding robotic.
+- Other players' shots get quieter and duller with distance and are panned left or right. On phones, at most 14 of them play at once.
+- Jetpack: a low roar with a flutter. It gets quieter when fuel is low and sputters when the tank is empty.
+- Reload plays mag out, mag in and bolt in time with the reload bar. Empty shells tink, and there are separate sounds for the empty click, hits, heavy hits, grenade pin and bounce, and the knife swing.
+- Settings has master, music and effects volume.
+
 ## Play on a laptop
 
 Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `X` lay a mine, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.

@@ -1005,37 +1005,122 @@ function noiseHit(dur, vol, ftype, f0, f1, q, when, dest, pan) {
   let out = g; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
   s.connect(f); f.connect(g); out.connect(dest || SND.sfx); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
 }
+// SYNTH-START
+// Each sound is a short recipe of layers, rendered once into a buffer on first use (cheap to replay on phones).
+// n = filtered noise (cut = lowpass Hz, hp = remove below Hz), s = sine sweep, c = sharp crack, all with exponential decay.
+const SYN = {
+  // ---- guns, by WEAPONS index ----
+  g0: {d: .34, l: [['c', .7, .004], ['n', 3600, 0, .03, .9], ['s', 170, 60, .05, .45], ['n', 900, 0, .12, .35]]},
+  g1: {d: .75, l: [['c', .9, .007], ['n', 2200, 0, .075, 1.2], ['s', 105, 42, .13, .95], ['n', 650, 0, .3, .5]]},
+  g2: {d: 1.0, l: [['c', 1, .003], ['n', 5200, 0, .04, .8], ['s', 2600, 260, .22, .35, 0, .12], ['s', 90, 34, .2, .75], ['n', 1100, 0, .5, .45]]},
+  g3: {d: .46, l: [['c', .95, .005], ['n', 3000, 0, .045, 1.1], ['s', 140, 50, .07, .8], ['n', 800, 0, .19, .45]]},
+  g4: {d: .4, l: [['c', .9, .004], ['n', 4300, 200, .035, 1], ['s', 175, 62, .05, .6], ['n', 1000, 0, .15, .4]]},
+  g5: {d: .7, l: [['c', 1, .005], ['n', 3800, 0, .06, 1.1], ['s', 120, 45, .1, .8], ['n', 900, 0, .36, .5]]},
+  g6: {d: .2, l: [['c', .6, .003], ['n', 4600, 300, .02, .9], ['s', 230, 95, .03, .4], ['n', 1200, 0, .08, .25]]},
+  g7: {d: .55, l: [['c', 1, .006], ['n', 2900, 0, .05, 1.2], ['s', 130, 48, .09, .95], ['n', 850, 0, .25, .45]]},
+  g8: {d: .15, l: [['c', .5, .002], ['n', 3900, 300, .018, .9], ['s', 210, 95, .025, .4], ['n', 1100, 0, .06, .22]]},
+  g9: {d: .65, l: [['c', .85, .006], ['n', 2400, 0, .065, 1.1], ['s', 115, 46, .11, .9], ['n', 700, 0, .26, .45]]},
+  g10: {d: 1.5, l: [['c', 1, .007], ['n', 3200, 0, .08, 1.3], ['s', 80, 30, .2, 1], ['n', 700, 0, .9, .6], ['n', 5000, 2500, .006, .35, .62], ['n', 5000, 2500, .006, .3, .74]]},
+  g11: {d: 1.0, l: [['c', .9, .007], ['n', 2100, 0, .08, 1.2], ['s', 100, 40, .14, 1], ['n', 650, 0, .3, .5], ['n', 2600, 400, .02, .35, .42], ['n', 1900, 300, .025, .4, .55]]},
+  g12: {d: .17, l: [['c', .7, .003], ['n', 5200, 400, .018, .95], ['s', 260, 120, .025, .35], ['n', 1500, 0, .06, .22]]},
+  g13: {d: .21, l: [['c', .6, .003], ['n', 4300, 300, .022, .95], ['s', 230, 100, .03, .4], ['n', 1300, 0, .08, .25]]},
+  g14: {d: .62, l: [['c', 1, .005], ['n', 3500, 0, .05, 1.1], ['s', 120, 45, .09, .8], ['n', 850, 0, .3, .5]]},
+  g15: {d: .95, l: [['s', 70, 40, .15, .8], ['n', 1500, 0, .25, 1, 0, .03], ['n', 2600, 700, .45, .45, .02, .15], ['n', 600, 0, .5, .4]]},
+  // ---- everything else ----
+  boom: {d: 1.9, l: [['c', 1, .008], ['n', 420, 0, .5, 1.3], ['s', 62, 24, .45, 1], ['n', 1800, 0, .12, .6], ['n', 240, 0, 1.2, .55]]},
+  tink: {d: .2, l: [['s', 4100, 4050, .05, .35], ['s', 6150, 6100, .035, .25], ['s', 8200, 8150, .025, .15], ['s', 3900, 3880, .03, .18, .07], ['s', 5900, 5880, .025, .12, .07]]},
+  magout: {d: .1, l: [['n', 2600, 500, .015, .9], ['s', 900, 820, .03, .35]]},
+  magin: {d: .14, l: [['c', .5, .002], ['n', 1900, 200, .02, 1], ['s', 320, 160, .025, .6], ['n', 4800, 2000, .006, .4, .045]]},
+  bolt: {d: .14, l: [['n', 5200, 1500, .006, .8], ['s', 2300, 2200, .01, .3], ['n', 4200, 1200, .008, .9, .06], ['s', 1800, 1700, .012, .3, .06]]},
+  empty: {d: .05, l: [['n', 6200, 2500, .004, .8], ['s', 3100, 3000, .006, .3]]},
+  pin: {d: .3, l: [['n', 5000, 2000, .004, .5], ['s', 2450, 2440, .12, .35], ['s', 3720, 3700, .09, .2]]},
+  thud: {d: .1, l: [['s', 190, 120, .03, .8], ['n', 900, 0, .02, .6]]},
+  hit: {d: .08, l: [['s', 1500, 1100, .025, .5], ['n', 3500, 1200, .01, .4]]},
+  head: {d: .2, l: [['s', 1900, 1880, .08, .45], ['s', 2850, 2830, .06, .3], ['c', .4, .002], ['n', 3000, 800, .015, .5]]},
+  puff: {d: .12, l: [['n', 700, 80, .04, 1, 0, .01], ['s', 90, 60, .03, .4]]},
+  whoosh: {d: .22, l: [['n', 2600, 700, .08, .9, 0, .06]]}
+};
+function synthRender(key, sr, seed) {
+  const R = SYN[key], n = Math.max(1, Math.floor(R.d * sr)), out = new Float32Array(n);
+  let s = (seed || 7) >>> 0; const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) / 4294967296) * 2 - 1; };
+  const coef = f => 1 - Math.exp(-2 * Math.PI * Math.min(f, sr * .45) / sr);
+  for (const L of R.l) {
+    const [k, a, b, c, d, at, att] = L, i0 = Math.floor((k === 'c' ? 0 : (at || 0)) * sr);
+    if (k === 'c') { // crack: differentiated white noise, a few ms long
+      const len = Math.floor(b * sr); let prev = 0;
+      for (let i = 0; i < len && i < n; i++) { const z = rnd(); out[i] += (z - prev) * .5 * a * (1 - i / len); prev = z; }
+    } else if (k === 'n') { // noise through 2-pole lowpass, minus a lowpass at hp for a highpass edge
+      const ca = coef(a), ch = b ? coef(b) : 0, rise = Math.max(1, (att || .0015) * sr); let l1 = 0, l2 = 0, h1 = 0, h2 = 0;
+      const norm = 1 / Math.sqrt(Math.max(.002, ca * .5)) * .35;
+      for (let i = i0; i < n; i++) {
+        const z = rnd(); l1 += ca * (z - l1); l2 += ca * (l1 - l2); let v = l2;
+        if (b) { h1 += ch * (z - h1); h2 += ch * (h1 - h2); v -= h2 * (ca > ch ? 1 : 0); }
+        const t = (i - i0) / sr; out[i] += v * norm * d * Math.exp(-t / c) * Math.min(1, (i - i0) / rise);
+      }
+    } else { // sine sweep a -> b, decay c, amplitude d, start at, sweep time att
+      let ph = 0; const sw = att || c * .5;
+      for (let i = i0; i < n; i++) {
+        const t = (i - i0) / sr, f = b + (a - b) * Math.exp(-t / sw); ph += 2 * Math.PI * f / sr;
+        out[i] += Math.sin(ph) * d * Math.exp(-t / c) * Math.min(1, (i - i0) / (sr * .0015));
+      }
+    }
+  }
+  let pk = 0; for (let i = 0; i < n; i++) { out[i] = Math.tanh(out[i] * 1.4); pk = Math.max(pk, Math.abs(out[i])); }
+  const g = pk > 0 ? .9 / pk : 1, fade = Math.min(n, Math.floor(sr * .006));
+  for (let i = 0; i < n; i++) out[i] *= g * (i >= n - fade ? (n - i) / fade : 1);
+  return out;
+}
+// SYNTH-END
+
+const SBUF = {};
+function sbuf(key) {
+  if (SBUF[key]) return SBUF[key];
+  const c = SND.ctx, d = synthRender(key, c.sampleRate, 11 + Object.keys(SBUF).length * 7919), b = c.createBuffer(1, d.length, c.sampleRate);
+  b.getChannelData(0).set(d); return (SBUF[key] = b);
+}
+// play a rendered sound: v = volume, pan = left/right, dist = distance (far sounds are muffled), rate = pitch
+function splay(key, v, pan, dist, rate, when, cap) {
+  const c = SND.ctx; if (!c || v <= .01) return;
+  if (cap && SND.voices >= 14) return;
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = sbuf(key); s.playbackRate.value = rate || 1; g.gain.value = v;
+  let out = s;
+  if (dist > 350 && c.createBiquadFilter) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, 16000 * Math.exp(-(dist - 350) / 420)); s.connect(f); out = f; }
+  out.connect(g); let tail = g;
+  if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); tail = p; }
+  tail.connect(SND.sfx); SND.voices++; s.onended = () => { SND.voices = Math.max(0, SND.voices - 1); };
+  s.start(when || c.currentTime);
+}
+const jit = (a) => 1 + (Math.random() * 2 - 1) * a;
 // distance from the listener (the player) sets volume and left/right
 function spatial(x, y) {
-  if (x === undefined || !player) return [1, 0];
+  if (x === undefined || !player) return [1, 0, 0];
   const dx = x - (player.x + 12), dy = y - (player.y + 22), d = Math.hypot(dx, dy);
-  return [clamp(1 - d / 1500, 0, 1), clamp(dx / 700, -.85, .85)];
+  return [d > 2200 ? 0 : 1 / (1 + (d / 520) * (d / 520)), clamp(dx / 700, -.85, .85), d];
 }
-function sfx(name, x, y, extra) {
+function sfx(name, x, y, extra, mine) {
   if (!SND.ctx || SND.ctx.state !== 'running') return;
-  const now = SND.ctx.currentTime, key = name + (extra || '');
-  if (SND.last[key] && now - SND.last[key] < (name === 'shot' ? .035 : .05)) return;
+  const now = SND.ctx.currentTime, key = name + (extra === undefined ? '' : extra) + (mine ? 'p' : '');
+  if (!(mine && name === 'shot') && SND.last[key] && now - SND.last[key] < (name === 'shot' ? .045 : name === 'tink' ? .09 : .05)) return;
   SND.last[key] = now;
-  const [v, pan] = spatial(x, y); if (v <= .02) return;
+  const [v, pan, dist] = spatial(x, y); if (v <= .02) return;
   switch (name) {
     case 'shot': {
-      const k = extra | 0, p = [[.07, 'bandpass', 1800, 900, .5], [.22, 'lowpass', 2400, 300, .7], [.3, 'highpass', 3000, 1200, .5], [.09, 'bandpass', 1500, 700, .55], [.08, 'bandpass', 2100, 1000, .5], [.18, 'lowpass', 3000, 400, .6], [.06, 'bandpass', 2600, 1400, .38], [.14, 'lowpass', 2200, 500, .6], [.04, 'bandpass', 2400, 1500, .3], [.24, 'lowpass', 2000, 260, .75], [.4, 'lowpass', 2600, 200, .85], [.24, 'lowpass', 2200, 280, .75], [.05, 'bandpass', 2800, 1600, .32], [.06, 'bandpass', 2300, 1300, .38], [.16, 'lowpass', 2800, 450, .6], [.5, 'lowpass', 900, 120, .7]][k] || [.08, 'bandpass', 1800, 900, .5];
-      noiseHit(p[0], p[4] * v, p[1], p[2], p[3], 1.2, 0, 0, pan);
-      tone('square', k === 2 ? 180 : 140, 50, p[0] * .8, .12 * v, 0, 0, pan);
-      if (k === 2) tone('sawtooth', 900, 90, .35, .14 * v, 0, 0, pan);
-      if (k === 5) tone('sine', 70, 40, .3, .35 * v, 0, 0, pan);
-      if (k === 10) { tone('sawtooth', 220, 60, .5, .16 * v, 0, 0, pan); tone('sine', 60, 30, .4, .4 * v, 0, 0, pan); }
-      if (k === 15) noiseHit(.9, .3 * v, 'bandpass', 600, 2200, 1, 0, 0, pan);
+      const k = extra | 0, own = !!mine;
+      splay('g' + k, (own ? .62 : .5) * v * jit(.12), pan, dist, jit(.05), 0, !own);
+      if (own && !WEAPONS[k].rocket && !WEAPONS[k].sniper && k > 2) { if (now - (SND.tinkT || 0) > .11) { SND.tinkT = now; splay('tink', .1 * jit(.3), -pan * .3 + (Math.random() - .5) * .4, 0, jit(.08), now + .28 + Math.random() * .18); } }
       break; }
-    case 'boom': noiseHit(.9, .9 * v, 'lowpass', 1400, 80, .7, 0, 0, pan); tone('sine', 90, 30, .7, .8 * v, 0, 0, pan); break;
+    case 'boom': splay('boom', .95 * v, pan, dist * .6, jit(.06)); break;
     case 'death': noiseHit(.35, .4 * v, 'lowpass', 900, 120, 1, 0, 0, pan); tone('triangle', 300, 90, .3, .15 * v, 0, 0, pan); break;
-    case 'hit': tone('square', 1400, 900, .05, .14); break;
+    case 'hit': splay(extra === 'head' ? 'head' : 'hit', extra === 'head' ? .42 : .3, 0, 0, jit(.04)); break;
     case 'hurt': tone('sine', 220, 90, .16, .35); noiseHit(.08, .2, 'lowpass', 800, 300, 1); break;
     case 'kill': tone('triangle', 880, 880, .09, .22); tone('triangle', 1320, 1320, .14, .2, SND.ctx.currentTime + .08); break;
-    case 'reload': noiseHit(.05, .25, 'highpass', 3000, 3000, 2); noiseHit(.06, .3, 'bandpass', 1800, 1800, 3, now + .18); break;
-    case 'empty': tone('square', 2400, 2200, .03, .1); break;
-    case 'throw': noiseHit(.22, .25 * v, 'bandpass', 600, 2400, 2, 0, 0, pan); break;
-    case 'melee': noiseHit(.16, .35 * v, 'bandpass', 2200, 500, 1.5, 0, 0, pan); break;
+    case 'reload': { const T = Math.max(.6, +extra || 1.5); splay('magout', .45, 0, 0, jit(.04)); splay('magin', .55, 0, 0, jit(.04), now + T * .62); splay('bolt', .45, 0, 0, jit(.04), now + T * .88); break; }
+    case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
+    case 'pin': splay('pin', .35 * v, pan, dist); break;
+    case 'puff': splay('puff', .35, 0, 0, jit(.15)); break;
+    case 'empty': splay('empty', .5, 0, 0, jit(.05)); break;
+    case 'throw': splay('pin', .3 * v, pan, dist); splay('whoosh', .4 * v, pan, dist, .8, now + .08); break;
+    case 'melee': splay('whoosh', .5 * v, pan, dist, jit(.1)); break;
     case 'smack': tone('sine', 160, 60, .12, .45 * v, 0, 0, pan); noiseHit(.07, .35 * v, 'lowpass', 1200, 300, 1, 0, 0, pan); break;
     case 'pickup': tone('sine', 660, 990, .12, .25); tone('sine', 990, 1320, .12, .2, now + .09); break;
     case 'weapon': tone('triangle', 440, 440, .1, .2); tone('triangle', 660, 660, .1, .2, now + .1); tone('triangle', 880, 880, .18, .22, now + .2); break;
@@ -1044,21 +1129,33 @@ function sfx(name, x, y, extra) {
     case 'win': [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, .35, .22, now + i * .13)); break;
     case 'lose': [392, 330, 262].forEach((f, i) => tone('triangle', f, f, .4, .2, now + i * .16)); break;
     case 'click': tone('sine', 1200, 900, .04, .12); break;
-    case 'bounce': tone('sine', 500, 300, .04, .08 * v, 0, 0, pan); break;
+    case 'bounce': splay('thud', .3 * v, pan, dist, jit(.12)); splay('tink', .06 * v, pan, dist, .6); break;
     case 'pad': tone('sine', 300, 900, .25, .3 * v, 0, 0, pan); break;
     case 'crate': noiseHit(.25, .45 * v, 'bandpass', 700, 200, 1.5, 0, 0, pan); break;
   }
 }
-// looping jetpack hiss, follows the player's thrust
-function jetLoop(on) {
+// looping jetpack roar: low rumble + soft hiss with a flutter; quieter on low fuel, sputters when empty
+function jetLoop(on, fuel, want) {
   if (!SND.ctx || SND.ctx.state !== 'running') return;
+  const c = SND.ctx, t = c.currentTime;
   if (!SND.jet) {
-    const c = SND.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = SND.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0;
-    s.connect(f); f.connect(g); g.connect(SND.sfx); s.start(); SND.jet = {g, f};
+    const len = c.sampleRate * 2, bb = c.createBuffer(1, len, c.sampleRate), d = bb.getChannelData(0); let br = 0;
+    for (let i = 0; i < len; i++) { br = (br + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = br * 3.2; }
+    const rum = c.createBufferSource(); rum.buffer = bb; rum.loop = true;
+    const rl = c.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 420;
+    const hs = c.createBufferSource(); hs.buffer = SND.noise; hs.loop = true;
+    const hb = c.createBiquadFilter(); hb.type = 'bandpass'; hb.frequency.value = 900; hb.Q.value = .7;
+    const hg = c.createGain(); hg.gain.value = .45;
+    const fl = c.createGain(); fl.gain.value = 1, g = c.createGain(); g.gain.value = 0;
+    const lfo = c.createOscillator(), ld = c.createGain(); lfo.frequency.value = 13; ld.gain.value = .18; lfo.connect(ld); ld.connect(fl.gain);
+    rum.connect(rl); rl.connect(fl); hs.connect(hb); hb.connect(hg); hg.connect(fl); fl.connect(g); g.connect(SND.sfx);
+    rum.start(); hs.start(); lfo.start(); SND.jet = {g, rl, lfo};
   }
-  const t = SND.ctx.currentTime;
-  SND.jet.g.gain.setTargetAtTime(on ? .16 : 0, t, .05); SND.jet.f.frequency.setTargetAtTime(on ? 900 + Math.random() * 200 : 500, t, .08);
+  const f = fuel === undefined ? 100 : fuel, k = .55 + .45 * Math.min(1, f / 30);
+  SND.jet.g.gain.setTargetAtTime(on ? .17 * k : 0, t, on ? .03 : .07);
+  SND.jet.rl.frequency.setTargetAtTime(on ? 380 + 160 * k + Math.random() * 60 : 250, t, .08);
+  SND.jet.lfo.frequency.setTargetAtTime(on ? 11 + Math.random() * 4 : 8, t, .1);
+  if (!on && want && f <= .5 && t - (SND.putT || 0) > .13 + Math.random() * .12) { SND.putT = t; sfx('puff'); }
 }
 // ---------- Music: tanpura drone, tabla-style rhythm and a raga-flavoured melody, changing with the place ----------
 const MOODS = {
@@ -2276,7 +2373,7 @@ function updateGrenades(dt) {
   for (let i = grenades.length - 1; i >= 0; i--) {
     const g = grenades[i]; g.t -= dt; g.vy += 900 * dt; g.rot += g.vx * dt * .05;
     const nx = g.x + g.vx * dt; if (solidAt(nx, g.y)) g.vx *= -.45; else g.x = nx;
-    const ny = g.y + g.vy * dt; if (solidAt(g.x, ny)) { g.vy *= -.38; g.vx *= .72; if (Math.abs(g.vy) < 40) g.vy = 0; } else g.y = ny;
+    const ny = g.y + g.vy * dt; if (solidAt(g.x, ny)) { if (Math.abs(g.vy) > 120) sfx('bounce', g.x, g.y); g.vy *= -.38; g.vx *= .72; if (Math.abs(g.vy) < 40) g.vy = 0; } else g.y = ny;
     for (const hz of HAZ) if (g.x > hz.x && g.x < hz.x + hz.w && g.y > hz.y) g.t = 0;
     if (g.y > WORLD_H + 60) { grenades.splice(i, 1); continue; }
     if (g.t <= 0) { explode(g); grenades.splice(i, 1); }
@@ -2332,14 +2429,14 @@ function cycleWeapon(e) {
 function startReload(e) {
   if (e.reload > 0 || e.ammo[e.wi] >= magOf(e, e.wi)) return;
   e.reload = reloadOf(e, e.wi); e.reloadW = e.wi;
-  if (e === player) sfx('reload');
+  if (e === player) sfx('reload', undefined, undefined, e.reload);
 }
 function shoot(e) {
   const w = WEAPONS[e.wi];
   if (e.cool > 0 || e.reload > 0) return;
   if (e.ammo[e.wi] <= 0) { if (e === player && e.reload <= 0) sfx('empty'); startReload(e); return; }
   e.ammo[e.wi]--; e.cool = isDual(e) ? w.rate / 2 : w.rate; e.hand = isDual(e) ? 1 - (e.hand || 0) : 0;
-  sfx('shot', e.x + 12, e.y + 18, e.wi); if (e === player) player.shots = (player.shots || 0) + w.pellets;
+  sfx('shot', e.x + 12, e.y + 18, e.wi, e === player); if (e === player) player.shots = (player.shots || 0) + w.pellets;
   const s = shoulder(e), sent = []; if (e.hand) s.y += 5;
   for (let i = 0; i < w.pellets; i++) {
     const a = e.aim + (Math.random() - .5) * 2 * w.spread;
@@ -2367,7 +2464,7 @@ function hit(e, dmg, owner, b) {
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
   e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2);
   e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1;
-  if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30); sfx('hit'); if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
+  if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30); sfx('hit', undefined, undefined, dmg >= 30 ? 'head' : ''); if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
   if (e === player) shake = Math.min(10, shake + 3);
   sparks(b.x, b.y, '#ff4d4d', 6);
@@ -2456,6 +2553,7 @@ function applyInput(e, inp, dt) {
   const target = inp.mx * 270, acc = e.onGround ? 2400 : 1200;
   e.vx += clamp(target - e.vx, -acc * dt, acc * dt);
   e.vy += 1150 * (weeklyMod('lowgrav') ? .55 : 1) * dt;
+  e.wantThr = !!inp.thrust;
   if (inp.thrust && e.fuel > 0) {
     e.vy -= 1780 * dt; e.fuel = Math.max(0, e.fuel - 22.7 * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true;
     addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
@@ -6094,7 +6192,7 @@ let last = performance.now();
 function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000); last = t;
   if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
-  jetLoop(state === 'play' && !!player && player.thr && !player.dead);
+  jetLoop(state === 'play' && !!player && player.thr && !player.dead, player && player.fuel, state === 'play' && !!player && !player.dead && player.wantThr);
   render();
   requestAnimationFrame(loop);
 }
