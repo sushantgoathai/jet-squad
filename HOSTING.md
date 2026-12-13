@@ -55,6 +55,8 @@ Run `npm start`, then in a second terminal run `npx localtunnel --port 3000`. Yo
 | `TEAM_LIMIT` | Team kills needed to win a team match | 25 |
 | `CTF_LIMIT` | Captures needed to win capture the flag | 3 |
 | `BOT_FILL` | Rooms with people in them are topped up with bots to this many fighters (`0` turns bots off) | 4 |
+| `XP_PER_HOUR` | Most XP one player profile can earn in an hour (stops leaderboard farming) | 1200 |
+| `ROOMS_PER_MIN` | New rooms one address can open per minute (kept high because many phones share one address on mobile networks) | 12 |
 | `RESET_MS` | Pause between matches, in milliseconds | 8000 |
 | `MAX_CONN_PER_IP` | Connections allowed from one address. Raise it (for example to 30) if friends on the same Wi-Fi get "Too many connections". | 8 |
 | `ALLOWED_ORIGINS` | Extra websites allowed to connect, comma-separated | none |
@@ -75,3 +77,10 @@ The lobby reads two simple addresses, which you can also open in a browser: `/ro
 
 - Open `https://your-address/health`. It should say `ok`.
 - Open the game on two devices, type the same room name and press **Join** on both.
+
+
+## Anti-cheat and fair XP
+
+The server checks every message: movement speed, fire rate, bullet speed and origin, grenade count and speed, knife range, gun ownership, flag touches and mine triggers. Repeated violations get a player removed.
+
+XP only comes from real fights. A solo match against bots gives no match or win XP. Killing someone right after they spawn gives no XP, and one player can earn kill XP from the same victim at most 6 times per match. Each profile can earn at most `XP_PER_HOUR` XP an hour. A loadout is set once per connection, so it can't be used to collect every gun. The room's host runs the bots, but bot moves are speed-limited, a bot death only counts for a killer within range, and a mine only goes off when someone is standing on it.

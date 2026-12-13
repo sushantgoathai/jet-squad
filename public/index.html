@@ -1943,7 +1943,7 @@ function updateMines(dt) {
       if (online && e !== player && !e.netBot) continue;
       if ((storyMode || online) && m.owner && sameTeam(m.owner, e)) continue;
       if (Math.abs(e.x + e.w / 2 - m.x) < 30 && Math.abs(e.y + e.h - m.y) < 40) {
-        if (online && m.nid) { m.pending = true; send({t: 'mx', id: m.nid}); setTimeout(() => { m.pending = false; }, 1200); }
+        if (online && m.nid) { m.pending = true; send({t: 'mx', id: m.nid}); setTimeout(() => { m.pending = false; }, 300); }
         else { m.gone = true; mineBoom(m); }
         break;
       }

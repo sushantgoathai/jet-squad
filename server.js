@@ -6,6 +6,9 @@
 //  - server-side sanity checks (anti-cheat): movement speed, fire rate, bullet origin/speed/pellets, grenade count/throw speed,
 //    knife rate/position, kill claims (no credit for team kills)
 //  - strike system: repeated violations get the client kicked
+//  - XP farming limits: no XP for solo matches against bots, for kills of someone who just spawned, for more than
+//    XP_PER_VICTIM kills of one person in a match, or past XP_PER_HOUR in an hour; loadouts are locked once set
+//  - host checks: bot moves are speed-limited, bot deaths need a nearby attacker, mines only go off with someone on them
 // Also: a lobby (public room list), private rooms, quick chat, ping, and saved player profiles with XP, ranks and a leaderboard
 const http = require('http');
 const fs = require('fs');
@@ -75,6 +78,9 @@ const MAX_PROFILES = 50000;
 const RANKS = [[0, 'Recruit', 'REC'], [100, 'Private', 'PVT'], [300, 'Corporal', 'CPL'], [600, 'Sergeant', 'SGT'], [1000, 'Lieutenant', 'LT'],
   [1600, 'Captain', 'CPT'], [2500, 'Major', 'MAJ'], [4000, 'Colonel', 'COL'], [6000, 'Brigadier', 'BRIG'], [9000, 'General', 'GEN']];
 const XP = {kill: 10, match: 5, win: 50, teamWin: 30, cap: 20};
+const XP_PER_HOUR = +process.env.XP_PER_HOUR || 1200, XP_PER_VICTIM = 6, MIN_LIFE_MS = 2500;
+const BOT_SPEED = 1000;   // px/s a bot may move between reports (people get 1500 for lag)
+const ROOMS_PER_MIN_PER_IP = +process.env.ROOMS_PER_MIN || 12;   // generous: many mobile players share one address (carrier NAT)
 const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i][0]) r = i; return r; };
 let profiles = {}, profDirty = false;
 try { const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (raw && raw.v === 1 && raw.players && typeof raw.players === 'object') profiles = raw.players; } catch (e) {}
@@ -104,7 +110,13 @@ function profileFor(tok, ip, name) {
   pr.name = name; pr.seen = Date.now(); profDirty = true;
   return pr;
 }
-function addXp(p, n, field) { if (!p.prof) return; p.prof.xp += n; if (field) p.prof[field]++; p.gain = (p.gain || 0) + n; profDirty = true; }
+function addXp(p, n, field) {
+  if (!p.prof) return;
+  const pr = p.prof, now = Date.now();
+  if (!pr.hourT || now - pr.hourT > 3600000) { pr.hourT = now; pr.hourXp = 0; }
+  n = Math.max(0, Math.min(n, XP_PER_HOUR - (pr.hourXp || 0)));   // a cap per hour keeps farmed XP off the leaderboard
+  pr.hourXp = (pr.hourXp || 0) + n; pr.xp += n; if (field) pr[field]++; p.gain = (p.gain || 0) + n; profDirty = true;
+}
 function leaderboard() {
   return Object.values(profiles).filter(p => p.xp > 0).sort((a, b) => b.xp - a.xp).slice(0, 25)
     .map(p => ({ name: p.name, xp: p.xp, r: rankOf(p.xp), kills: p.kills, deaths: p.deaths, wins: p.wins }));
@@ -172,9 +184,9 @@ const server = http.createServer((req, res) => {
   });
 });
 server.headersTimeout = 15000; server.requestTimeout = 20000;
-const apiBuckets = new Map();
+const apiBuckets = new Map(), roomBuckets = new Map();
 function apiBucket(ip) { let b = apiBuckets.get(ip); if (!b) { b = bucket(3, 10); apiBuckets.set(ip, b); } return b; }
-setInterval(() => apiBuckets.clear(), 600000);
+setInterval(() => { apiBuckets.clear(); roomBuckets.clear(); const now = Date.now(); for (const [ip, c] of newProfiles) if (now - c.t > 3600000) newProfiles.delete(ip); }, 600000);
 
 // ---------- WebSocket ----------
 function originOk(req) {
@@ -228,6 +240,8 @@ wss.on('connection', (ws, req) => {
   const release = () => { if (released) return; released = true; const n = (perIp.get(ip) || 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); };
 
   let room = rooms.get(roomName);
+  if (!room) { let rb = roomBuckets.get(ip); if (!rb) { rb = bucket(ROOMS_PER_MIN_PER_IP / 60, ROOMS_PER_MIN_PER_IP); roomBuckets.set(ip, rb); }
+    if (!take(rb)) { ws.send(JSON.stringify({ t: 'kick', why: 'Too many new rooms, wait a minute' })); ws.close(); release(); return; } }
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
   if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
@@ -244,7 +258,7 @@ wss.on('connection', (ws, req) => {
   } else color = COLORS.find(c => !used.has(c)) || COLORS[0];
   const now0 = Date.now();
   const p = { id: nextId++, ws, name, color, team, kills: 0, deaths: 0, lastDeath: 0, strikes: 0, lastMsg: now0,
-    pos: null, posT: 0, teleportOk: now0 + 5000, prof: null, gain: 0, loadout: [], dual: new Set(), mines: MAX_MINES, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), dualBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
+    pos: null, posT: 0, teleportOk: now0 + 5000, aliveSince: now0, loSet: false, victims: new Map(), prof: null, gain: 0, loadout: [], dual: new Set(), mines: MAX_MINES, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), dualBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
     rl: {s: bucket(30, 45), b: bucket(25, 30), d: bucket(1, 3), g: bucket(1 / .45, 2), m: bucket(1 / .5, 2), p: bucket(4, 4), qc: bucket(.5, 2), ping: bucket(2, 4), f: bucket(4, 6), bots: bucket(35 * MAX_PLAYERS, 50 * MAX_PLAYERS), hello: bucket(.2, 1), all: bucket(60, 90)} };
   room.players.set(p.id, p);
   if (!room.hostId || !room.players.has(room.hostId)) room.hostId = p.id;
@@ -280,7 +294,8 @@ wss.on('connection', (ws, req) => {
       bcast(room, { t: 'prof', id: p.id, r: rankOf(pr.xp) });
     } else if (m.t === 'lo') {
       // loadout: two guns of your choice on top of the starting three, set before you spawn
-      if (!take(p.rl.ping)) return;
+      if (!take(p.rl.ping) || p.loSet) return;   // set once: changing it mid-match would hand out every gun
+      p.loSet = true;
       const lo = Array.isArray(m.w) ? m.w.slice(0, 2).map(v => num(v, 0, WEP.length - 1) | 0) : [];
       p.loadout = [...new Set(lo)]; for (const w of p.loadout) p.owned.add(w);
     } else if (m.t === 'ft' || m.t === 'fc') {
@@ -301,7 +316,7 @@ wss.on('connection', (ws, req) => {
         if (enemy.carrier !== a.id || !flagHome(own) || Math.hypot(ax - h.x, ay - h.y) > 120) return;
         enemy.carrier = 0; enemy.x = FLAG_HOME[et].x; enemy.y = FLAG_HOME[et].y; enemy.dropT = 0;
         room.caps[a.team]++; a.lastShot = Date.now();
-        if (!a.bot) addXp(a, XP.cap);
+        if (!a.bot && humansIn(room) >= 2) addXp(a, XP.cap);
         flagEvent(room, 'cap', a.id, et);
         if (room.caps[a.team] >= CTF_LIMIT) endMatch(room, a);
       }
@@ -312,7 +327,8 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'bs') {
         if (!take(b.rl.s)) return;
         const x = num(m.x, -100, WORLD.w + 100), y = num(m.y, -100, WORLD.h + 100), now = Date.now(), dead = m.d ? 1 : 0;
-        if (b.pos && !dead && now > b.teleportOk && Math.hypot(x - b.pos.x, y - b.pos.y) > 1500 * Math.max(.05, (now - b.posT) / 1000) + 140) return;
+        if (b.pos && !dead && now > b.teleportOk && Math.hypot(x - b.pos.x, y - b.pos.y) > BOT_SPEED * Math.min(.6, Math.max(.05, (now - b.posT) / 1000)) + 100) return;   // ignored, not punished: a laggy host is not a cheater
+        if (!dead && b.wasDead) { b.wasDead = false; b.aliveSince = now; }
         b.pos = {x, y}; b.posT = now; b.w = num(m.w, 0, WEP.length - 1) | 0;
         bcast(room, { t: 's', id: b.id, x, y, vx: num(m.vx, -1500, 1500), vy: num(m.vy, -1500, 1500), a: num(m.a, -7, 7), w: b.w, hp: num(m.hp, 0, 100), d: dead, th: m.th ? 1 : 0, g: m.g ? 1 : 0 }, p);
       } else if (m.t === 'bb') {
@@ -328,7 +344,12 @@ wss.on('connection', (ws, req) => {
         }
         b.lastShot = Date.now();
         bcast(room, { t: 'b', id: b.id, w: wi, b: out }, p);
-      } else onDeath(room, b, +m.k);
+      } else {
+        const now = Date.now(), k = room.players.get(+m.k);
+        if (now - (b.aliveSince || 0) < 1500) { b.teleportOk = now + 5000; return; }   // a bot can't die the instant it spawns
+        if (k && k !== b && (!k.pos || !b.pos || Math.hypot(k.pos.x - b.pos.x, k.pos.y - b.pos.y) > 1400)) return onDeath(room, b, 0);
+        onDeath(room, b, +m.k);
+      }
     } else if (m.t === 'mine') {
       // proximity mine: two a life, laid where you stand
       if (!take(p.rl.g) || p.mines <= 0 || !p.pos) return;
@@ -341,6 +362,8 @@ wss.on('connection', (ws, req) => {
       // someone (or the host's bot) stepped on a mine: everyone sees it blow
       if (!take(p.rl.p)) return;
       const mn = room.mines.get(+m.id); if (!mn) return;
+      const onIt = o => o.id !== mn.owner && o.pos && Math.abs(o.pos.x + 12 - mn.x) < 220 && Math.abs(o.pos.y + 44 - mn.y) < 220;   // room for the last position report to lag a little
+      if (!(onIt(p) || (p.id === room.hostId && [...room.players.values()].some(o => o.bot && onIt(o))))) return;   // nobody is standing on it
       room.mines.delete(mn.id); const o = room.players.get(mn.owner); if (o) o.lastNade = Date.now();
       bcast(room, { t: 'mx', id: mn.id, x: mn.x, y: mn.y, o: mn.owner });
     } else if (m.t === 'ping') {
@@ -360,6 +383,7 @@ wss.on('connection', (ws, req) => {
         if (dist > 1500 * dt + 140) { strike(3, 'speed'); return; }
       }
       p.pos = {x, y}; p.posT = now;
+      if (!dead && p.wasDead) { p.wasDead = false; p.aliveSince = now; }
       const w = num(m.w, 0, WEP.length - 1) | 0; p.w = p.owned.has(w) ? w : 0;
       bcast(room, { t: 's', id: p.id, x, y, vx: num(m.vx, -1500, 1500), vy: num(m.vy, -1500, 1500),
         a: num(m.a, -7, 7), w: p.w, hp: num(m.hp, 0, 100), d: dead, th: m.th ? 1 : 0, g: m.g ? 1 : 0 }, p);
@@ -423,7 +447,8 @@ wss.on('connection', (ws, req) => {
 function onDeath(room, p, killerId) {
   const now = Date.now();
   if (room.over || now - p.lastDeath < 1500) return;
-  p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE; p.mines = MAX_MINES;
+  const lived = now - (p.aliveSince || 0);
+  p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE; p.mines = MAX_MINES; p.wasDead = true;
   dropFlagOf(room, p);
   // the gun in their hands falls where they died (Mini Militia style); they respawn with their starting guns
   const drop = p.pos && p.w >= BASE_GUNS.length && p.owned.has(p.w) && !p.loadout.includes(p.w) ? addDrop(room, p.w, p.pos.x + 12, p.pos.y + 24, false) : null;
@@ -433,7 +458,11 @@ function onDeath(room, p, killerId) {
   const attacked = k && (now - k.lastShot < 3000 || now - k.lastNade < 5000 || now - k.lastMelee < 2000);
   if (k && k !== p && (!attacked || (k.pos && p.pos && Math.hypot(k.pos.x - p.pos.x, k.pos.y - p.pos.y) > 2600))) k = null;
   if (k && k !== p && isTeam(room) && k.team === p.team) k = null;   // no credit for hitting your own team
-  if (k && k !== p) { k.kills++; if (!p.bot) addXp(k, XP.kill, 'kills'); }
+  if (k && k !== p) {
+    k.kills++;
+    // XP only for a real fight: a person (not a bot), who had been alive a moment, and not the same victim over and over
+    if (!p.bot && lived >= MIN_LIFE_MS) { const n = (k.victims.get(p.id) || 0) + 1; k.victims.set(p.id, n); if (n <= XP_PER_VICTIM) addXp(k, XP.kill, 'kills'); }
+  }
   if (p.prof) { p.prof.deaths++; profDirty = true; }
   bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
   const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
@@ -442,7 +471,9 @@ function onDeath(room, p, killerId) {
 }
 function endMatch(room, k) {
   room.over = true;
+  const rated = humansIn(room) >= 2;   // a match against bots alone earns no match or win XP
   for (const o of room.players.values()) {
+    if (!rated) break;
     addXp(o, XP.match, 'matches');
     if (isTeam(room) ? o.team === k.team : o === k) addXp(o, isTeam(room) ? XP.teamWin : XP.win, 'wins');
   }
@@ -451,7 +482,7 @@ function endMatch(room, k) {
   room.timer = setTimeout(() => {
     room.over = false;
     room.drops.clear(); room.mines.clear(); room.caps = { A: 0, B: 0 }; if (room.flags) room.flags = newFlags();
-    for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; q2.nades = NADES_PER_LIFE; q2.mines = MAX_MINES; if (!q2.bot) { q2.owned = new Set(BASE_GUNS.concat(q2.loadout)); q2.dual = new Set(); } q2.w = 0; q2.teleportOk = Date.now() + 5000; }
+    for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; if (q2.victims) q2.victims.clear(); q2.nades = NADES_PER_LIFE; q2.mines = MAX_MINES; if (!q2.bot) { q2.owned = new Set(BASE_GUNS.concat(q2.loadout)); q2.dual = new Set(); } q2.w = 0; q2.teleportOk = Date.now() + 5000; }
     bcast(room, { t: 'reset', s: scores(room), flags: flagsPub(room) });
   }, RESET_MS);
 }
@@ -467,7 +498,7 @@ function mkBot(room) {
   const name = (BOT_NAMES.find(n => !used.has(n + ' (bot)')) || 'Bot') + ' (bot)';
   const now = Date.now();
   return { id: nextId++, bot: true, ws: null, name, color, team, kills: 0, deaths: 0, lastDeath: 0, pos: null, posT: 0, teleportOk: now + 5000,
-    lastShot: 0, lastNade: 0, lastMelee: 0, w: 0, owned: new Set(WEP.map((_, i) => i)), loadout: [], dual: new Set(), nades: 0, mines: 0, prof: null, gain: 0,
+    lastShot: 0, lastNade: 0, lastMelee: 0, aliveSince: now, victims: new Map(), w: 0, owned: new Set(WEP.map((_, i) => i)), loadout: [], dual: new Set(), nades: 0, mines: 0, prof: null, gain: 0,
     shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), rl: { s: bucket(30, 45), f: bucket(4, 6) } };
 }
 function removeBots(room, n) {
