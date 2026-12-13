@@ -40,6 +40,17 @@ The 20-level story now mixes up its objectives: escort a supply cart (it only mo
 
 No paid timers, loot boxes or gambling.
 
+## Guns and HUD (Mini Militia style)
+
+- The status card (health and jet fuel) and the weapon card sit side by side at the top centre.
+- The weapon card shows a big gun picture, the clip count on the left and spare ammo on the right in pixel digits, a grenade button, and a pixel "RELOADING" over the gun. Tap the card to swap guns.
+- The zoom button is top-left and shows each gun's scope (Uzi 3x, M4 5x, AWM 8x and so on). The reload button is top-right.
+- Picked-up guns come with 5 spare magazines. Ammo boxes refill them, and when one runs dry you go back to your own gun. Your loadout guns never run out.
+- Every gun has a dark cartoon outline. The Uzi and M4 have new detailed art, and the M416 is now called M4.
+- Firing effects: thin white tracers, a yellow star muzzle flash, and brass casings (red shells for shotguns) that bounce and tink on the ground.
+- Enemies off screen show as red triangle outlines at the screen edge, in every mode.
+- On phones the camera is wider, so your soldier is about 1/12 of the screen height.
+
 ## Sound
 
 All sound is made in code with WebAudio, so the game needs no sound files.
