@@ -1,0 +1,61 @@
+# Jet Squad Online
+
+2D jetpack shooter for **phone and laptop**: a 20-level story, offline game modes and online matches for up to 8 players per room (free-for-all, first to 15 kills, or blue vs red teams, first team to 25).
+
+- **Put it online for everyone:** see [HOSTING.md](HOSTING.md) (Render, Railway, Docker).
+- **Make an Android app:** see [ANDROID.md](ANDROID.md).
+
+## Run it
+
+1. Install Node.js (version 18 or newer) from https://nodejs.org
+2. In this folder:
+   ```
+   npm install
+   npm start
+   ```
+3. The terminal prints the addresses. Open one in your browser.
+
+## Play on your phone
+
+- **Same Wi-Fi:** open the "Same Wi-Fi" address from the terminal (for example `http://192.168.1.5:3000`) in Chrome or Safari on the phone.
+- **Over the internet:** deploy this folder to a Node host (Render, Railway, Fly.io; start command `npm start`) or run a tunnel next to the server, e.g. `npx localtunnel --port 3000`. An https address also lets the phone install the game.
+- **Full screen:** the game asks for fullscreen and landscape when you tap Play. On iPhone, use Share -> Add to Home Screen for true full screen. On Android, use the browser menu -> Install app / Add to Home screen (needs https).
+
+### Touch controls
+- **Left thumb:** move; push up for the jetpack.
+- **Right thumb:** aim; push it far out to fire (a little aim assist helps near enemies).
+- **SWAP / RELOAD** buttons on the right, a **scope** button next to SWAP (each gun has its own zoom; the AWM sniper sees furthest), a **PICK UP** button that appears when you stand on a dropped gun, **grenade** and **knife** buttons at the bottom, **II** to pause, corner icon for fullscreen. Settings → Edit layout moves any button.
+
+## Play on a laptop
+
+Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.
+
+Phones and laptops can play in the same room.
+
+## Rooms
+
+Everyone who types the same **Room** name lands in the same match. A link like `http://your-address/?room=friends` pre-fills it.
+
+Tap **Online lobby** to see the open rooms with their player counts and your server ping. Use **Quick join** to drop into the fullest open room, or create your own room. Tick **Private** to get a 5-letter code that only your friends can use, because private rooms never appear in the list. Every player earns XP (10 a kill, 5 a match, 50 for a win, 30 for a team win) and climbs ten ranks from Recruit to General, shown next to their name. The **Leaderboard** tab shows the top 25. In a match, the chat bubble button (or `T`, then 1–6 on a laptop) sends quick messages such as "Attack!" or "Need help!", and the ping shows under the pause button. A scoreboard with everyone's XP appears when a match ends.
+
+Pick **All vs all** or **Teams** before joining. The first player in a room decides, and later players join whatever that room is playing. In team matches the server splits players evenly into blue and red, there is no friendly fire, and the first team to 25 kills wins.
+
+Online matches are played on a big terrain arena (hills, floating islands and jump pads). Everyone starts with three guns, 3 grenades per life and a knife. Better guns arrive by parachute airdrop, and when a player dies the gun in their hands falls to the ground for anyone to pick up. The server checks every pickup and only lets players fire guns they really picked up.
+
+## Notes
+
+- Each player's own device decides whether they got hit, which keeps it smooth, but a modified client could cheat. Fine for friends, not for strangers.
+- Pickups (health, ammo) are per player, not shared.
+- You can also open `public/index.html` straight from a file for offline practice; for online play from a file, type the server address in the box that appears.
+- Settings via environment variables: `PORT`, `KILL_LIMIT`, `TEAM_LIMIT`, `RESET_MS`, `TRUST_PROXY` (see HOSTING.md).
+
+## Security
+
+The online server protects matches and the page itself:
+
+- **Strict page policy:** a Content-Security-Policy pinned to the hash of the game's own script, so injected scripts can't run, plus `nosniff`, no framing by other sites, no referrer, and camera/mic/location turned off. Only GET and HEAD requests are served, hidden files are never served, and path tricks like `../` are blocked.
+- **Connection limits:** only pages from the same site can join. There are at most 8 connections per IP address, 400 in total and 100 rooms. Idle players are dropped after 60 seconds.
+- **Message checks:** every message is size-limited, rate-limited and must be a known type. Names and room names are cleaned of special characters.
+- **Anti-cheat:** the server rejects teleporting, shooting faster than the weapon allows, extra pellets, impossibly fast bullets, and bullets fired from far away. Grenades are limited to 3 per life and can't be thrown impossibly fast or from somewhere else, and knife swings are rate-limited and must come from where the player really is. A kill only counts if the killer really attacked recently (gun, grenade or knife) and was in range. Kills on your own team never count. Repeated violations get the player kicked. Honest lag heals over time and never adds up to a kick.
+
+Settings you can change with environment variables: `ALLOWED_ORIGINS` (comma-separated list of extra sites allowed to connect), `MAX_CONN_PER_IP`, `MAX_CONN`, `MAX_ROOMS`, `TRUST_PROXY`, `ALLOW_APP`.

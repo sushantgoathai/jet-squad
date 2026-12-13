@@ -1,0 +1,13 @@
+{
+  "appId": "com.jetsquad.game",
+  "appName": "Jet Squad",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0e1424"
+  }
+}

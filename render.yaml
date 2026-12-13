@@ -1,0 +1,18 @@
+# Render Blueprint: New -> Blueprint -> pick your GitHub repo with this folder
+services:
+  - type: web
+    name: jet-squad
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: KILL_LIMIT
+        value: "15"
+      - key: TEAM_LIMIT
+        value: "25"
