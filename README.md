@@ -30,6 +30,16 @@
 
 The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Your Loadout primary gun comes with you into every story level, so Armory upgrades count. Enemy health and damage each grow with the square root of the level boost (so a fight is about 7.5% harder per level overall), and enemies only shoot from where you can see them, except snipers, who show a red laser first. After dying in an objective mission you come back near the objective, and Kabir and Veer get back up after 7 seconds. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
 
+## Progress and daily play
+
+- Player level: every story level, kill and mission gives XP. Levels 2 to 25 unlock free colours, hats and jet trails in the Shop.
+- Today card on the main menu: three daily missions that change each day, plus the weekly challenge (a fixed story level with a twist such as rockets only, low gravity or glass armour).
+- Daily reward calendar: 7 days of coins. Missing a day only pauses it, it never resets.
+- Medals: 26 medals with progress bars, each worth 50 coins.
+- HUD: smooth health and fuel bars, red arcs that show where hits come from, a gold mark on each kill, coin pop-ups, and different off-screen arrows for enemies, allies, goals and prisoners.
+
+No paid timers, loot boxes or gambling.
+
 ## Play on a laptop
 
 Same address in any browser. `A`/`D` move, `W`/`Space` jetpack, mouse to aim and click to shoot, `R` reload, `G` or right-click grenade, `F` or middle-click knife, `Z` scope, `E` pick up a gun, `X` lay a mine, `1`/`2`/`3`/`Q`/wheel weapons, `Esc` menu.
