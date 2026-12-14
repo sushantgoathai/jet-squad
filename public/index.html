@@ -79,6 +79,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #settings label{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;min-height:44px;box-sizing:border-box;cursor:pointer}
 #settings label span{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;flex:none}
 #settings label.sl span{width:120px}
+#settings .sensi{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-weight:600}
+#settings .sensi .btn.on{border-color:#ffb347;color:#ffb347}
 #settings input[type=range]{flex:1;min-width:0;accent-color:var(--saffron);height:28px}
 #settings label b{font-family:var(--f-display);font-size:15px;color:var(--saffron);width:44px;text-align:right;font-variant-numeric:tabular-nums}
 #settings input[type=checkbox]{width:22px;height:22px;accent-color:var(--saffron);flex:none;margin:0}
@@ -344,6 +346,11 @@ body.touch:not(.standalone) #installTip{display:block}
         <label class="sl" for="setVm"><span>Master volume</span><input type="range" id="setVm" min="0" max="100" step="5"><b id="setVmV"></b></label>
         <label class="sl" for="setVmu"><span>Music</span><input type="range" id="setVmu" min="0" max="100" step="5"><b id="setVmuV"></b></label>
         <label class="sl" for="setVs"><span>Sound effects</span><input type="range" id="setVs" min="0" max="100" step="5"><b id="setVsV"></b></label>
+        <div class="sensi"><span>Sensi (touch aim)</span><div class="mrow"><button class="btn ghost" data-act="setSensi:classic" id="sensi_classic">Classic · like Mini Militia</button><button class="btn ghost" data-act="setSensi:smooth" id="sensi_smooth">Smooth</button><button class="btn ghost" data-act="setSensi:pro" id="sensi_pro">Pro</button></div></div>
+        <label class="sl" for="setSAim"><span>Aim speed</span><input type="range" id="setSAim" min="30" max="100" step="5"><b id="setSAimV"></b></label>
+        <label class="sl" for="setSFire"><span>Fire point</span><input type="range" id="setSFire" min="40" max="95" step="5"><b id="setSFireV"></b></label>
+        <label class="sl" for="setSStick"><span>Stick size</span><input type="range" id="setSStick" min="70" max="140" step="5"><b id="setSStickV"></b></label>
+        <label class="sl" for="setSDead"><span>Dead zone</span><input type="range" id="setSDead" min="5" max="35" step="5"><b id="setSDeadV"></b></label>
         <label class="tg" for="setDoodle"><input type="checkbox" id="setDoodle"><span>Classic cartoon look (Mini Militia style)</span></label>
         <label class="tg" for="setLow"><input type="checkbox" id="setLow"><span>Low graphics (faster)</span></label>
         <label class="tg" for="setMini"><input type="checkbox" id="setMini"><span>Minimap</span></label>
@@ -433,9 +440,10 @@ async function keepAwake() {
 }
 try { document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') keepAwake(); }); } catch (e) {}
 // ---------- Player settings (saved on this device) ----------
-const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true};
+const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic'};
 let SET = JSON.parse(JSON.stringify(SET_DEFAULT));
 try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
+SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
 SET.hud = clamp(+SET.hud || 1, .7, 1.4); SET.alpha = clamp(+SET.alpha || 1, .3, 1); SET.ctrl = clamp(+SET.ctrl || 1, .7, 1.4);
 LOWGFX = !!SET.low; if (LOWGFX) try { resize(); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('js_settings', JSON.stringify(SET)); } catch (e) {} }
@@ -608,7 +616,7 @@ function resumeGame() {
 }
 
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
-const ACTIONS = {continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
+const ACTIONS = { setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
@@ -622,12 +630,17 @@ if (document.addEventListener) document.addEventListener('click', e => {
 
 // ---------- Settings screen ----------
 let settingsFrom = 'main';
-const SET_IN = [['setHud', 'hud', 100, '%', .7, 1.4], ['setAlpha', 'alpha', 100, '%', .3, 1], ['setCtrl', 'ctrl', 100, '%', .7, 1.4], ['setVm', 'vm', 100, '%', 0, 1], ['setVmu', 'vmu', 100, '%', 0, 1], ['setVs', 'vs', 100, '%', 0, 1]], SET_CB = [['setDoodle', 'doodle'], ['setLow', 'low'], ['setMini', 'mini'], ['setDmg', 'dmg'], ['setAim', 'aim'], ['setShake', 'shake'], ['setVib', 'vib']];
+const SET_IN = [['setHud', 'hud', 100, '%', .7, 1.4], ['setAlpha', 'alpha', 100, '%', .3, 1], ['setCtrl', 'ctrl', 100, '%', .7, 1.4], ['setVm', 'vm', 100, '%', 0, 1], ['setVmu', 'vmu', 100, '%', 0, 1], ['setVs', 'vs', 100, '%', 0, 1], ['setSAim', 'sAim', 100, '%', .3, 1], ['setSFire', 'sFire', 100, '%', .4, .95], ['setSStick', 'sStick', 100, '%', .7, 1.4], ['setSDead', 'sDead', 100, '%', .05, .35]], SET_CB = [['setDoodle', 'doodle'], ['setLow', 'low'], ['setMini', 'mini'], ['setDmg', 'dmg'], ['setAim', 'aim'], ['setShake', 'shake'], ['setVib', 'vib']];
 function syncSettingsUI() {
   for (const [id, k, mul, unit] of SET_IN) { const el = document.getElementById(id); if (el) el.value = Math.round(SET[k] * mul); const v = document.getElementById(id + 'V'); if (v) v.textContent = Math.round(SET[k] * mul) + unit; }
   for (const [id, k] of SET_CB) { const el = document.getElementById(id); if (el) el.checked = !!SET[k]; }
+  for (const k in SENSI) { const b = document.getElementById('sensi_' + k); if (b && b.classList) b.classList.toggle('on', SET.sPre === k); }
 }
-for (const [id, k, mul, unit, lo, hi] of SET_IN) { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener('input', () => { SET[k] = clamp(+el.value / mul, lo, hi); saveSettings(); syncSettingsUI(); applyVolumes(); }); }
+// sensi presets: Classic = aim follows the stick instantly and fires past 60% of the stick, like Mini Militia
+const SENSI = {classic: {sAim: 1, sFire: .6, sStick: 1, sDead: .15}, smooth: {sAim: .55, sFire: .7, sStick: 1.15, sDead: .2}, pro: {sAim: 1, sFire: .45, sStick: .9, sDead: .08}};
+function sensiName() { return Object.keys(SENSI).find(n => Object.keys(SENSI[n]).every(q => Math.abs(SENSI[n][q] - SET[q]) < .01)) || 'custom'; }
+function setSensi(k) { const p = SENSI[k]; if (!p) return; Object.assign(SET, p); SET.sPre = k; saveSettings(); syncSettingsUI(); }
+for (const [id, k, mul, unit, lo, hi] of SET_IN) { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener('input', () => { SET[k] = clamp(+el.value / mul, lo, hi); if (/^s[A-Z]/.test(k)) SET.sPre = sensiName(); saveSettings(); syncSettingsUI(); applyVolumes(); }); }
 for (const [id, k] of SET_CB) { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener('change', () => { SET[k] = !!el.checked; if (k === 'low') { SET.lowAsked = true; LOWGFX = SET.low; resize(); } saveSettings(); }); }
 function openSettings() { settingsFrom = menuKind === 'pause' ? 'pause' : 'main'; syncSettingsUI(); showMenu('settings', ''); }
 function closeSettings() { showMenu(settingsFrom, settingsFrom === 'pause' ? 'Paused' : ''); }
@@ -2014,7 +2027,7 @@ if (cv.addEventListener) {
 
 // ====================== Scopes, dropped guns, health regen (Mini Militia style) ======================
 // every gun has its own scope: switching it on pulls the camera back and leans it toward where you aim
-const SCOPES = {chakra: 1.15, trishul: 1, brahamstra: 1.8, AK47: 1.25, M4: 1.45, Woodpecker: 1.7, Vector: 1.1, Deagle: 1.2, Minigun: 1.15, Thunder: 1, AWM: 2.3, 'SPAS-12': 1, Uzi: 1.25, MP5: 1.2, M14: 1.6, SMAW: 1.4};
+const SCOPES = {chakra: 1.15, trishul: 1, brahamstra: 1.8, AK47: 1.25, M4: 1.3, Woodpecker: 1.7, Vector: 1.1, Deagle: 1.2, Minigun: 1.15, Thunder: 1, AWM: 2.3, 'SPAS-12': 1, Uzi: 1.12, MP5: 1.2, M14: 1.6, SMAW: 1.4};
 // the number shown on the zoom button, Mini Militia style (the camera itself pulls back by w.scope)
 const SCOPE_L = {chakra: 2, brahamstra: 6, AK47: 3, M4: 5, Woodpecker: 4, Vector: 2, Deagle: 2, Minigun: 2, AWM: 8, Uzi: 3, MP5: 2, M14: 4, SMAW: 4};
 WEAPONS.forEach(w => { w.scope = SCOPES[w.name] || 1; w.scopeL = SCOPE_L[w.name] || 1; });
@@ -2710,7 +2723,7 @@ const touch = {mx: 0, thrust: false, fire: false, aimOn: false, aim: 0};
 let tL = null, tR = null;
 
 function layout() {
-  const u = uiScale * SET.ctrl, sr = 58 * u, m = 26 * u;
+  const u = uiScale * SET.ctrl, sr = 58 * u * (SET.sStick || 1), m = 26 * u;
   const right = W - inset.r, top = inset.t;
   const o = {
     sr, u,
@@ -2738,12 +2751,13 @@ const hitBtn = (b, x, y) => Math.hypot(x - b.x, y - b.y) <= b.r + 10;
 function updTouch() {
   if (tL) {
     const dx = (tL.x - tL.sx) / tL.sr, dy = (tL.y - tL.sy) / tL.sr;
-    touch.mx = Math.abs(dx) < .15 ? 0 : clamp(dx * 1.4, -1, 1);
-    touch.thrust = dy < -.35;
+    const dz = SET.sDead || .15;
+    touch.mx = Math.abs(dx) < dz ? 0 : clamp((dx - Math.sign(dx) * dz) / (1 - dz) * 1.4, -1, 1);
+    touch.thrust = dy < -Math.max(.3, dz + .15);
   } else { touch.mx = 0; touch.thrust = false; }
   if (tR) {
     const dx = tR.x - tR.sx, dy = tR.y - tR.sy, m = Math.hypot(dx, dy) / tR.sr;
-    touch.aimOn = m > .15; touch.aim = Math.atan2(dy, dx); touch.fire = m > .65;
+    touch.aimOn = m > (SET.sDead || .15); touch.aim = Math.atan2(dy, dx); touch.fire = m > (SET.sFire || .6);
   } else { touch.aimOn = false; touch.fire = false; }
 }
 cv.addEventListener('touchstart', e => {
@@ -2810,7 +2824,7 @@ function playerInput() {
   if (isTouch) {
     if (!mx) mx = touch.mx;
     thrust = thrust || touch.thrust; fire = fire || touch.fire;
-    if (touch.aimOn) aim = touch.fire ? assistAim(touch.aim) : touch.aim;
+    if (touch.aimOn) { const want = touch.fire ? assistAim(touch.aim) : touch.aim; aim = (SET.sAim || 1) >= .99 ? want : turn(player.aim, want, (5 + 40 * SET.sAim * SET.sAim) * lastDt); }
   } else {
     const s = shoulder(player);
     aim = Math.atan2(mouse.wy - s.y, mouse.wx - s.x);
@@ -2819,12 +2833,13 @@ function playerInput() {
 }
 
 // ---------- Update ----------
+let lastDt = .016;
 function update(dt) {
-  hudTick(dt);
+  lastDt = dt; hudTick(dt);
   if (!online && state === 'play') { metaPlayAcc += dt; if (metaPlayAcc >= 5) { metaPlayAcc -= 5; stat('play', 5); } }
   time += dt; roundT += dt; streakBanner.t = Math.max(0, streakBanner.t - dt); shake = Math.max(0, shake - dt * 28); hitMark = Math.max(0, hitMark - dt);
   for (let i = dmgNums.length - 1; i >= 0; i--) { const d = dmgNums[i]; d.t -= dt; d.y -= 46 * dt; if (d.t <= 0) dmgNums.splice(i, 1); }
-  const vwT = isTouch ? 1060 : 1000, vhT = isTouch ? 520 : 620;   // phones: a wide view like Mini Militia (you are ~1/12 of the screen)
+  const vwT = isTouch ? 840 : 1000, vhT = isTouch ? 380 : 620;   // phones: measured from the reference video (you are ~1/8.6 of the screen, ~1/11 with a 5x scope)
   scopeK += (scopeTarget() - scopeK) * Math.min(1, dt * 7);
   zoom = clamp(Math.min(W / vwT, H / vhT), .5, 1.5) / scopeK;
   mouse.wx = mouse.x / zoom + cam.x; mouse.wy = mouse.y / zoom + cam.y;

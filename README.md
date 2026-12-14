@@ -49,7 +49,16 @@ No paid timers, loot boxes or gambling.
 - Every gun has a dark cartoon outline. The Uzi and M4 have new detailed art, and the M416 is now called M4.
 - Firing effects: thin white tracers, a yellow star muzzle flash, and brass casings (red shells for shotguns) that bounce and tink on the ground.
 - Enemies off screen show as red triangle outlines at the screen edge, in every mode.
-- On phones the camera is wider, so your soldier is about 1/12 of the screen height.
+- On phones the camera matches the reference video: your soldier is about 1/8.6 of the screen height, and about 1/11 with a 5x scope.
+
+## Sensi (touch aim)
+
+Settings has a Sensi section with three presets:
+- **Classic (like Mini Militia):** the default. Your aim follows the right stick angle instantly and fires once you push past 60% of the stick.
+- **Smooth:** the aim turns gently, with a bigger stick and dead zone.
+- **Pro:** fires from 45% of the stick, with a smaller stick and dead zone.
+
+You can also set aim speed, fire point, stick size and dead zone yourself. Laptop controls are unchanged.
 
 ## Sound
 
