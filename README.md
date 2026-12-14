@@ -208,3 +208,6 @@ When a quick battle, online match, team match or survival game ends, a row of ca
 - 📡 **Trap setter**: get 5 proximity grenade kills.
 
 There is also a new daily mission: "Get 5 headshot kills". Like the other medals, these count in story and offline modes.
+
+## Kill cam
+When you die, the camera moves to whoever killed you while you wait to respawn, so you can see where they are. The "Killed by" card and the respawn timer move lower so they don't cover the killer. In survival, the camera still follows a squad mate as before.
