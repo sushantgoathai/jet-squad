@@ -3247,6 +3247,7 @@ function update(dt) {
     if (!completing && !(SPECIAL && SPECIAL.noDrops)) { dropTimer -= dt; if (dropTimer <= 0) { if (!drops.length) spawnAirdrop(); dropTimer = rnd(22, 32); } }
     updateDrops(dt);
   }
+  ambientSfx();
   if (celebrate.on && state === 'play') { celebrate.on = false; const mt = document.getElementById('mtoast'); if (mt) mt.classList.remove('on'); }   // menu banners never cover the game HUD
   if (online) { netTimer += dt; if (netTimer >= .05) { netTimer = 0; sendState(); if (isHost) sendBotStates(); } pingT -= dt; if (pingT <= 0) { pingT = 3; send({t: 'ping', c: Math.round(performance.now())}); } }
   for (const e of ents) if (e.chat && e.chat.t > 0) e.chat.t -= dt;
@@ -3268,7 +3269,7 @@ function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x
 const mixHex = (a, b, t) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); let o = 0; for (const sh of [16, 8, 0]) { const ca = (pa >> sh) & 255, cb = (pb >> sh) & 255; o = (o << 8) | Math.round(ca + (cb - ca) * t); } return '#' + o.toString(16).padStart(6, '0'); };
 function drawBg() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (SET.doodle && state !== 'menu' && state !== 'intro' && state !== 'hudedit' && state !== 'cutscene' && player) { drawDoodleBg(); return; }
+  if (SET.doodle && state !== 'menu' && state !== 'intro' && state !== 'hudedit' && state !== 'cutscene' && player) { drawDoodleBg(); if (lightningNow()) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, W, H); } return; }
   if (BGSTOPS) {
     const cx = cam.x + W / zoom / 2; let i = 0;
     while (i < BGSTOPS.length - 2 && cx > BGSTOPS[i + 1].x) i++;
@@ -5634,7 +5635,21 @@ function drawThemeBackdrop(c) {
     for (let i = 0; i < 40; i++) { ctx.globalAlpha = .35 + (i % 3) * .15; ctx.fillRect((i * 137 + Math.sin(time + i) * 20) % W, H - ((time * (28 + (i % 5) * 12) + i * 53) % H), 3, 3); }
     ctx.globalAlpha = 1;
   }
-  if (c.lightning && Math.sin(time * 2.3 + Math.sin(time * 7)) > .985) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, 0, W, H); }
+  if (lightningNow()) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, 0, W, H); }
+}
+// ---- ambient sound: thunder after lightning on storm maps, lava bubbling near lava
+const lightningNow = () => !!(THEMES[THEME] && THEMES[THEME].lightning) && Math.sin(time * 2.3 + Math.sin(time * 7)) > .985;
+const AMB = {flash: false, bub: 0};
+function ambientSfx() {
+  if (state !== 'play' || !SND.ctx || !player) return;
+  const flash = lightningNow();
+  if (flash && !AMB.flash) { const t0 = (SND.ctx.currentTime || 0) + .35 + Math.random() * .5; splay('boom', .32, rnd(-.4, .4), 0, .45, t0); splay('boom', .18, rnd(-.4, .4), 0, .32, t0 + .25); }
+  AMB.flash = flash;
+  if (HAZ.length && time > AMB.bub) {
+    AMB.bub = time + .6 + Math.random() * 1.2;
+    const hz = HAZ.find(h => player.x > h.x - 450 && player.x < h.x + h.w + 450 && Math.abs(player.y - h.y) < 450);
+    if (hz) splay('puff', .1 + Math.random() * .08, clamp((hz.x + hz.w / 2 - player.x) / 600, -.8, .8), 0, .45 + Math.random() * .25);
+  }
 }
 
 function mountainLayer(k, step, hmax, col, cap) {

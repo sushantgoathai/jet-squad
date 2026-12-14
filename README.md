@@ -226,3 +226,6 @@ Pick them in the map menu for quick battles or online rooms. Capture the flag wo
 
 ## Smarter bots: grenade traps
 In quick battles and the offline modes, a badly hurt bot that's being chased sometimes drops a proximity grenade behind itself as a trap. Look out for the blinking red light. Story enemies don't do this, so the levels aren't any harder.
+
+## Weather sounds
+On stormy maps (Thunder Peak and the storm story levels), thunder now rumbles a moment after each lightning flash. Lightning also flashes in the default hand-drawn art style now. On Lava Forge and other maps with lava, the lava bubbles when you're near it.
