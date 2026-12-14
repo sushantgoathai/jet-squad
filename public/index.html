@@ -1018,7 +1018,7 @@ function onNet(m) {
     case 'b': {
       const o = byId(m.id), w = WEAPONS[m.w]; if (!o || !o.remote || !w) break;
       const lag = Math.min(.32, ((+m.ld || 100) + (pingMs || 80) / 2) / 1000);
-      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast, lag, flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0});
+      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast, lag, flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0, hs: w.pellets === 1 && !w.flame && !w.rocket});
       break;
     }
     case 'g': {
@@ -2331,9 +2331,15 @@ const _gunPics = {};
 function gunPic(wi) {
   if (_gunPics[wi]) return _gunPics[wi];
   try {
+    // draw big, find the gun's real edges, then fit it centred in the thumbnail
+    const L = WEAPONS[wi].len || 24, s = Math.min(4.6, 150 / (L + 26)), t = document.createElement('canvas'); t.width = 368; t.height = 184; const tg = t.getContext('2d');
+    tg.translate(184 - (L / 2 - 2) * s, 92); tg.scale(s, s); drawGun(wi, null, tg);
+    let x0 = 368, y0 = 184, x1 = -1, y1 = -1; const d = tg.getImageData(0, 0, 368, 184).data;
+    for (let y = 0; y < 184; y++) for (let x = 0; x < 368; x++) if (d[(y * 368 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     const c = document.createElement('canvas'); c.width = 184; c.height = 92; const g = c.getContext('2d');
-    const L = WEAPONS[wi].len || 24, s = Math.min(4.6, 150 / (L + 26));
-    g.translate(92 - (L / 2 - 2) * s, 46); g.scale(s, s); drawGun(wi, null, g);
+    if (x1 < 0) { g.drawImage(t, -92, -46); return (_gunPics[wi] = c.toDataURL()); }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min(1, 168 / bw, 80 / bh);
+    g.drawImage(t, x0, y0, bw, bh, 92 - bw * k / 2, 46 - bh * k / 2, bw * k, bh * k);
     return (_gunPics[wi] = c.toDataURL());
   } catch (e) { return ''; }
 }
@@ -2654,7 +2660,7 @@ function shoot(e) {
     const nb = {x: s.x + Math.cos(e.aim) * 26, y: s.y + Math.sin(e.aim) * 26,
       vx: Math.cos(a) * w.spd, vy: Math.sin(a) * w.spd, dmg: e.isBot ? Math.min(40, Math.min(w.dmg, 40) * (storyMode && !SPECIAL && w.pellets === 1 ? Math.sqrt(STORYK) : 1)) : dmgOf(e, e.wi), owner: e, life: w.life, col: w.col, lw: w.lw, px: s.x, py: s.y,
       rocket: w.rocket, blast: w.rocket ? {r: w.blast.r, dmg: e.isBot ? Math.min(90, 55 * (storyMode && !SPECIAL ? STORYK : 1)) : w.blast.dmg * (1 + .12 * gunLv(e, e.wi))} : null,
-      flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0};
+      flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0, hs: w.pellets === 1 && !w.flame && !w.rocket};
     bullets.push(nb);
     sent.push([Math.round(nb.x), Math.round(nb.y), Math.round(nb.vx), Math.round(nb.vy)]);
   }
@@ -2698,6 +2704,9 @@ function drawShells() {
   }
   ctx.globalAlpha = 1;
 }
+// headshots: single bullets in the top of the body do 1.5x (story enemies don't get them on you)
+const HEAD_K = 1.5, HEAD_H = 13;
+function headK(b, e, ey) { b.head = !!(b.hs && !e.isBoss && !e.obj && b.y < ey + HEAD_H && !(storyMode && b.owner !== player)); return b.head ? HEAD_K : 1; }
 function hit(e, dmg, owner, b) {
   if (e.shield > 0) return;
   e.lastHitGun = !!(b && b.life !== undefined);
@@ -2707,7 +2716,7 @@ function hit(e, dmg, owner, b) {
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
   e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2);
   e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1;
-  if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30); sfx('hit', undefined, undefined, dmg >= 30 ? 'head' : ''); if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
+  if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
   if (e === player) shake = Math.min(10, shake + 3);
   sparks(b.x, b.y, '#ff4d4d', 6);
@@ -3112,10 +3121,10 @@ function update(dt) {
         if (b.owner && b.owner.isBoss && e.isBot) continue;   // boss shots never hurt other enemies
         if (e.isBoss && b.owner !== player) continue;          // only the player can hurt a boss
         if (b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) {
-          if (b.saw) { if ((b.hitSet = b.hitSet || []).includes(e)) continue; b.hitSet.push(e); hit(e, b.dmg, b.owner, b); continue; }   // saw blades cut through
+          if (b.saw) { if ((b.hitSet = b.hitSet || []).includes(e)) continue; b.hitSet.push(e); hit(e, b.dmg * headK(b, e, e.y), b.owner, b); continue; }   // saw blades cut through
           if (b.flame) { e.burn = Math.max(e.burn || 0, 1.6); e.burnBy = b.owner; }
-          hit(e, b.dmg, b.owner, b); gone = true; break; }
-        if (b.lag && e.hist) { const h = histAt(e, time - b.lag); if (h && b.x > h.x && b.x < h.x + e.w && b.y > h.y && b.y < h.y + e.h) { hit(e, b.dmg, b.owner, b); gone = true; break; } }
+          hit(e, b.dmg * headK(b, e, e.y), b.owner, b); gone = true; break; }
+        if (b.lag && e.hist) { const h = histAt(e, time - b.lag); if (h && b.x > h.x && b.x < h.x + e.w && b.y > h.y && b.y < h.y + e.h) { hit(e, b.dmg * headK(b, e, h.y), b.owner, b); gone = true; break; } }
       }
     }
     if (gone) bullets.splice(i, 1);
@@ -4080,12 +4089,13 @@ function drawHudExtras(u) {
   }
 }
 
-function addDmgNum(x, y, v, crit) { if (!SET.dmg) return; dmgNums.push({x: x + rnd(-6, 6), y, v: Math.round(v), t: .9, crit}); if (dmgNums.length > 40) dmgNums.shift(); }
+function addDmgNum(x, y, v, crit, head) { if (!SET.dmg) return; dmgNums.push({x: x + rnd(-6, 6), y, v: Math.round(v), t: .9, crit, head}); if (dmgNums.length > 40) dmgNums.shift(); }
 function drawDmgNums(dt) {
   for (let i = dmgNums.length - 1; i >= 0; i--) {
     const d = dmgNums[i]; d.t -= dt; d.y -= 46 * dt; if (d.t <= 0) { dmgNums.splice(i, 1); continue; }
     ctx.globalAlpha = clamp(d.t * 2, 0, 1); ctx.font = '700 ' + (d.crit ? 20 : 15) + 'px Rajdhani, system-ui'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(d.v, d.x, d.y); ctx.fillStyle = d.crit ? '#ffd23f' : '#ffffff'; ctx.fillText(d.v, d.x, d.y);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(d.v, d.x, d.y); ctx.fillStyle = d.head ? '#ff5b4a' : d.crit ? '#ffd23f' : '#ffffff'; ctx.fillText(d.v, d.x, d.y);
+    if (d.head) { ctx.font = '700 11px Rajdhani, system-ui'; ctx.strokeText('HEADSHOT', d.x, d.y - 17); ctx.fillStyle = '#ff5b4a'; ctx.fillText('HEADSHOT', d.x, d.y - 17); }
   }
   ctx.globalAlpha = 1;
 }
