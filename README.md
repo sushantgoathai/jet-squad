@@ -44,6 +44,7 @@ No paid timers, loot boxes or gambling.
 
 - Walking and flying are about 25% slower, climbing tops out at about 240 px/s, and falling is softer. The jetpack holds about 5.3 s of fuel.
 - In the cartoon look, ground and rock have thick near-black outlines, stones are outlined in black, and grass has a black edge with outlined spiky tufts.
+- Soldiers have bolder outlines, a twin-nozzle jetpack with two flames, legs tucked while flying, and a second hand on long guns. Deaths make outlined cartoon smoke puffs with gear flying off.
 
 ## Guns and HUD (Mini Militia style)
 
