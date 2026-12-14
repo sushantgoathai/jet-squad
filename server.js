@@ -27,6 +27,8 @@ const MAX_STRIKES = 25;
 const KILL_LIMIT = +process.env.KILL_LIMIT || 15;
 const TEAM_LIMIT = +process.env.TEAM_LIMIT || 25;
 const CTF_LIMIT = +process.env.CTF_LIMIT || 3;
+// match length the room's creator picks: kills to win (all vs all), team kills, flag captures
+const LENGTHS = {short: {k: Math.max(5, Math.round(KILL_LIMIT * .67)), t: Math.max(8, Math.round(TEAM_LIMIT * .6)), c: Math.max(1, CTF_LIMIT - 1)}, normal: {k: KILL_LIMIT, t: TEAM_LIMIT, c: CTF_LIMIT}, long: {k: Math.round(KILL_LIMIT * 1.67), t: Math.round(TEAM_LIMIT * 1.6), c: CTF_LIMIT + 2}};
 // flag bases in the shared online arena (the lowest spawn at each end; the client works them out the same way)
 // flag bases for every arena (from the client's map: lowest spawn near each end). Regenerate if a map's seed changes.
 const FLAG_HOMES = {summit: {A: {x: 282, y: 1447}, B: {x: 3456, y: 1319}}, jungle: {A: {x: 558, y: 1383}, B: {x: 3042, y: 1271}},
@@ -172,7 +174,7 @@ const server = http.createServer((req, res) => {
     // read-only public data for the lobby; open to other origins so the phone app and local files can read it
     if (!take(apiBucket(clientIp(req)))) { res.writeHead(429, secHeaders()); return res.end('Too many requests'); }
     const body = url === '/rooms'
-      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, map: r.map, players: humansIn(r), bots: r.players.size - humansIn(r), max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
+      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, map: r.map, who: [...r.players.values()].filter(o => !o.bot).slice(0, 4).map(o => o.name), players: humansIn(r), bots: r.players.size - humansIn(r), max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
       : { top: leaderboard(), ranks: RANKS.map(r => [r[1], r[2], r[0]]) };
     res.writeHead(200, secHeaders({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }));
     return res.end(req.method === 'HEAD' ? undefined : JSON.stringify(body));
@@ -252,7 +254,7 @@ wss.on('connection', (ws, req) => {
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
   // (old clients without a version only know Summit)
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', map: !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; if (room.mode === 'ctf') room.flags = newFlags(room); rooms.set(roomName, room); }
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', map: !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; room.lim = LENGTHS[q.get('len')] || LENGTHS.normal; if (room.mode === 'ctf') room.flags = newFlags(room); rooms.set(roomName, room); }
   if (!q.get('v') && room.map !== 'summit') { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this room.' })); ws.close(); release(); return; }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first
@@ -281,7 +283,7 @@ wss.on('connection', (ws, req) => {
 
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, map: room.map, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
+  ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, map: room.map, lim: room.lim, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
   if (room.mode === 'surv') ws.send(JSON.stringify(survPub(room)));
   bcast(room, { t: 'join', p: pub(p) }, p);
   syncBots(room);
@@ -331,7 +333,7 @@ wss.on('connection', (ws, req) => {
         room.caps[a.team]++; a.lastShot = Date.now();
         if (!a.bot && humansIn(room) >= 2) addXp(a, XP.cap);
         flagEvent(room, 'cap', a.id, et);
-        if (room.caps[a.team] >= CTF_LIMIT) endMatch(room, a);
+        if (room.caps[a.team] >= (room.lim || LENGTHS.normal).c) endMatch(room, a);
       }
     } else if (m.t === 'bs' || m.t === 'bb' || m.t === 'bd') {
       // the room's host runs the bots and reports for them; anyone else sending these is cheating
@@ -481,7 +483,7 @@ function onDeath(room, p, killerId) {
   bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
   if (room.mode === 'surv') { survDeath(room, p); return; }
   const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
-  const won = k && k !== p && room.mode !== 'ctf' && (room.mode === 'team' ? teamKills(k.team) >= TEAM_LIMIT : k.kills >= KILL_LIMIT);
+  const won = k && k !== p && room.mode !== 'ctf' && (room.mode === 'team' ? teamKills(k.team) >= (room.lim || LENGTHS.normal).t : k.kills >= (room.lim || LENGTHS.normal).k);
   if (won) endMatch(room, k);
 }
 function endMatch(room, k) {

@@ -73,6 +73,7 @@ Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an onlin
 
 Private rooms never show in the public room list.
 Untick **Bots** before tapping CREATE for a room with only real players. The game remembers this choice.
+Pick **Short**, **Normal** or **Long** match before CREATE. All vs all needs 10, 15 or 25 kills, Teams needs 15, 25 or 40, and Capture the Flag needs 2, 3 or 5 captures. The room list shows the map and who is playing.
 
 ## Progress and daily play
 
