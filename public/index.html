@@ -1833,6 +1833,37 @@ const MODES = {
     sub() { const acc = player.shots ? Math.round(100 * (player.hitsLanded || 0) / player.shots) : 0; return this.kills + ' targets · ' + acc + '% accuracy · all ' + WEAPONS.length + ' guns'; },
     brief() { return {speaker: 'Commander Meera', text: 'Practice range. Every gun is yours: swap through all ten and try them on the targets. Some of them fly.', brief: {title: 'Practice', big: 'ALL 10 GUNS', objs: ['Swap to cycle through every gun', 'Grenades refill on their own', 'Pause and quit when you are done']}}; }
   }),
+  gungame: () => ({
+    // Gun Game: everyone for themselves; every kill moves you to the next gun; a kill with the last gun wins; a knife kill knocks the victim back one gun
+    key: 'gungame', name: 'Gun Game', badge: 'GUN', theme: 'peaks', seed: 506, w: 4400, h: 1700, waves: false, respawn: true, noDrops: true,
+    lad: ['M4', 'AK47', 'Thunder', 'Vector', 'Burst', 'MP5', 'trishul', 'AWM', 'Uzi', 'Deagle', 'chakra'].map(n => WEAPONS.findIndex(w => w.name === n)).filter(i => i >= 0),
+    arm(e) {
+      const wi = this.lad[Math.min(e.gg | 0, this.lad.length - 1)];
+      if (e === player) { player.loadout = [wi]; player.dual = {}; player.res = {}; player.ammo[wi] = magOf(player, wi); player.reload = 0; player.wi = wi; scopeOn = false; }
+      else armBot(e, wi);
+    },
+    setup() {
+      player.team = 'g0'; player.gg = 0; this.arm(player); spawnEnt(player);
+      for (let k = 0; k < 5; k++) { const b = mkEnt(NAMES[(k + 2) % NAMES.length][0], FOE_COLS[k % 4], true); b.team = 'g' + (k + 1); b.maxhp = 100; b.nades = 1; b.gg = 0; this.arm(b); ents.push(b); spawnEnt(b); }
+    },
+    update() { D = modeD(.4); },
+    onDeath(e, k) {
+      if (completing) return;
+      const knife = e.knifedT != null && time - e.knifedT < .15;
+      if (knife && (e.gg | 0) > 0) { e.gg--; this.arm(e); if (e === player) showToast('KNIFED! BACK ONE GUN', 1.6, WEAPONS[this.lad[e.gg]].name); }
+      if (!k || k === e || k.gg === undefined) return;
+      k.gg++;
+      if (k.gg >= this.lad.length) { this.finish(k === player, k); return; }
+      this.arm(k);
+      if (k === player) showToast('GUN ' + (k.gg + 1) + ' / ' + this.lad.length, 1.4, WEAPONS[this.lad[k.gg]].name + (k.gg === this.lad.length - 1 ? ' · last gun, one more kill wins' : ''));
+      else if (k.gg === this.lad.length - 1) showToast(k.name.toUpperCase() + ' IS ON THE LAST GUN', 1.6);
+    },
+    leader() { return ents.filter(e => e.gg !== undefined).sort((a, b) => b.gg - a.gg)[0]; },
+    sub() { const l = this.leader(); return 'Gun ' + ((player.gg | 0) + 1) + '/' + this.lad.length + ' · ' + WEAPONS[this.lad[Math.min(player.gg | 0, this.lad.length - 1)]].name + (l && l !== player ? ' · leader ' + l.name + ' ' + (l.gg + 1) : ''); },
+    progress() { return (player.gg | 0) / this.lad.length; },
+    brief() { return {speaker: 'Commander Meera', text: 'Gun Game. Every kill swaps your gun for the next one. Get a kill with the last gun to win. Watch out: a knife kill knocks you back one gun.', brief: {title: 'Climb the guns', big: this.lad.length + ' GUNS', objs: ['Every kill: next gun', 'Kill with the last gun to win', 'Knifed: back one gun']}}; },
+    finish(win, k) { showModeResults(win ? 'Victory · Gun Game' : 'Defeat · Gun Game', [['Winner', win ? 'You' : k.name], ['Your gun', ((player.gg | 0) + (win ? 0 : 1)) + ' / ' + this.lad.length], ['Kills', player.kills], ['Deaths', player.deaths], ['Time', fmtTime(roundT)]], win ? 70 : 15, win); }
+  }),
   team: () => ({
     key: 'team', name: 'Team battle', badge: 'TEAM', theme: 'peaks', seed: 504, w: 4800, h: 1800, waves: false, respawn: true, score: {A: 0, B: 0}, goal: 20,
     setup() {
@@ -2001,6 +2032,7 @@ function openModes() {
   const el = document.getElementById('modeGrid');
   if (el) el.innerHTML = [
     ['survival', 'Survival', 'Endless waves, 3 lives. Best: ' + PROG.survival.toLocaleString('en-IN')],
+    ['gungame', 'Gun Game', 'Every kill gives you the next gun. Kill with the last one to win.'],
     ['team', 'Team battle', 'You + 3 allies vs 4. First to 20 kills.'],
     ['ctf', 'Capture the flag', 'Steal their flag, bring it home. First to 3.'],
     ['range', 'Practice range', 'Try all 20 guns on moving targets.'],
@@ -2223,7 +2255,7 @@ function dropGun(x, y, wi, ammo, extra) {
   return g;
 }
 function dropOnDeath(e) {
-  if (online || !e || e.dummy || e.isBoss || e.remote || e === player) return;
+  if (online || (SPECIAL && SPECIAL.noDrops) || !e || e.dummy || e.isBoss || e.remote || e === player) return;
   const wi = e.loadout ? e.loadout[0] : e.wi;
   if (wi < 3) return;   // the three starting guns everyone has are not worth dropping
   dropGun(e.x + 12, e.y + 24, wi, Math.max(e.ammo[wi] | 0, Math.ceil(WEAPONS[wi].mag / 2)));
@@ -3187,7 +3219,7 @@ function update(dt) {
     toast.t = Math.max(0, toast.t - dt);
     updateWaves(dt); updateZones(dt);
     if (ents.some(e => e.gone)) ents = ents.filter(e => !e.gone);
-    if (!completing) { dropTimer -= dt; if (dropTimer <= 0) { if (!drops.length) spawnAirdrop(); dropTimer = rnd(22, 32); } }
+    if (!completing && !(SPECIAL && SPECIAL.noDrops)) { dropTimer -= dt; if (dropTimer <= 0) { if (!drops.length) spawnAirdrop(); dropTimer = rnd(22, 32); } }
     updateDrops(dt);
   }
   if (celebrate.on && state === 'play') { celebrate.on = false; const mt = document.getElementById('mtoast'); if (mt) mt.classList.remove('on'); }   // menu banners never cover the game HUD

@@ -211,3 +211,6 @@ There is also a new daily mission: "Get 5 headshot kills". Like the other medals
 
 ## Kill cam
 When you die, the camera moves to whoever killed you while you wait to respawn, so you can see where they are. The "Killed by" card and the respawn timer move lower so they don't cover the killer. In survival, the camera still follows a squad mate as before.
+
+## Gun Game (new mode)
+It's in **Modes**. Everyone fights for themselves: you and 5 bots. Everyone starts with the M4. Each kill swaps your gun for the next one on the list (11 guns, ending with the chakra pistol). Get a kill with the last gun to win. If someone knifes you, you go back one gun. There are no gun drops or airdrops in this mode.
