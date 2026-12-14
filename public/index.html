@@ -4041,7 +4041,7 @@ function drawHud() {
   drawStreakBanner(u);
   // ---- banner toast
   if (toast.t > 0 && !player.dead) {
-    const a = clamp(toast.t * 1.5, 0, 1), ty = H * .27, bwid = Math.min(W * .8, 560 * u), slide = (1 - clamp((toast.max || 3) - toast.t, 0, .25) / .25) * 30 * u;
+    const a = clamp(toast.t * 1.5, 0, 1), ty = Math.max(H * .27, (HUDR.top || 0) + (online || storyMode ? 80 : 46) * u), bwid = Math.min(W * .8, 560 * u), slide = (1 - clamp((toast.max || 3) - toast.t, 0, .25) / .25) * 30 * u;
     ctx.globalAlpha = HUD_A * (a);
     const g = ctx.createLinearGradient(W / 2 - bwid / 2, 0, W / 2 + bwid / 2, 0);
     g.addColorStop(0, 'rgba(9,13,26,0)'); g.addColorStop(.2, 'rgba(9,13,26,.78)'); g.addColorStop(.8, 'rgba(9,13,26,.78)'); g.addColorStop(1, 'rgba(9,13,26,0)');

@@ -48,7 +48,7 @@ There are five arenas for Quick battle and online play, all the same size:
 - Crystal Catacombs: a cave with a ceiling
 - Neon Rooftops: tech city
 
-Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an online room, the creator's map is used for everyone, and the room list shows it. Capture the Flag always uses Summit Outpost, because the flag homes are fixed. Clients from before this update can only join Summit rooms, and are asked to reload for the others.
+Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an online room, the creator's map is used for everyone, and the room list shows it. Capture the Flag works on every arena, and the server knows each map's flag bases. Clients from before this update can only join Summit rooms, and are asked to reload for the others.
 
 ## Survival co-op (online)
 

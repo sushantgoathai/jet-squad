@@ -28,19 +28,22 @@ const KILL_LIMIT = +process.env.KILL_LIMIT || 15;
 const TEAM_LIMIT = +process.env.TEAM_LIMIT || 25;
 const CTF_LIMIT = +process.env.CTF_LIMIT || 3;
 // flag bases in the shared online arena (the lowest spawn at each end; the client works them out the same way)
-const FLAG_HOME = { A: { x: 282, y: 1447 }, B: { x: 3456, y: 1319 } };
+// flag bases for every arena (from the client's map: lowest spawn near each end). Regenerate if a map's seed changes.
+const FLAG_HOMES = {summit: {A: {x: 282, y: 1447}, B: {x: 3456, y: 1319}}, jungle: {A: {x: 558, y: 1383}, B: {x: 3042, y: 1271}},
+  desert: {A: {x: 558, y: 1263}, B: {x: 3042, y: 1383}}, caves: {A: {x: 604, y: 1359}, B: {x: 3088, y: 1287}}, neon: {A: {x: 190, y: 1407}, B: {x: 3410, y: 1279}}};
+const FH = room => FLAG_HOMES[room && room.map] || FLAG_HOMES.summit;
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
 const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon'];
 const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
 const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
-const newFlags = () => ({ A: { carrier: 0, x: FLAG_HOME.A.x, y: FLAG_HOME.A.y, dropT: 0 }, B: { carrier: 0, x: FLAG_HOME.B.x, y: FLAG_HOME.B.y, dropT: 0 } });
+const newFlags = (room) => { const H = FH(room); return { A: { carrier: 0, x: H.A.x, y: H.A.y, dropT: 0 }, B: { carrier: 0, x: H.B.x, y: H.B.y, dropT: 0 } }; };
 const flagHome = f => !f.carrier && !f.dropT;
 function flagsPub(room) { return room.flags ? { A: room.flags.A, B: room.flags.B, c: room.caps } : undefined; }
 function flagEvent(room, ev, by, f) { bcast(room, { t: 'fl', ev, by, f, fl: flagsPub(room) }); }
 function dropFlagOf(room, p) {
   if (!room.flags) return;
-  for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.carrier === p.id) { f.carrier = 0; f.x = p.pos ? Math.round(p.pos.x + 12) : FLAG_HOME[t].x; f.y = p.pos ? Math.round(p.pos.y + 44) : FLAG_HOME[t].y; f.dropT = Date.now(); flagEvent(room, 'drop', p.id, t); } }
+  for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.carrier === p.id) { f.carrier = 0; f.x = p.pos ? Math.round(p.pos.x + 12) : FH(room)[t].x; f.y = p.pos ? Math.round(p.pos.y + 44) : FH(room)[t].y; f.dropT = Date.now(); flagEvent(room, 'drop', p.id, t); } }
 }
 const NADES_PER_LIFE = 3;
 const RESET_MS = +process.env.RESET_MS || 8000;
@@ -248,8 +251,8 @@ wss.on('connection', (ws, req) => {
     if (!take(rb)) { ws.send(JSON.stringify({ t: 'kick', why: 'Too many new rooms, wait a minute' })); ws.close(); release(); return; } }
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
-  // (flags have fixed homes, so CTF stays on Summit; old clients without a version only know Summit)
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', map: q.get('mode') === 'ctf' || !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  // (old clients without a version only know Summit)
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', map: !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; if (room.mode === 'ctf') room.flags = newFlags(room); rooms.set(roomName, room); }
   if (!q.get('v') && room.map !== 'summit') { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this room.' })); ws.close(); release(); return; }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first
@@ -320,11 +323,11 @@ wss.on('connection', (ws, req) => {
         const f = room.flags[t];
         if (f.carrier || Math.hypot(ax - f.x, ay - f.y) > 110) return;
         if (a.team !== t) { f.carrier = a.id; f.dropT = 0; flagEvent(room, 'take', a.id, t); }
-        else if (!flagHome(f)) { f.x = FLAG_HOME[t].x; f.y = FLAG_HOME[t].y; f.dropT = 0; flagEvent(room, 'ret', a.id, t); }
+        else if (!flagHome(f)) { f.x = FH(room)[t].x; f.y = FH(room)[t].y; f.dropT = 0; flagEvent(room, 'ret', a.id, t); }
       } else {
-        const et = a.team === 'A' ? 'B' : 'A', enemy = room.flags[et], own = room.flags[a.team], h = FLAG_HOME[a.team];
+        const et = a.team === 'A' ? 'B' : 'A', enemy = room.flags[et], own = room.flags[a.team], h = FH(room)[a.team];
         if (enemy.carrier !== a.id || !flagHome(own) || Math.hypot(ax - h.x, ay - h.y) > 120) return;
-        enemy.carrier = 0; enemy.x = FLAG_HOME[et].x; enemy.y = FLAG_HOME[et].y; enemy.dropT = 0;
+        enemy.carrier = 0; enemy.x = FH(room)[et].x; enemy.y = FH(room)[et].y; enemy.dropT = 0;
         room.caps[a.team]++; a.lastShot = Date.now();
         if (!a.bot && humansIn(room) >= 2) addXp(a, XP.cap);
         flagEvent(room, 'cap', a.id, et);
@@ -493,7 +496,7 @@ function endMatch(room, k) {
   for (const o of room.players.values()) if (o.prof && o.ws && o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches }));
   room.timer = setTimeout(() => {
     room.over = false;
-    room.drops.clear(); room.mines.clear(); room.caps = { A: 0, B: 0 }; if (room.flags) room.flags = newFlags();
+    room.drops.clear(); room.mines.clear(); room.caps = { A: 0, B: 0 }; if (room.flags) room.flags = newFlags(room);
     for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; if (q2.victims) q2.victims.clear(); q2.nades = NADES_PER_LIFE; q2.mines = MAX_MINES; if (!q2.bot) { q2.owned = new Set(BASE_GUNS.concat(q2.loadout)); q2.dual = new Set(); } q2.w = 0; q2.teleportOk = Date.now() + 5000; }
     bcast(room, { t: 'reset', s: scores(room), flags: flagsPub(room) });
   }, RESET_MS);
@@ -600,7 +603,7 @@ function addDrop(room, wi, x, y, air) {
 setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) {
-    if (room.flags) for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.dropT && now - f.dropT > FLAG_RETURN_MS) { f.x = FLAG_HOME[t].x; f.y = FLAG_HOME[t].y; f.dropT = 0; flagEvent(room, 'ret', 0, t); } }
+    if (room.flags) for (const t of ['A', 'B']) { const f = room.flags[t]; if (f.dropT && now - f.dropT > FLAG_RETURN_MS) { f.x = FH(room)[t].x; f.y = FH(room)[t].y; f.dropT = 0; flagEvent(room, 'ret', 0, t); } }
     if (room.over || now < room.nextAir || !room.players.size) continue;
     room.nextAir = now + AIRDROP_MS * (.8 + Math.random() * .4);
     if ([...room.drops.values()].filter(d => d.air && now - d.t < DROP_LIFE_MS).length >= 3) continue;
