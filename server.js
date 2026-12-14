@@ -32,11 +32,12 @@ const LENGTHS = {short: {k: Math.max(5, Math.round(KILL_LIMIT * .67)), t: Math.m
 // flag bases in the shared online arena (the lowest spawn at each end; the client works them out the same way)
 // flag bases for every arena (from the client's map: lowest spawn near each end). Regenerate if a map's seed changes.
 const FLAG_HOMES = {summit: {A: {x: 282, y: 1447}, B: {x: 3456, y: 1319}}, jungle: {A: {x: 558, y: 1383}, B: {x: 3042, y: 1271}},
-  desert: {A: {x: 558, y: 1263}, B: {x: 3042, y: 1383}}, caves: {A: {x: 604, y: 1359}, B: {x: 3088, y: 1287}}, neon: {A: {x: 190, y: 1407}, B: {x: 3410, y: 1279}}};
+  desert: {A: {x: 558, y: 1263}, B: {x: 3042, y: 1383}}, caves: {A: {x: 604, y: 1359}, B: {x: 3088, y: 1287}}, neon: {A: {x: 190, y: 1407}, B: {x: 3410, y: 1279}},
+  storm: {A: {x: 236, y: 1447}, B: {x: 3318, y: 1239}}, lava: {A: {x: 144, y: 1359}, B: {x: 3410, y: 1431}}};
 const FH = room => FLAG_HOMES[room && room.map] || FLAG_HOMES.summit;
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
-const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon'];
+const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon', 'storm', 'lava'];
 const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
 const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
 const newFlags = (room) => { const H = FH(room); return { A: { carrier: 0, x: H.A.x, y: H.A.y, dropT: 0 }, B: { carrier: 0, x: H.B.x, y: H.B.y, dropT: 0 } }; };
@@ -257,8 +258,9 @@ wss.on('connection', (ws, req) => {
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
   // (old clients without a version only know Summit)
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv', 'gg'].includes(q.get('mode')) && (q.get('mode') !== 'gg' || +q.get('v') >= 4) ? q.get('mode') : 'ffa', map: !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; room.lim = LENGTHS[q.get('len')] || LENGTHS.normal; if (room.mode === 'ctf') room.flags = newFlags(room); rooms.set(roomName, room); }
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv', 'gg'].includes(q.get('mode')) && (q.get('mode') !== 'gg' || +q.get('v') >= 4) ? q.get('mode') : 'ffa', map: !q.get('v') ? 'summit' : (+q.get('v') >= 5 ? ARENA_IDS : ARENA_IDS.slice(0, 5)).includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * (+q.get('v') >= 5 ? ARENA_IDS.length : 5))], flags: null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; room.lim = LENGTHS[q.get('len')] || LENGTHS.normal; if (room.mode === 'ctf') room.flags = newFlags(room); rooms.set(roomName, room); }
   if (room.mode === 'gg' && !(+q.get('v') >= 4)) { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this Gun Game room.' })); ws.close(); release(); return; }
+  if (q.get('v') && !(+q.get('v') >= 5) && !ARENA_IDS.slice(0, 5).includes(room.map)) { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this room.' })); ws.close(); release(); return; }
   if (!q.get('v') && room.map !== 'summit') { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this room.' })); ws.close(); release(); return; }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first

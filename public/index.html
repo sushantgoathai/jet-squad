@@ -250,7 +250,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
+          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -319,7 +319,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
-          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
+          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           </div>
@@ -984,7 +984,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=4'); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=5'); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
@@ -1997,7 +1997,8 @@ const MODES = {
 const ARENA = {w: 3600, h: 1700, theme: 'peaks', seed: 4242};
 // battle and online arenas: all the same size, so the server's movement checks work on every one
 const ARENAS = {summit: {name: 'Summit Outpost', theme: 'peaks', seed: 4242}, jungle: {name: 'Jungle Ruins', theme: 'forest', seed: 5151},
-  desert: {name: 'Desert Fort', theme: 'desert', seed: 6262}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595}};
+  desert: {name: 'Desert Fort', theme: 'desert', seed: 6262}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595},
+  storm: {name: 'Thunder Peak', theme: 'storm', seed: 8484}, lava: {name: 'Lava Forge', theme: 'volcano', seed: 3131}};
 const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
 let curArena = 'summit';
 function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }

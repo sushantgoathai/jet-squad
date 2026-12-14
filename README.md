@@ -217,3 +217,9 @@ It's in **Modes**. Everyone fights for themselves: you and 5 bots. Everyone star
 
 ## Gun Game online
 When you create a room in the **Online** lobby, pick **Gun Game** as the match type. It plays the same way as offline: every kill gives you the next gun, a knife kill knocks the victim back one gun, and a kill with the last gun wins the round. The server keeps track of everyone's gun, so nobody can skip ahead. Your loadout isn't used, and there are no airdrops or gun drops. Anyone on an old version of the game is asked to reload the page before joining a Gun Game room.
+
+## Two new maps
+- **Thunder Peak**: snowy storm peaks with lightning.
+- **Lava Forge**: dark volcanic rock with lava pools. Don't fall in!
+
+Pick them in the map menu for quick battles or online rooms. Capture the flag works on both. Anyone on an older version of the game is asked to reload before joining a room on one of the new maps.
