@@ -1551,7 +1551,7 @@ let META_BANNERS = [];
 function celebrate(title, sub) {
   if (state === 'play') META_BANNERS.push({title, sub: sub || '', t: 2.6});
   const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('mtoast') : null;
-  if (el && el.classList && state !== 'play') { el.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : ''); el.classList.add('on'); clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.remove('on'), 3200); }
+  if (el && el.classList && state !== 'play') { el.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : ''); el.classList.add('on'); celebrate.on = true; clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.remove('on'), 3200); }
   sfx('streak');
 }
 function gainXp(n) {
@@ -3190,6 +3190,7 @@ function update(dt) {
     if (!completing) { dropTimer -= dt; if (dropTimer <= 0) { if (!drops.length) spawnAirdrop(); dropTimer = rnd(22, 32); } }
     updateDrops(dt);
   }
+  if (celebrate.on && state === 'play') { celebrate.on = false; const mt = document.getElementById('mtoast'); if (mt) mt.classList.remove('on'); }   // menu banners never cover the game HUD
   if (online) { netTimer += dt; if (netTimer >= .05) { netTimer = 0; sendState(); if (isHost) sendBotStates(); } pingT -= dt; if (pingT <= 0) { pingT = 3; send({t: 'ping', c: Math.round(performance.now())}); } }
   for (const e of ents) if (e.chat && e.chat.t > 0) e.chat.t -= dt;
 
@@ -4303,13 +4304,13 @@ function drawHud() {
   // ---- kill feed as pills
   ctx.font = '700 ' + Math.round(13 * u) + 'px Rajdhani, system-ui';
   feed.forEach((f, i) => {
-    const gw = f.wi != null && WEAPONS[f.wi] ? 40 * u : 0, tw = ctx.measureText(f.text).width + 22 * u + gw, fy = feedY + i * 24 * u;
+    const gw = f.wi != null && WEAPONS[f.wi] ? ((WEAPONS[f.wi].len || 24) + 34) * .62 * u + 14 * u : 0, tw = ctx.measureText(f.text).width + 22 * u + gw, fy = feedY + i * 24 * u;
     ctx.globalAlpha = HUD_A * (clamp(f.t, 0, 1));
     glass(W / 2 - tw / 2, fy - 15 * u, tw, 20 * u, 10 * u);
     if (gw) {   // the killer's gun, like the Mini Militia kill feed
       const parts2 = f.text.split('  ▸  '), w0 = ctx.measureText(parts2[0]).width, x0f = W / 2 - tw / 2 + 11 * u;
       hudText(parts2[0], x0f, fy, 13 * u, '#ffd9a0', 'left');
-      ctx.save(); ctx.translate(x0f + w0 + 8 * u, fy - 5 * u); ctx.scale(.62 * u, .62 * u); drawGun(f.wi); ctx.restore();
+      ctx.save(); ctx.translate(x0f + w0 + 7 * u + 24 * .62 * u, fy - 5 * u); ctx.scale(.62 * u, .62 * u); drawGun(f.wi); ctx.restore();
       hudText(parts2[1] || '', x0f + w0 + gw, fy, 13 * u, '#fff', 'left');
     } else hudText(f.text, W / 2, fy, 13 * u, '#fff', 'center');
   });
