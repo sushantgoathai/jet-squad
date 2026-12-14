@@ -248,6 +248,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
+          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -313,6 +314,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="mrow lobCreate">
           <input id="roomIn" maxlength="20" placeholder="Room code (e.g. sushant77)" autocomplete="off" aria-label="Room code">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option></select>
+          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           <button class="btn" data-act="createRoom">Create</button>
@@ -551,13 +553,14 @@ function spawnEnt(e, at) {
 }
 
 function startGame(diff) {
-  storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap()); hideStory();
+  const av = (document.getElementById('arenaIn') || {}).value || 'random'; try { localStorage.setItem('js_arena', av); } catch (e) {}
+  storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
   online = false;
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
-  roundT = 0; streakBanner.t = 0; modeName = 'Quick battle';
+  roundT = 0; streakBanner.t = 0; modeName = 'Quick battle · ' + ARENAS[curArena].name;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
   ents = [player,
     mkEnt('arjun', '#ff5b5b', true), mkEnt('karan', '#7ed957', true),
@@ -759,7 +762,7 @@ async function lobRefresh() {
       lastRooms = Array.isArray(j.rooms) ? j.rooms : [];
       list.innerHTML = lastRooms.length ? lastRooms.map(rm => {
         const full = rm.players >= rm.max, nm = String(rm.name).slice(0, 20);
-        return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : 'All vs all') + '</span>' + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
+        return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : 'All vs all') + '</span>' + (ARENAS[rm.map] ? '<span class="chip">' + ARENAS[rm.map].name + '</span>' : '') + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
           '<div class="pbar"><i style="width:' + Math.round(100 * rm.players / rm.max) + '%"></i></div><small>' + (rm.players | 0) + ' / ' + (rm.max | 0) + ' players' + (rm.bots ? ' · ' + (rm.bots | 0) + ' bots' : '') + '</small></div>' +
           '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (rm.mode === 'team' || rm.mode === 'ctf' ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
       }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code (untick Bots for just the two of you), tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
@@ -787,7 +790,8 @@ function createRoom() {
   const room = typed || (priv ? randCode(5).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
   const bots = !!(document.getElementById('botsIn') || {checked: true}).checked;
   try { localStorage.setItem('js_bots', bots ? '1' : '0'); } catch (e) {}
-  startOnline({room, mode, priv, noBots: !bots});
+  const mapv = (document.getElementById('omapIn') || {}).value || 'random'; try { localStorage.setItem('js_omap', mapv); } catch (e) {}
+  startOnline({room, mode, priv, noBots: !bots, map: mapv});
 }
 function sendChat(i) { if (!online || i < 0 || i >= QUICK_CHAT.length) return; send({t: 'qc', i}); chatOpen = false; }
 function chatRects() {
@@ -832,6 +836,7 @@ try {
   roomEl.value = new URLSearchParams(location.search).get('room') || localStorage.getItem('js_room') || '';
   const saved = localStorage.getItem('js_srv'); if (saved) srvEl.value = saved;
   const bi = document.getElementById('botsIn'); if (bi && localStorage.getItem('js_bots') === '0') bi.checked = false;
+  for (const [id, k] of [['arenaIn', 'js_arena'], ['omapIn', 'js_omap']]) { const el = document.getElementById(id), v = localStorage.getItem(k); if (el && v) el.value = v; }
 } catch (e) {}
 // The Android app build (android-app/build.js) fills DEFAULT_SERVER in with your hosted server's address
 const DEFAULT_SERVER = '';
@@ -915,7 +920,7 @@ function drawInvite(u) {
 }
 function startOnline(opts) {
   opts = opts || {};
-  storyMode = false; SPECIAL = null; applyMap(getArenaMap()); hideStory();
+  storyMode = false; SPECIAL = null; hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
   const name = (nameEl.value.trim() || 'Pilot').slice(0, 14);
   const omode0 = opts.mode || (modeEl && modeEl.value), omode = ['team', 'ctf', 'surv'].includes(omode0) ? omode0 : 'ffa';
@@ -926,7 +931,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '')); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&v=3'); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
@@ -958,7 +963,7 @@ function onNet(m) {
     case 'kick': netMsg = String(m.why || 'Disconnected by the server').slice(0, 80); break;
     case 'welcome': {
       if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
-      online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap()); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
+      online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
       onlineMode = (m.mode === 'team' || m.mode === 'ctf' || m.mode === 'surv') ? m.mode : 'ffa'; SURV = null; teamScore = {A: 0, B: 0}; netCaps = {A: 0, B: 0}; roundT = 0; streakBanner.t = 0;
       player = dressPlayer(mkEnt(m.name, m.color, false)); player.color = m.color; player.id = m.id; player.team = isTeamOnline() ? m.team : null;
       ents = [player];
@@ -1893,11 +1898,18 @@ const MODES = {
 };
 // The online arena: same seed on every device and the server's world size (see server.js WORLD) must match
 const ARENA = {w: 3600, h: 1700, theme: 'peaks', seed: 4242};
+// battle and online arenas: all the same size, so the server's movement checks work on every one
+const ARENAS = {summit: {name: 'Summit Outpost', theme: 'peaks', seed: 4242}, jungle: {name: 'Jungle Ruins', theme: 'forest', seed: 5151},
+  desert: {name: 'Desert Fort', theme: 'desert', seed: 6262}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595}};
+const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
+let curArena = 'summit';
+function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }
 let ARENA_MAP = null, onlineMode = 'ffa', teamScore = {A: 0, B: 0}, SURV = null;
 const TEAM_LIMIT = 25;
-function getArenaMap() {
-  if (!ARENA_MAP) { const m = genTerrain(ARENA.theme, ARENA.seed, ARENA.w, ARENA.h, {online: true}); m.spawns = buildTerrain(m).spawns; ARENA_MAP = m; }
-  return ARENA_MAP;
+function getArenaMap(id) {
+  id = ARENAS[id] ? id : curArena; curArena = id;
+  if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, {online: true}); m.spawns = buildTerrain(m).spawns; m.arena = id; ARENA_CACHE[id] = m; }
+  return (ARENA_MAP = ARENA_CACHE[id]);
 }
 function arenaPickups() {
   const st = Math.max(2, Math.floor(spawns.length / (WORLD_W / 420)));

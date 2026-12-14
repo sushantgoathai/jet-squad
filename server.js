@@ -31,6 +31,7 @@ const CTF_LIMIT = +process.env.CTF_LIMIT || 3;
 const FLAG_HOME = { A: { x: 282, y: 1447 }, B: { x: 3456, y: 1319 } };
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
+const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon'];
 const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
 const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
 const newFlags = () => ({ A: { carrier: 0, x: FLAG_HOME.A.x, y: FLAG_HOME.A.y, dropT: 0 }, B: { carrier: 0, x: FLAG_HOME.B.x, y: FLAG_HOME.B.y, dropT: 0 } });
@@ -166,7 +167,7 @@ const server = http.createServer((req, res) => {
     // read-only public data for the lobby; open to other origins so the phone app and local files can read it
     if (!take(apiBucket(clientIp(req)))) { res.writeHead(429, secHeaders()); return res.end('Too many requests'); }
     const body = url === '/rooms'
-      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, players: humansIn(r), bots: r.players.size - humansIn(r), max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
+      ? { rooms: [...rooms.values()].filter(r => !r.private && r.players.size).map(r => ({ name: r.name, mode: r.mode, map: r.map, players: humansIn(r), bots: r.players.size - humansIn(r), max: MAX_PLAYERS, over: r.over })).sort((a, b) => b.players - a.players).slice(0, 50), ranks: RANKS.map(r => [r[1], r[2]]) }
       : { top: leaderboard(), ranks: RANKS.map(r => [r[1], r[2], r[0]]) };
     res.writeHead(200, secHeaders({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }));
     return res.end(req.method === 'HEAD' ? undefined : JSON.stringify(body));
@@ -245,7 +246,9 @@ wss.on('connection', (ws, req) => {
     if (!take(rb)) { ws.send(JSON.stringify({ t: 'kick', why: 'Too many new rooms, wait a minute' })); ws.close(); release(); return; } }
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  // (flags have fixed homes, so CTF stays on Summit; old clients without a version only know Summit)
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', map: q.get('mode') === 'ctf' || !q.get('v') ? 'summit' : ARENA_IDS.includes(q.get('map')) ? q.get('map') : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)], flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  if (!q.get('v') && room.map !== 'summit') { ws.send(JSON.stringify({ t: 'kick', why: 'A new version of the game is out. Reload the page to join this room.' })); ws.close(); release(); return; }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first
   if (room.players.size >= MAX_PLAYERS) removeBots(room, 1);
@@ -273,7 +276,7 @@ wss.on('connection', (ws, req) => {
 
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
+  ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, map: room.map, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
   if (room.mode === 'surv') ws.send(JSON.stringify(survPub(room)));
   bcast(room, { t: 'join', p: pub(p) }, p);
   syncBots(room);
