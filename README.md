@@ -201,3 +201,10 @@ The gun pictures in the Loadout and Armory screens are now centred automatically
 
 ## Your match stats
 When a quick battle, online match, team match or survival game ends, a row of cards shows **your** numbers for that match: kills, deaths, K/D, accuracy, headshots and best kill streak. Online, the numbers start again from zero each new round.
+
+## New medals
+- 🧠 **Headhunter**: get 50 headshot kills.
+- ☣️ **Toxic**: get 5 gas grenade kills.
+- 📡 **Trap setter**: get 5 proximity grenade kills.
+
+There is also a new daily mission: "Get 5 headshot kills". Like the other medals, these count in story and offline modes.

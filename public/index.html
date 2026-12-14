@@ -1569,6 +1569,7 @@ const DAILY_POOL = [
   {id: 'nd3', key: 'nade', n: 3, text: 'Get 3 explosive kills', c: 80}, {id: 'kn2', key: 'knife', n: 2, text: 'Get 2 knife kills', c: 80},
   {id: 'sh5', key: 'shot', n: 5, text: 'Get 5 shotgun kills', c: 80}, {id: 'sn3', key: 'snipe', n: 3, text: 'Get 3 sniper kills', c: 80},
   {id: 'ad2', key: 'air', n: 2, text: 'Pick up 2 airdrop guns', c: 60}, {id: 'qw1', key: 'qwin', n: 1, text: 'Win a quick battle', c: 80},
+  {id: 'hd5', key: 'head', n: 5, text: 'Get 5 headshot kills', c: 80},
   {id: 'pl10', key: 'play', n: 600, text: 'Play for 10 minutes', c: 60, min: true}, {id: 'st3', key: 'streak3', n: 1, text: 'Get a triple kill', c: 100}
 ];
 function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1619,6 +1620,8 @@ const MEDALS = [
   ['shot25', '💥', 'Boomstick', 'Get 25 shotgun kills', s => [s.shot, 25]], ['triple', '🔥', 'Triple threat', 'Get a triple kill', s => [s.streak3, 1]],
   ['air10', '🪂', 'Airdrop hunter', 'Pick up 10 airdrop guns', s => [s.air, 10]], ['qwin5', '⚔️', 'Bot buster', 'Win 5 quick battles', s => [s.qwin, 5]],
   ['daily10', '📅', 'Daily driver', 'Finish 10 daily missions', s => [s.daily, 10]], ['login7', '🗓️', 'Full week', 'Collect 7 login rewards', () => [PROG.login.total || 0, 7]],
+  ['head50', '🧠', 'Headhunter', 'Get 50 headshot kills', s => [s.head, 50]], ['gas5', '☣️', 'Toxic', 'Get 5 gas grenade kills', s => [s.gas, 5]],
+  ['prox5', '📡', 'Trap setter', 'Get 5 proximity grenade kills', s => [s.prox, 5]],
   ['gunsmith', '🛠️', 'Gunsmith', 'Upgrade a gun to the top level', () => [Math.max(0, ...Object.values(PROG.up.g || {})), 5]], ['lvl10', '🎖️', 'Veteran', 'Reach player level 10', () => [lvlOf(PROG.xp).l, 10]]
 ];
 const starTotal = () => Object.values(PROG.stars).reduce((a, b) => a + b, 0);
@@ -1671,6 +1674,7 @@ function metaKill(e) {
   const w = WEAPONS[player.wi] || {}, knife = e.knifedT != null && time - e.knifedT < .15, gun = e.lastHitGun;
   stat('kills'); gainXp(XPG.kill);
   if (e.isBoss) { stat('boss'); gainXp(XPG.boss); }
+  if (e.lastHead && gun) stat('head'); if (e.lastCause === 'gas') stat('gas'); if (e.lastCause === 'prox') stat('prox');
   if (knife) stat('knife');
   else if (!gun) stat('nade');
   else if (w.pellets > 1) stat('shot');
@@ -2605,7 +2609,7 @@ function explode(g) {
     const k = clamp(1 - d / (R + 20), 0, 1), ang = Math.atan2(cy - g.y, cx - g.x);
     let dmg = DMG * Math.max(.2, k); if (e === g.owner) dmg *= .5;
     e.vx += Math.cos(ang) * 420 * k; e.vy += Math.sin(ang) * 420 * k - 120 * k;
-    hit(e, dmg, g.owner, {x: cx, y: cy, vx: 0, vy: 0});
+    hit(e, dmg, g.owner, {x: cx, y: cy, vx: 0, vy: 0, prox: g.type === 'prox'});
   }
   for (let k = 0; k < 28; k++) addPart(g.x, g.y, rnd(-380, 380), rnd(-420, 200), rnd(.25, .6), k % 2 ? '#ffd27a' : '#ff7a2f', rnd(3, 6), 500, 'glow');
   for (let k = 0; k < 12; k++) addPart(g.x, g.y, rnd(-150, 150), rnd(-180, 40), rnd(.7, 1.2), 'rgba(60,58,62,.6)', rnd(10, 18), -50, 'smoke');
@@ -2730,7 +2734,7 @@ function hit(e, dmg, owner, b) {
   if (e === player) noteHurt(owner);
   if (e === player && !online && PROG.up && PROG.up.armor) dmg *= 1 - .07 * PROG.up.armor;   // armory body armor
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
-  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head);
+  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head); e.lastCause = b && b.gas ? 'gas' : b && b.prox ? 'prox' : null;
   e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1;
   if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
