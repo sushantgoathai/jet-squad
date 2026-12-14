@@ -24,6 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   background:linear-gradient(90deg,rgba(6,9,20,.92) 0%,rgba(6,9,20,.7) 48%,rgba(6,9,20,.25) 100%);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #panel{margin:auto;width:100%;max-width:1080px;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+#myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
 #result{align-self:flex-start;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--good);background:rgba(126,224,160,.1);border:1px solid rgba(126,224,160,.35);border-radius:10px;padding:6px 14px}
 #result:empty{display:none}
 #main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
@@ -229,6 +230,7 @@ body.touch:not(.standalone) #installTip{display:block}
 <div id="menu">
   <div id="panel">
     <div id="result" role="status"></div>
+    <div id="myStats" class="pstats" style="display:none"></div>
     <div id="main">
       <header class="brand">
         <div class="eyebrow">Jetpack combat</div>
@@ -582,6 +584,7 @@ function startGame(diff) {
 window.startGame = startGame;
 
 function showMenu(kind, text) {
+  { const ms = document.getElementById('myStats'); if (ms) { ms.style.display = 'none'; ms.innerHTML = ''; } }
   menuKind = kind; resultEl.textContent = kind === 'pause' && /^Paused$/.test(text || '') ? '' : (text || '');
   try {
     const lv = Math.min(unlocked, STORY.length - 1);
@@ -604,21 +607,32 @@ function showMenu(kind, text) {
   menu.style.display = 'flex'; cv.style.cursor = 'default';
   tL = tR = null; updTouch(); mouse.down = false;
 }
+// your own numbers for the match that just ended
+function resetMatchStats(p) { if (p) { p.shots = 0; p.hitsLanded = 0; p.heads = 0; p.headKills = 0; p.bestSpree = 0; } }
+function showMyStats() {
+  const ms = document.getElementById('myStats'), p = player; if (!ms || !p) return;
+  const acc = p.shots ? Math.round(100 * (p.hitsLanded || 0) / p.shots) : 0, kd = p.deaths ? (p.kills / p.deaths).toFixed(1) : String(p.kills | 0);
+  const cells = [['Kills', p.kills | 0], ['Deaths', p.deaths | 0], ['K/D', kd], ['Accuracy', acc + '%'], ['Headshots', p.heads | 0], ['Best streak', Math.max(p.bestSpree | 0, p.spree | 0)]];
+  ms.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join(''); ms.style.display = '';
+}
 function endGame(winner) {
   state = 'over';
   if (!online && winner === player) { addCoins(25); stat('qwin'); gainXp(XPG.quickWin); }
   sfx(winner === player ? 'win' : 'lose');
   showMenu(online ? 'over' : 'main', winner === player ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
+  showMyStats();
 }
 function endSurv(waves) {
   state = 'over'; sfx(waves >= 3 ? 'win' : 'lose');
   showMenu('over', 'Your squad survived ' + waves + ' wave' + (waves === 1 ? '' : 's') + (SURV && SURV.best > waves ? ' · best ' + SURV.best : waves > 0 ? ' 🏆' : ''));
+  showMyStats();
 }
 function endTeamGame(team) {
   state = 'over';
   const won = player && player.team === team;
   sfx(won ? 'win' : 'lose');
   showMenu('over', (won ? 'Your team wins! 🏆  ' : (team === 'A' ? 'Blue' : 'Red') + ' team wins  ') + 'Blue ' + teamScore.A + ' – ' + teamScore.B + ' Red');
+  showMyStats();
 }
 function pauseGame() {
   if (state !== 'play') return;
@@ -1064,6 +1078,7 @@ function onNet(m) {
       if (m.drop) netDrop(m.drop);
       applyScores(m.s);
       pushFeed((k && k !== v ? k.name : '☠') + '  ▸  ' + (v ? v.name : '?') + (m.h ? '  ⊕ HEADSHOT' : ''));
+      if (k === player && v && v !== player && v.remote && !v.netBot) { player.spree = (player.spree || 0) + 1; if (player.spree > (player.bestSpree | 0)) player.bestSpree = player.spree; }
       if (m.h && k === player && v !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
       if (v && v.remote && v.seen) for (let i = 0; i < 26; i++) addPart(v.x + 12, v.y + 20, rnd(-320, 320), rnd(-420, 120), rnd(.5, 1.1), i % 2 ? v.color : '#b30000', rnd(2, 5), 900);
       break;
@@ -1074,7 +1089,7 @@ function onNet(m) {
       break;
     }
     case 'reset': {
-      applyScores(m.s); bullets = []; grenades = []; mines = []; clouds = []; if (m.flags) setNetFlags(m.flags);
+      applyScores(m.s); bullets = []; grenades = []; mines = []; clouds = []; if (m.flags) setNetFlags(m.flags); resetMatchStats(player);
       if (player) { spawnEnt(player); state = 'play'; menuKind = ''; menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none'; }
       break;
     }
@@ -1355,7 +1370,7 @@ function drawMeleeSwoosh(e) {
 let streakBanner = {text: '', sub: '', t: 0}, roundT = 0;
 function onPlayerKill() {
   const p = player;
-  p.streak = time - (p.lastKill !== undefined ? p.lastKill : -99) < 4.5 ? (p.streak || 0) + 1 : 1; p.lastKill = time; p.spree = (p.spree || 0) + 1;
+  p.streak = time - (p.lastKill !== undefined ? p.lastKill : -99) < 4.5 ? (p.streak || 0) + 1 : 1; p.lastKill = time; p.spree = (p.spree || 0) + 1; if (p.spree > (p.bestSpree | 0)) p.bestSpree = p.spree;
   const names = {2: 'DOUBLE KILL', 3: 'TRIPLE KILL', 4: 'MULTI KILL', 5: 'RAMPAGE'};
   let text = names[Math.min(5, p.streak)] || '', sub = '';
   if (p.streak === 3 && !online) { p.nades = Math.min(5, (p.nades || 0) + 1); sub = '+1 GRENADE'; stat('streak3'); }

@@ -198,3 +198,6 @@ Tap the grenade icon on the gun card (or press **H**) to switch type. The throw 
 A single bullet that hits the top of a soldier (the head) does **1.5x damage**. A red **HEADSHOT** number pops up and a sharper hit sound plays. Shotgun pellets, flames and rockets get no bonus. A kill made with a headshot is marked **HEADSHOT** in the kill feed (online too), and you get a quick HEADSHOT! toast. In the story, only your shots can be headshots, so the levels don't get harder.
 
 The gun pictures in the Loadout and Armory screens are now centred automatically, so long guns and guns with scopes or drums fit their box.
+
+## Your match stats
+When a quick battle, online match, team match or survival game ends, a row of cards shows **your** numbers for that match: kills, deaths, K/D, accuracy, headshots and best kill streak. Online, the numbers start again from zero each new round.
