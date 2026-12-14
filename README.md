@@ -216,7 +216,7 @@ When you die, the camera moves to whoever killed you while you wait to respawn, 
 It's in **Modes**. Everyone fights for themselves: you and 5 bots. Everyone starts with the M4. Each kill swaps your gun for the next one on the list (11 guns, ending with the chakra pistol). Get a kill with the last gun to win. If someone knifes you, you go back one gun. There are no gun drops or airdrops in this mode.
 
 ## Gun Game online
-When you create a room in the **Online** lobby, pick **Gun Game** as the match type. It plays the same way as offline: every kill gives you the next gun, a knife kill knocks the victim back one gun, and a kill with the last gun wins the round. The server keeps track of everyone's gun, so nobody can skip ahead. Your loadout isn't used, and there are no airdrops or gun drops. Anyone on an old version of the game is asked to reload the page before joining a Gun Game room.
+When you create a room in the **Online** lobby, pick **Gun Game** as the match type. It plays the same way as offline: every kill gives you the next gun, a knife kill knocks the victim back one gun, and a kill with the last gun wins the round. The server keeps track of everyone's gun, so nobody can skip ahead. Your loadout isn't used, and there are no airdrops or gun drops. Anyone on an old version of the game is asked to reload the page before joining a Gun Game room. You can also tap **Quick join · Gun Game** in the lobby to jump into an open Gun Game room, or start a new one.
 
 ## Two new maps
 - **Thunder Peak**: snowy storm peaks with lightning.
