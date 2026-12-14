@@ -1302,7 +1302,7 @@ function smartBot(b, inp, dt) {
     if ((b.hurt > .08 || aimedAt) && Math.random() < .03 + lvl * .004) { ai.dodgeT = .45; ai.dodgeDir = Math.random() < .5 ? -1 : 1; }
   }
   // 3) grab a better gun lying nearby (offline)
-  if (!online && !b.ally && guns.length) {
+  if (!online && !b.ally && b !== player && !storyMode && guns.length) {
     ai.gunT = (ai.gunT || 0) - dt;
     if (ai.gun && (ai.gun.dead || Math.hypot(ai.gun.x - s.x, ai.gun.y - s.y) > 520)) ai.gun = null;
     if (ai.gunT <= 0 && !ai.gun) { ai.gunT = .8; for (const g of guns) if (!g.dead && g.landed && g.wi >= 3 && !g.net && (GUN_TIER[WEAPONS[g.wi].name] || 1) > (GUN_TIER[WEAPONS[b.loadout ? b.loadout[0] : b.wi].name] || 1) && Math.hypot(g.x - s.x, g.y - s.y) < 360) { ai.gun = g; break; } }
@@ -1318,9 +1318,9 @@ function smartBot(b, inp, dt) {
   }
   // 4) fight in the air like Mini Militia players: pick a height around the target and jet to it
   const seeT = d < 900 && los(s.x, s.y, tx, ty);
-  if (seeT && (lvl >= 3 || !storyMode) && !b.ally && !(ai.gun && !ai.gun.dead && d > 200)) {
+  if (seeT && (lvl >= 3 || !storyMode) && !b.ally && b !== player && !(ai.gun && !ai.gun.dead && d > 200)) {
     ai.altT = (ai.altT || 0) - dt;
-    if (ai.altT <= 0) { ai.altT = 1.4 + Math.random() * 1.8; ai.alt = [-150, -90, -40, 10][Math.floor(Math.random() * 4)]; ai.air = Math.random() < .25 + Math.min(.45, lvl * .03); }
+    if (ai.altT <= 0) { ai.altT = 1.4 + Math.random() * 1.8; ai.alt = [-150, -90, -40, 10][Math.floor(Math.random() * 4)]; ai.air = Math.random() < (storyMode ? .15 + Math.min(.3, lvl * .015) : .25 + Math.min(.45, lvl * .03)); }
     if (ai.air && b.fuel > 18 && !(ai.cd > 0)) {
       const want = ty + ai.alt;
       if (s.y > want + 18 && b.vy > -200) inp.thrust = true;
@@ -2568,6 +2568,10 @@ function die(e, killer) {
   sfx('death', e.x + 12, e.y + 20);
   if (killer === player && e !== player) { sfx('kill'); onPlayerKill(); killMark = .35; if (!online) metaKill(e); }
   if (e === player && !online) PROG.st.deaths = (PROG.st.deaths || 0) + 1;
+  if (e === player && storyMode && !SPECIAL && currentLevel >= 12 && player.deaths === 3) {   // stuck on a late level: point at the Armory once
+    const up = PROG.up || {}, n = Object.values(up.g || {}).reduce((a, b) => a + (b | 0), 0) + (up.armor | 0);
+    if (n < 4) showToast('TIP: VISIT THE ARMORY', 3.2, 'Gun and armour upgrades make the last levels much easier');
+  }
   if (e === player) { player.streak = 0; player.spree = 0; }
   if (!SET.doodle) for (let i = 0; i < 10; i++) addPart(e.x + 12, e.y + 20, rnd(-160, 160), rnd(-160, 60), rnd(.5, .9), 'rgba(70,70,80,.6)', rnd(8, 14), -40, 'smoke');
   for (let i = 0; i < 14; i++) addPart(e.x + 12, e.y + 20, rnd(-260, 260), rnd(-260, 260), rnd(.2, .45), i % 2 ? '#ffd27a' : '#ff8a3d', rnd(2, 4), 300, 'glow');
@@ -2670,7 +2674,7 @@ function botInput(b, dt) {
     const see = d < 900 && los(s.x, s.y, tx, ty);
     if (see && d < 900) {
       inp.mx = d < 260 ? -Math.sign(dx) : d > 520 ? Math.sign(dx) : ai.strafe * .6;
-      if (Math.abs(angDiff(inp.aim, ideal)) < .25 && (!(storyMode && !SPECIAL) || (WEAPONS[b.wi].sniper ? Math.abs(dx) < (MISSION && MISSION.type === 'snipers' ? 800 : 640) && Math.abs(dy) < 420 : Math.abs(dx) < 560 && Math.abs(dy) < 340))) inp.fire = Math.random() < D.fire;
+      if (Math.abs(angDiff(inp.aim, ideal)) < .25 && (!(storyMode && !SPECIAL) || (WEAPONS[b.wi].sniper ? Math.abs(dx) < Math.max(W / zoom / 2 * 1.35, MISSION && MISSION.type === 'snipers' ? 760 : 0) && Math.abs(dy) < H / zoom / 2 * 1.4 : Math.abs(dx) < W / zoom / 2 * 1.02 && Math.abs(dy) < H / zoom / 2 * 1.1))) inp.fire = Math.random() < D.fire;
       ai.blind = 0; ai.dodge = 0;
     } else if (TERR && TERR.nodes.length) {
       // follow the route graph round the rock
@@ -5045,17 +5049,17 @@ const LEVEL_DEFS = [
    intro:[['Hanuman','Lightning and steel. This is no ordinary storm.']], outro:[['You','The storm is breaking.']]},
   {name:'Volcano Rim', theme:'volcano', seed:204, bots:6, target:12, diff:'expert',
    intro:[['Guru','The machines forge themselves in volcanic fire.']], outro:[['You','Too hot to stay.']]},
-  {name:'Ember Caverns', theme:'ember', seed:205, bots:6, target:12, diff:'expert',
+  {name:'Ember Caverns', theme:'ember', seed:205, bots:6, target:10, diff:'expert',
    intro:[['You','Embers everywhere. Mind the lava.']], outro:[['Hanuman','The citadel gate is close.']]},
   {name:'Obsidian Temple', theme:'obsidian', seed:206, bots:6, target:13, diff:'expert',
    intro:[['Guru','An old temple, now a machine shrine.']], outro:[['You','Silence at last.']]},
-  {name:'Neon Foundry', theme:'tech', seed:207, bots:6, target:13, diff:'expert',
+  {name:'Neon Foundry', theme:'tech', seed:207, bots:5, target:11, diff:'expert',
    intro:[['Hanuman','Acid pits below. Watch your step.']], outro:[['You','The foundry falls quiet.']]},
   {name:'Gear Fortress', theme:'tech', seed:208, bots:6, target:14, diff:'expert',
    intro:[['Guru',"The citadel's gears grind just ahead."]], outro:[['Hanuman','Only the gate remains.']]},
-  {name:'Void Gate', theme:'void', seed:209, bots:6, target:14, diff:'expert',
+  {name:'Void Gate', theme:'void', seed:209, bots:5, target:11, diff:'expert',
    intro:[['You','The gate to the Citadel. No turning back.']], outro:[['Guru','Asura Prime awaits within.']]},
-  {name:'Asura Citadel', hand:MAP_ASURA, bots:3, diff:'expert', boss:'asura', bossName:'Asura Prime', bossCol:'#8e44ad', bossHp:1400,
+  {name:'Asura Citadel', hand:MAP_ASURA, bots:3, diff:'expert', boss:'asura', bossName:'Asura Prime', bossCol:'#8e44ad', bossHp:1050,
    intro:[['Guru','This is the source: Asura Prime, built from stolen Soma.'], ['You','Then I end it here.']],
    outro:[['Guru','The realms are safe, Arjun.'], ['You','Story complete. Thank you for playing!']]}
 ];
@@ -5483,11 +5487,15 @@ function unstickStoryBots(dt) {
   if (!storyMode || SPECIAL || ZONES || !player || player.dead) return;
   for (const e of ents) {
     if (!e.isBot || e.team !== 'B' || e.dead || e.isBoss || e.dormant) continue;
+    // out of your view for a while (the phone view is close, so "far" means off screen), or very far: come back into the fight
+    const hw = W / zoom / 2 + 80, hh = H / zoom / 2 + 80, off = Math.abs(e.x - player.x) > hw || Math.abs(e.y - player.y) > hh;
     const far = Math.hypot(e.x - player.x, e.y - player.y) > 1000;
-    e.ai.lost = far ? (e.ai.lost || 0) + dt : 0;
-    if (e.ai.lost > 20) {
+    e.ai.lost = off ? (e.ai.lost || 0) + dt * (far ? 1 : .8) : 0;
+    if (e.ai.lost > 14) {
       e.ai.lost = 0;
-      const s = spawns.filter(p => { const d = Math.abs(p.x - player.x); return d > 520 && d < 950; })[Math.floor(Math.random() * 10)] || spawns[0];
+      const lo = Math.min(hw * .7, 420), hi = Math.max(lo + 200, hw + 260);
+      const near = spawns.filter(p => { const d = Math.abs(p.x - player.x); return d > lo && d < hi && Math.abs(p.y - player.y) < 500; });
+      const s = near[Math.floor(Math.random() * near.length)] || spawns.filter(p => { const d = Math.abs(p.x - player.x); return d > 520 && d < 950; })[Math.floor(Math.random() * 10)] || spawns[0];
       for (let k = 0; k < 12; k++) addPart(e.x + 12, e.y + 22, rnd(-120, 120), rnd(-120, 60), rnd(.4, .8), 'rgba(160,160,170,.5)', rnd(6, 10), -30, 'smoke');
       e.x = s.x; e.y = s.y; e.vx = e.vy = 0; e.shield = 1;
     }

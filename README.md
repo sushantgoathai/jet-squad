@@ -46,6 +46,15 @@ No paid timers, loot boxes or gambling.
 - In the cartoon look, ground and rock have thick near-black outlines, stones are outlined in black, and grass has a black edge with outlined spiky tufts.
 - Soldiers have bolder outlines, a twin-nozzle jetpack with two flames, legs tucked while flying, and a second hand on long guns. Deaths make outlined cartoon smoke puffs with gear flying off.
 
+## Late-level balance (levels 13 to 20)
+
+- In story levels, enemies only shoot when they are on your screen, using the real view size (the phone view is closer now).
+- Enemies that stay off screen for about 14 s come back into the fight near you.
+- Story bots don't go shopping for dropped guns, and hover a little less than in battles.
+- Neon Foundry needs 11 kills (was 13), Void Gate 11 (was 14), Ember Caverns 10 (was 12). Asura Prime has 1050 base HP (was 1400).
+- After 3 deaths on a late level with few upgrades, a tip points you to the Armory.
+- Autopilot playtest with a modest Armory (gun level 3, armour level 2): L15, L19 and L20 won, and L17 reached 10 of 11 kills in the 5 min test window.
+
 ## Smarter bots
 
 - Bots fight in the air like Mini Militia players: they pick a height around their target, jet there and strafe while hovering.
