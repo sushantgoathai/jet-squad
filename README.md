@@ -229,3 +229,10 @@ In quick battles and the offline modes, a badly hurt bot that's being chased som
 
 ## Weather sounds
 On stormy maps (Thunder Peak and the storm story levels), thunder now rumbles a moment after each lightning flash. Lightning also flashes in the default hand-drawn art style now. On Lava Forge and other maps with lava, the lava bubbles when you're near it.
+
+## Kill feed (Mini Militia style)
+The kill feed is now small and sits in the top right, one line per kill: **killer [gun] victim**. Your own name shows as "You".
+- **Green**: kills you made.
+- **Red**: everything else, including when you get killed.
+
+A ⊕ after a name means it was a headshot. Join, leave and chat messages still show in the middle.

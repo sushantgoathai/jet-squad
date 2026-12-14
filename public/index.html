@@ -921,7 +921,12 @@ function histAt(e, t) {   // where this player was at time t (last 0.4 s)
   for (let i = H.length - 1; i > 0; i--) if (H[i - 1].t <= t) { const a = H[i - 1], b = H[i], k = (t - a.t) / Math.max(1e-4, b.t - a.t); return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; }
   return null;
 }
-function pushFeed(text, wi) { feed.push({text, t: 4, wi}); if (feed.length > 5) feed.shift(); }
+function pushFeed(text, wi, kill) { feed.push({text, t: kill ? 5 : 4, wi, kill}); if (feed.length > 6) feed.shift(); }
+// kill feed line, Mini Militia style: small, top right, killer [gun] victim. Green when you got the kill, red for everything else.
+function pushKill(k, v, wi, hs) {
+  const kn = !k || k === v ? '☠' : k === player ? 'You' : k.name, vn = v === player ? 'You' : v ? v.name : '?';
+  pushFeed(kn + '  ▸  ' + vn + (hs ? '  ⊕ HEADSHOT' : ''), k && k !== v ? wi : null, {k: kn, v: vn, mine: !!k && k === player && v !== player, hs: !!hs});
+}
 // Smooth online movement: other players are drawn a little in the past (NET.delay, which grows on a jittery
 // connection) and interpolated between their last two updates, so slow mobile data looks smooth instead of jumpy.
 const NET = {delay: .1, jit: .012, lastArr: 0};
@@ -1100,7 +1105,7 @@ function onNet(m) {
       const v = byId(m.v), k = byId(m.k);
       if (m.drop) netDrop(m.drop);
       applyScores(m.s);
-      pushFeed((k && k !== v ? k.name : '☠') + '  ▸  ' + (v ? v.name : '?') + (m.h ? '  ⊕ HEADSHOT' : ''));
+      pushKill(k, v, k && k !== v ? k.wi : null, m.h);
       if (k === player && v && v !== player && v.remote && !v.netBot) { player.spree = (player.spree || 0) + 1; if (player.spree > (player.bestSpree | 0)) player.bestSpree = player.spree; }
       if (m.h && k === player && v !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
       if (v && v.remote && v.seen) for (let i = 0; i < 26; i++) addPart(v.x + 12, v.y + 20, rnd(-320, 320), rnd(-420, 120), rnd(.5, 1.1), i % 2 ? v.color : '#b30000', rnd(2, 5), 900);
@@ -2818,7 +2823,7 @@ function die(e, killer) {
   } else {
     e.deaths++;
     if (killer && killer !== e) killer.kills++;
-    pushFeed((killer && killer !== e ? killer.name : '☠') + '  ▸  ' + e.name + (e.lastHead && killer && killer !== e ? '  ⊕ HEADSHOT' : ''), killer && killer !== e ? killer.wi : null);
+    pushKill(killer, e, killer && killer !== e ? killer.wi : null, e.lastHead && killer && killer !== e);
     if (e.lastHead && killer === player && e !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
   }
   if (e === player) buzz([40, 30, 80]);
@@ -4360,18 +4365,31 @@ function drawHud() {
   drawInvite(u);
   drawHudExtras(u);
   // ---- kill feed as pills
+  // messages (joined, left, chat) stay in the middle; kills go top right, small
+  const msgs = feed.filter(f => !f.kill), kills = feed.filter(f => f.kill);
   ctx.font = '700 ' + Math.round(13 * u) + 'px Rajdhani, system-ui';
-  feed.forEach((f, i) => {
-    const gw = f.wi != null && WEAPONS[f.wi] ? ((WEAPONS[f.wi].len || 24) + 34) * .62 * u + 14 * u : 0, tw = ctx.measureText(f.text).width + 22 * u + gw, fy = feedY + i * 24 * u;
+  msgs.forEach((f, i) => {
+    const tw = ctx.measureText(f.text).width + 22 * u, fy = feedY + i * 24 * u;
     ctx.globalAlpha = HUD_A * (clamp(f.t, 0, 1));
     glass(W / 2 - tw / 2, fy - 15 * u, tw, 20 * u, 10 * u);
-    if (gw) {   // the killer's gun, like the Mini Militia kill feed
-      const parts2 = f.text.split('  ▸  '), w0 = ctx.measureText(parts2[0]).width, x0f = W / 2 - tw / 2 + 11 * u;
-      hudText(parts2[0], x0f, fy, 13 * u, '#ffd9a0', 'left');
-      ctx.save(); ctx.translate(x0f + w0 + 7 * u + 24 * .62 * u, fy - 5 * u); ctx.scale(.62 * u, .62 * u); drawGun(f.wi); ctx.restore();
-      hudText(parts2[1] || '', x0f + w0 + gw, fy, 13 * u, '#fff', 'left');
-    } else hudText(f.text, W / 2, fy, 13 * u, '#fff', 'center');
+    hudText(f.text, W / 2, fy, 13 * u, '#fff', 'center');
   });
+  if (kills.length) {
+    const fs = 11 * u, gs = .42 * u, rh = 17 * u, sw = isTouch ? layout().swap : null;
+    const xr = sw ? sw.x - sw.r - 10 * u : W - inset.r - 14 * u, y0 = HUDR.top + 14 * u;
+    ctx.font = '700 ' + Math.round(fs) + 'px Rajdhani, system-ui';
+    kills.slice(-5).forEach((f, i) => {
+      const K = f.kill, col = K.mine ? '#4dff7a' : '#ff5a5a', vt = K.v + (K.hs ? ' ⊕' : '');
+      const gw = f.wi != null && WEAPONS[f.wi] ? ((WEAPONS[f.wi].len || 24) + 34) * gs + 8 * u : 12 * u;
+      const wk = ctx.measureText(K.k).width, wv = ctx.measureText(vt).width, tw = wk + gw + wv + 14 * u, x0 = xr - tw, fy = y0 + i * rh;
+      ctx.globalAlpha = HUD_A * clamp(f.t, 0, 1);
+      rrPath(x0, fy - 12 * u, tw, 15.5 * u, 4 * u); ctx.fillStyle = K.mine ? 'rgba(8,40,18,.62)' : 'rgba(40,8,10,.55)'; ctx.fill();
+      hudText(K.k, x0 + 7 * u, fy, fs, col, 'left', 700);
+      if (f.wi != null && WEAPONS[f.wi]) { ctx.save(); ctx.translate(x0 + 7 * u + wk + 4 * u + 24 * gs, fy - 4.5 * u); ctx.scale(gs, gs); drawGun(f.wi); ctx.restore(); }
+      else hudText('▸', x0 + 7 * u + wk + 6 * u, fy, fs, col, 'center', 700);
+      hudText(vt, x0 + 7 * u + wk + gw, fy, fs, col, 'left', 700);
+    });
+  }
   ctx.globalAlpha = HUD_A;
   drawStreakBanner(u);
   // ---- banner toast
