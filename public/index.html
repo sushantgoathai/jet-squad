@@ -317,7 +317,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <input id="roomIn" maxlength="20" placeholder="Room code (e.g. sushant77)" autocomplete="off" aria-label="Room code">
           <div class="lobBtns"><button class="btn" data-act="createRoom">Create</button><button class="btn" data-act="startOnline">Join</button></div>
           <div class="lobOpts">
-          <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option></select>
+          <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
           <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
@@ -547,7 +547,7 @@ function shoulder(e) { return {x: e.x + e.w / 2, y: e.y + 18}; }
 
 function spawnEnt(e, at) {
   let best = at || spawns[0], bd = -1;
-  if (online && e === player) { e.nades = 3; e.mines = MINE.per; e.loadout = myLoadout(); }
+  if (online && e === player) { e.nades = 3; e.mines = MINE.per; e.loadout = onlineMode === 'gg' ? [ggGun(e)] : myLoadout(); }
   e.gas = 1; e.prox = 1; if (!e.nadeType) e.nadeType = 'frag';
   e.dual = {};
   const pool = !at && online && e.team ? spawnsIn(e.team === 'A' ? 0 : WORLD_W * .6, e.team === 'A' ? WORLD_W * .4 : WORLD_W) : spawns;
@@ -784,9 +784,9 @@ async function lobRefresh() {
       lastRooms = Array.isArray(j.rooms) ? j.rooms : [];
       list.innerHTML = lastRooms.length ? lastRooms.map(rm => {
         const full = rm.players >= rm.max, nm = String(rm.name).slice(0, 20);
-        return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : 'All vs all') + '</span>' + (ARENAS[rm.map] ? '<span class="chip">' + ARENAS[rm.map].name + '</span>' : '') + (rm.who && rm.who.length ? '<span class="chip">' + rm.who.map(n => esc(String(n).slice(0, 14))).join(', ') + '</span>' : '') + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
+        return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : rm.mode === 'gg' ? 'Gun Game' : 'All vs all') + '</span>' + (ARENAS[rm.map] ? '<span class="chip">' + ARENAS[rm.map].name + '</span>' : '') + (rm.who && rm.who.length ? '<span class="chip">' + rm.who.map(n => esc(String(n).slice(0, 14))).join(', ') + '</span>' : '') + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
           '<div class="pbar"><i style="width:' + Math.round(100 * rm.players / rm.max) + '%"></i></div><small>' + (rm.players | 0) + ' / ' + (rm.max | 0) + ' players' + (rm.bots ? ' · ' + (rm.bots | 0) + ' bots' : '') + '</small></div>' +
-          '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (rm.mode === 'team' || rm.mode === 'ctf' ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
+          '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (['team', 'ctf', 'surv', 'gg'].includes(rm.mode) ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
       }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code (untick Bots for just the two of you), tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
     } else {
       const top = Array.isArray(j.top) ? j.top : [];
@@ -802,12 +802,12 @@ async function lobRefresh() {
 function randCode(n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function joinRoom(arg) { const [room, mode] = String(arg || '').split('|'); startOnline({room, mode}); }
 async function quickJoin(mode) {
-  mode = ['team', 'ctf', 'surv'].includes(mode) ? mode : 'ffa';
+  mode = ['team', 'ctf', 'surv', 'gg'].includes(mode) ? mode : 'ffa';
   const open = lastRooms.filter(r => r.mode === mode && r.players < r.max && !r.over).sort((a, b) => b.players - a.players)[0];
   startOnline({room: open ? open.name : 'squad-' + randCode(4).toLowerCase(), mode});
 }
 function createRoom() {
-  const priv = !!(document.getElementById('privIn') || {}).checked, mode = modeEl && ['team', 'ctf', 'surv'].includes(modeEl.value) ? modeEl.value : 'ffa';
+  const priv = !!(document.getElementById('privIn') || {}).checked, mode = modeEl && ['team', 'ctf', 'surv', 'gg'].includes(modeEl.value) ? modeEl.value : 'ffa';
   const typed = (roomEl.value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
   const room = typed || (priv ? randCode(5).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
   const bots = !!(document.getElementById('botsIn') || {checked: true}).checked;
@@ -878,12 +878,29 @@ function sendState() {
 }
 function mkRemote(p) {
   const e = mkEnt(p.name, p.color, false);
-  e.remote = true; e.rank = p.r | 0; e.id = p.id; e.kills = p.kills || 0; e.deaths = p.deaths || 0; e.team = isTeamOnline() && (p.team === 'A' || p.team === 'B') ? p.team : null;
+  e.remote = true; e.rank = p.r | 0; e.id = p.id; if (p.gg !== undefined) e.gg = p.gg | 0; e.kills = p.kills || 0; e.deaths = p.deaths || 0; e.team = isTeamOnline() && (p.team === 'A' || p.team === 'B') ? p.team : null;
   e.dead = true; e.seen = false; e.tx = e.x; e.ty = e.y;
   return e;
 }
+// online Gun Game: the server says which gun each player is on; match your own gun (and the host's bots) to it
+const GG_LADDER = [4, 3, 9, 6, 19, 13, 1, 10, 12, 7, 0];
+const ggGun = e => GG_LADDER[Math.max(0, Math.min((e && e.gg) | 0, GG_LADDER.length - 1))];
+function ggArm(e) {
+  const wi = ggGun(e); e.ggWi = wi;
+  if (e === player) { player.loadout = [wi]; player.dual = {}; player.res = {}; player.ammo[wi] = magOf(player, wi); player.reload = 0; player.wi = wi; scopeOn = false; }
+  else armBot(e, wi);
+}
+function ggSync() {
+  for (const e of ents) {
+    if (e !== player && !e.netBot) continue;
+    if (e.ggWi === ggGun(e)) continue;
+    const up = e.ggWi !== undefined && e === player; ggArm(e);
+    if (up) showToast('GUN ' + ((player.gg | 0) + 1) + ' / ' + GG_LADDER.length, 1.4, WEAPONS[player.wi].name + (player.gg === GG_LADDER.length - 1 ? ' · last gun, one more kill wins' : ''));
+  }
+}
 function applyScores(list) {
-  for (const [id, k, d] of list || []) { const e = byId(id); if (e) { e.kills = k; e.deaths = d; } }
+  for (const [id, k, d, g] of list || []) { const e = byId(id); if (e) { e.kills = k; e.deaths = d; if (g !== undefined) e.gg = g; } }
+  if (online && onlineMode === 'gg') ggSync();
   if (isTeamOnline()) { teamScore = {A: 0, B: 0}; for (const e of ents) if (e.team) teamScore[e.team] += e.kills; }
 }
 let specIdx = 0, specT = 0;
@@ -959,7 +976,7 @@ function startOnline(opts) {
   storyMode = false; SPECIAL = null; hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
   const name = (nameEl.value.trim() || 'Pilot').slice(0, 14);
-  const omode0 = opts.mode || (modeEl && modeEl.value), omode = ['team', 'ctf', 'surv'].includes(omode0) ? omode0 : 'ffa';
+  const omode0 = opts.mode || (modeEl && modeEl.value), omode = ['team', 'ctf', 'surv', 'gg'].includes(omode0) ? omode0 : 'ffa';
   const room = (opts.room || roomEl.value.trim() || 'public').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'public';
   const base = serverBase();
   if (base.err) { resultEl.textContent = base.err; return; }
@@ -967,7 +984,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=3'); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=4'); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
@@ -1001,7 +1018,7 @@ function onNet(m) {
       if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
       KILL_LIMIT = (m.lim && m.lim.k) || 15; TEAM_LIMIT = (m.lim && m.lim.t) || 25; CTF_LIMIT = (m.lim && m.lim.c) || 3;
       online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
-      onlineMode = (m.mode === 'team' || m.mode === 'ctf' || m.mode === 'surv') ? m.mode : 'ffa'; SURV = null; teamScore = {A: 0, B: 0}; netCaps = {A: 0, B: 0}; roundT = 0; streakBanner.t = 0;
+      onlineMode = (m.mode === 'team' || m.mode === 'ctf' || m.mode === 'surv' || m.mode === 'gg') ? m.mode : 'ffa'; SURV = null; teamScore = {A: 0, B: 0}; netCaps = {A: 0, B: 0}; roundT = 0; streakBanner.t = 0;
       player = dressPlayer(mkEnt(m.name, m.color, false)); player.color = m.color; player.id = m.id; player.team = isTeamOnline() ? m.team : null;
       ents = [player];
       for (const p of m.players) if (p.id !== m.id) ents.push(mkRemote(p));
@@ -1009,11 +1026,12 @@ function onNet(m) {
       for (const d of m.drops || []) netDrop(d);
       mines = []; for (const mn of m.mines || []) netMine(mn);
       setNetFlags(onlineMode === 'ctf' ? m.flags : null);
-      isHost = !!m.host; D = modeD(.45); send({t: 'lo', w: LOADOUT});
+      isHost = !!m.host; D = modeD(.45); if (onlineMode !== 'gg') send({t: 'lo', w: LOADOUT}); else { player.ggWi = undefined; ggSync(); }
       pickups = arenaPickups();
       if (onlineMode === 'team') showToast(player.team === 'A' ? 'YOU ARE ON BLUE' : 'YOU ARE ON RED', 3, 'Team match · first team to ' + TEAM_LIMIT + ' kills');
       else if (onlineMode === 'ctf') showToast(player.team === 'A' ? 'YOU ARE ON BLUE' : 'YOU ARE ON RED', 3, 'Capture the flag · first to ' + CTF_LIMIT + ' captures');
       else if (onlineMode === 'surv') showToast('SURVIVAL · CO-OP', 3.5, 'Hold out together against waves of bots');
+      else if (onlineMode === 'gg') showToast('GUN GAME', 3.5, 'Every kill gives you the next gun. Kill with the last one to win');
       spawnEnt(player); cam.x = player.x - 400; cam.y = player.y - 300;
       state = 'play'; menuKind = ''; menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -2498,6 +2516,7 @@ function adoptBots(list, wave) {
     b.kills = p.kills | 0; b.deaths = p.deaths | 0; b.nades = 0; b.mines = 0; b.maxhp = 100;
     armBot(b, botGunFor(wave ? Math.min(19, 2 + wave * 2 + Math.floor(Math.random() * 4)) : 6 + Math.floor(Math.random() * 10)));
     if (wave) { b.maxhp = b.hp = Math.min(220, 80 + wave * 12); b.wave = wave; }
+    if (onlineMode === 'gg') { b.gg = p.gg | 0; ggArm(b); }
     ents.push(b); spawnEnt(b);
   }
 }
@@ -2788,8 +2807,9 @@ function die(e, killer) {
   dropOnDeath(e);
   if (online) {
     const hd = e.lastHead && killer && killer !== e ? 1 : undefined;
-    if (e === player) send({t: 'd', k: (killer && killer.id) || 0, h: hd});
-    else if (e.netBot) send({t: 'bd', id: e.id, k: (killer && killer.id) || 0, h: hd});
+    const kn = e.knifedT != null && time - e.knifedT < .15 ? 1 : undefined;
+    if (e === player) send({t: 'd', k: (killer && killer.id) || 0, h: hd, kn});
+    else if (e.netBot) send({t: 'bd', id: e.id, k: (killer && killer.id) || 0, h: hd, kn});
   } else {
     e.deaths++;
     if (killer && killer !== e) killer.kills++;
@@ -4377,7 +4397,7 @@ function drawHud() {
       if (kb.wi != null && WEAPONS[kb.wi]) { ctx.save(); ctx.translate(cx - 26 * u + nw / 2 + 10 * u, ky - 6 * u); ctx.scale(.85 * u, .85 * u); drawGun(kb.wi); ctx.restore(); }
     }
   }
-  if (!isTouch && !storyMode) hudText((online && onlineMode === 'ctf' ? 'Bring their flag home · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'First team to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT) + '   ·   X = mine (' + (player.mines | 0) + ')   ·   H = grenade type   ·   Esc = menu', W / 2, H - 12, 12, 'rgba(255,255,255,.55)', 'center', 600);
+  if (!isTouch && !storyMode) hudText((online && onlineMode === 'gg' ? 'Gun Game · gun ' + ((player.gg | 0) + 1) + '/' + GG_LADDER.length + ' · kill with the last gun to win' : online && onlineMode === 'ctf' ? 'Bring their flag home · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'First team to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT) + '   ·   X = mine (' + (player.mines | 0) + ')   ·   H = grenade type   ·   Esc = menu', W / 2, H - 12, 12, 'rgba(255,255,255,.55)', 'center', 600);
 
   if (online) { drawChatUI(u); drawPing(u); }
   if (!isTouch) { ctx.globalAlpha = 1; HUD_A = 1; return; }
