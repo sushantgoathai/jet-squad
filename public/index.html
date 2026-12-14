@@ -2603,17 +2603,17 @@ function moveEnt(e, dt) {
 }
 function applyInput(e, inp, dt) {
   e.aim = inp.aim; e.dir = Math.cos(e.aim) >= 0 ? 1 : -1;
-  const target = inp.mx * 270, acc = e.onGround ? 2400 : 1200;
+  const target = inp.mx * 205, acc = e.onGround ? 2100 : 1050;   // walk/fly speed measured from the reference video (~25% slower than before)
   e.vx += clamp(target - e.vx, -acc * dt, acc * dt);
-  e.vy += 1150 * (weeklyMod('lowgrav') ? .55 : 1) * dt;
+  e.vy += 960 * (weeklyMod('lowgrav') ? .55 : 1) * dt;
   e.wantThr = !!inp.thrust;
   if (inp.thrust && e.fuel > 0) {
-    e.vy -= 1780 * dt; e.fuel = Math.max(0, e.fuel - 22.7 * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true;
+    e.vy -= 1500 * dt; e.fuel = Math.max(0, e.fuel - 19 * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true;
     addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
   } else {
     e.thr = false; e.fuel = Math.min(100, e.fuel + (e.onGround ? 45 : 12) * dt);
   }
-  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -315, 800); if (e.boost > 0) e.boost -= dt;
+  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -240, 650); if (e.boost > 0) e.boost -= dt;
   if (inp.fire) shoot(e);
   if (inp.melee) doMelee(e);
 }
@@ -4721,7 +4721,8 @@ function navNext(T, x, y, tx, ty) {
 function surfaceY(T, x, fromY) { for (let gy = Math.max(1, Math.floor((fromY || 0) / CS)); gy < T.gh; gy++) if (T.g[gy * T.gw + Math.floor(x / CS)]) return gy * CS; return null; }
 
 function rockPattern(st) {
-  if (st._pat !== undefined) return st._pat;
+  const pk = SET.doodle ? '_patD' : '_pat';
+  if (st[pk] !== undefined) return st[pk];
   const c = document.createElement('canvas'); c.width = c.height = 320;
   const g = c.getContext('2d'), r = rng(st.rock.length * 131 + st.rock.charCodeAt(1) * 7 + st.rock.charCodeAt(3));
   g.fillStyle = st.rock; g.fillRect(0, 0, 320, 320);
@@ -4733,12 +4734,12 @@ function rockPattern(st) {
       if (cx + ox < -30 || cx + ox > 350 || cy + oy < -30 || cy + oy > 350) continue;
       g.beginPath();
       for (let j = 0; j < k; j++) { const a = ang + j / k * Math.PI * 2, rr2 = rad * (.75 + .35 * hsh(i * 13 + j, 3)); const px = cx + ox + Math.cos(a) * rr2, py = cy + oy + Math.sin(a) * rr2 * .8; j ? g.lineTo(px, py) : g.moveTo(px, py); }
-      g.closePath(); g.fillStyle = st.stone; g.fill(); g.lineWidth = 2; g.strokeStyle = st.sd; g.stroke();
+      g.closePath(); g.fillStyle = st.stone; g.fill(); g.lineWidth = SET.doodle ? 2.6 : 2; g.strokeStyle = SET.doodle ? '#15120f' : st.sd; g.stroke();
       g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx + ox - rad * .25, cy + oy - rad * .25, rad * .3, 0, Math.PI * 2); g.fill();
     }
   }
   let pat = null; try { pat = ctx.createPattern(c, 'repeat'); } catch (e) {}
-  return (st._pat = pat);
+  return (st[pk] = pat);
 }
 function drawTerrain(vx0, vx1) {
   const T = TERR; if (!T) return;
@@ -4748,10 +4749,10 @@ function drawTerrain(vx0, vx1) {
   const strokeP = (o, close) => { if (o.path) ctx.stroke(o.path); else { tracePath(o.pts, close); ctx.stroke(); } };
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // caves / recesses behind the rock
-  ctx.fillStyle = st.back; ctx.strokeStyle = st.out; ctx.lineWidth = 3;
+  ctx.fillStyle = st.back; ctx.strokeStyle = SET.doodle ? '#15120f' : st.out; ctx.lineWidth = SET.doodle ? 4 : 3;
   for (const o of T.back) if (vis(o)) { fillP(o); strokeP(o, true); }
   // outline first (thick), then fill: overlapping shapes merge into one outlined mass
-  ctx.strokeStyle = st.out; ctx.lineWidth = 7;
+  ctx.strokeStyle = SET.doodle ? '#15120f' : st.out; ctx.lineWidth = SET.doodle ? 9 : 7;
   for (const o of T.polys) if (vis(o)) strokeP(o, true);
   ctx.fillStyle = rockPattern(st) || st.rock;
   for (const o of T.polys) if (vis(o)) fillP(o);
@@ -4763,8 +4764,9 @@ function drawTerrain(vx0, vx1) {
     if (!LOWGFX && !SET.doodle) { ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 30; strokeP(run, false); }
     ctx.strokeStyle = E.dark; ctx.lineWidth = SET.doodle ? 10 : 14; strokeP(run, false);
     ctx.strokeStyle = E.band; ctx.lineWidth = SET.doodle ? 6 : 9; strokeP(run, false);
+    if (SET.doodle) { ctx.save(); ctx.translate(0, -3); ctx.strokeStyle = '#15120f'; ctx.lineWidth = 2.2; strokeP(run, false); ctx.restore(); }
     if (E.spike) {
-      ctx.fillStyle = E.band; ctx.strokeStyle = E.dark; ctx.lineWidth = 1.6; ctx.beginPath();
+      ctx.fillStyle = E.band; ctx.strokeStyle = SET.doodle ? '#15120f' : E.dark; ctx.lineWidth = SET.doodle ? 1.8 : 1.6; ctx.beginPath();
       const hk = SET.doodle ? 1.45 : 1;
       for (const s of run.spikes) { if (s[0] < vx0 - 20 || s[0] > vx1 + 20) continue; const h = s[2] * hk, lean = s[3]; ctx.moveTo(s[0] - 4, s[1] - 1); ctx.lineTo(s[0] + lean * h, s[1] - h); ctx.lineTo(s[0] + 4, s[1] - 1); }
       ctx.fill(); ctx.stroke();

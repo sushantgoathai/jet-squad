@@ -40,6 +40,11 @@ The 20-level story now mixes up its objectives: escort a supply cart (it only mo
 
 No paid timers, loot boxes or gambling.
 
+## Movement and maps (matched to the reference video)
+
+- Walking and flying are about 25% slower, climbing tops out at about 240 px/s, and falling is softer. The jetpack holds about 5.3 s of fuel.
+- In the cartoon look, ground and rock have thick near-black outlines, stones are outlined in black, and grass has a black edge with outlined spiky tufts.
+
 ## Guns and HUD (Mini Militia style)
 
 - The status card (health and jet fuel) and the weapon card sit side by side at the top centre.
