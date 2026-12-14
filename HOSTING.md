@@ -56,6 +56,7 @@ Run `npm start`, then in a second terminal run `npx localtunnel --port 3000`. Yo
 | `CTF_LIMIT` | Captures needed to win capture the flag | 3 |
 | `BOT_FILL` | Rooms with people in them are topped up with bots to this many fighters (`0` turns bots off) | 4 |
 | `XP_PER_HOUR` | Most XP one player profile can earn in an hour (stops leaderboard farming) | 1200 |
+| `SURV_REST_MS` | 5000 | Break between survival waves (ms) |
 | `ROOMS_PER_MIN` | New rooms one address can open per minute (kept high because many phones share one address on mobile networks) | 12 |
 | `RESET_MS` | Pause between matches, in milliseconds | 8000 |
 | `MAX_CONN_PER_IP` | Connections allowed from one address. Raise it (for example to 30) if friends on the same Wi-Fi get "Too many connections". | 8 |

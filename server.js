@@ -31,7 +31,8 @@ const CTF_LIMIT = +process.env.CTF_LIMIT || 3;
 const FLAG_HOME = { A: { x: 282, y: 1447 }, B: { x: 3456, y: 1319 } };
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
-const isTeam = room => room.mode === 'team' || room.mode === 'ctf';
+const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
+const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
 const newFlags = () => ({ A: { carrier: 0, x: FLAG_HOME.A.x, y: FLAG_HOME.A.y, dropT: 0 }, B: { carrier: 0, x: FLAG_HOME.B.x, y: FLAG_HOME.B.y, dropT: 0 } });
 const flagHome = f => !f.carrier && !f.dropT;
 function flagsPub(room) { return room.flags ? { A: room.flags.A, B: room.flags.B, c: room.caps } : undefined; }
@@ -244,7 +245,7 @@ wss.on('connection', (ws, req) => {
     if (!take(rb)) { ws.send(JSON.stringify({ t: 'kick', why: 'Too many new rooms, wait a minute' })); ws.close(); release(); return; } }
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf', 'surv'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first
   if (room.players.size >= MAX_PLAYERS) removeBots(room, 1);
@@ -253,7 +254,7 @@ wss.on('connection', (ws, req) => {
   let team = null, color;
   if (isTeam(room)) {
     const n = {A: 0, B: 0}; for (const o of room.players.values()) n[o.team]++;
-    team = n.A <= n.B ? 'A' : 'B';
+    team = room.mode === 'surv' ? 'A' : n.A <= n.B ? 'A' : 'B';
     color = TEAM_COLORS[team].find(c => !used.has(c)) || TEAM_COLORS[team][0];
   } else color = COLORS.find(c => !used.has(c)) || COLORS[0];
   const now0 = Date.now();
@@ -273,6 +274,7 @@ wss.on('connection', (ws, req) => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
   ws.send(JSON.stringify({ t: 'welcome', host: room.hostId === p.id ? 1 : 0, mines: [...room.mines.values()].map(mn => ({ id: mn.id, x: mn.x, y: mn.y, o: mn.owner })), id: p.id, name: p.name, color: p.color, team: p.team, mode: room.mode, flags: flagsPub(room), players: [...room.players.values()].map(pub), s: scores(room), drops: liveDrops(room) }));
+  if (room.mode === 'surv') ws.send(JSON.stringify(survPub(room)));
   bcast(room, { t: 'join', p: pub(p) }, p);
   syncBots(room);
 
@@ -469,6 +471,7 @@ function onDeath(room, p, killerId) {
   }
   if (p.prof) { p.prof.deaths++; profDirty = true; }
   bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
+  if (room.mode === 'surv') { survDeath(room, p); return; }
   const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
   const won = k && k !== p && room.mode !== 'ctf' && (room.mode === 'team' ? teamKills(k.team) >= TEAM_LIMIT : k.kills >= KILL_LIMIT);
   if (won) endMatch(room, k);
@@ -491,13 +494,65 @@ function endMatch(room, k) {
   }, RESET_MS);
 }
 
+// ---------- survival co-op: people against waves of bots ----------
+// Wave n sends 2 + 2n bots (up to 6 at once). Clear the wave to bring fallen friends back. If everyone is down, the run ends.
+function survState(room) { return room.surv || (room.surv = { wave: 0, quota: 0, spawned: 0, killed: 0, phase: 'rest', next: Date.now() + 4000, best: 0 }); }
+function survPub(room) { const S = survState(room); return { t: 'wave', n: S.wave, left: Math.max(0, S.quota - S.killed), phase: S.phase, next: Math.max(0, S.next - Date.now()), best: S.best }; }
+function survDeath(room, p) {
+  const S = survState(room);
+  if (p.bot) {
+    room.players.delete(p.id); bcast(room, { t: 'leave', id: p.id });
+    if (S.phase === 'fight') { S.killed++; bcast(room, survPub(room)); }
+  } else p.down = true;
+  survCheckEnd(room);
+}
+function survCheckEnd(room) {
+  const S = survState(room), humans = [...room.players.values()].filter(o => !o.bot);
+  if (humans.length && humans.every(o => o.down) && !room.over) {   // everyone is down: the run is over
+    room.over = true; S.best = Math.max(S.best, S.wave - 1);
+    const rated = humans.length >= 2;
+    for (const o of humans) if (rated) addXp(o, Math.min(60, 6 * Math.max(0, S.wave - 1)), 'matches');
+    for (const b of [...room.players.values()].filter(o => o.bot)) { room.players.delete(b.id); bcast(room, { t: 'leave', id: b.id }); }
+    bcast(room, { t: 'over', w: 0, surv: S.wave - 1, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
+    for (const o of humans) if (o.prof && o.ws && o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches }));
+    room.timer = setTimeout(() => {
+      room.over = false; room.drops.clear(); room.mines.clear();
+      for (const q2 of room.players.values()) { q2.kills = 0; q2.deaths = 0; q2.gain = 0; q2.down = false; q2.nades = NADES_PER_LIFE; q2.mines = MAX_MINES; if (!q2.bot) { q2.owned = new Set(BASE_GUNS.concat(q2.loadout)); q2.dual = new Set(); } }
+      room.surv = { wave: 0, quota: 0, spawned: 0, killed: 0, phase: 'rest', next: Date.now() + 4000, best: S.best };
+      bcast(room, { t: 'reset', s: scores(room), flags: null }); bcast(room, survPub(room));
+    }, RESET_MS);
+  }
+}
+function survTick(room) {
+  if (room.over || !humansIn(room)) return;
+  survCheckEnd(room); if (room.over) return;
+  const S = survState(room), now = Date.now(), cap = Math.max(1, Math.min(6, MAX_PLAYERS - humansIn(room)));
+  if (S.phase === 'rest' && now >= S.next) {
+    S.wave++; S.quota = 2 + 2 * S.wave; S.spawned = 0; S.killed = 0; S.phase = 'fight';
+    for (const o of room.players.values()) if (!o.bot) o.down = false;
+    if (humansIn(room) >= 2 && S.wave > 1) for (const o of room.players.values()) if (!o.bot) addXp(o, 6, 'kills');
+    bcast(room, survPub(room));
+  }
+  if (S.phase !== 'fight') return;
+  const alive = [...room.players.values()].filter(o => o.bot).length;
+  if (alive < cap && S.spawned < S.quota) {
+    const add = [];
+    for (let i = alive; i < cap && S.spawned < S.quota; i++) { const b = mkBot(room); b.wave = S.wave; room.players.set(b.id, b); add.push(b); S.spawned++; }
+    const hw = hostWs(room);
+    for (const b of add) for (const o of room.players.values()) if (o.ws && o.ws.readyState === 1 && o.ws !== hw) o.ws.send(JSON.stringify({ t: 'join', p: pub(b) }));
+    if (hw) hw.send(JSON.stringify({ t: 'bots', add: add.map(pub), wave: S.wave }));
+  }
+  if (S.killed >= S.quota) { S.phase = 'rest'; S.next = now + SURV_REST_MS; bcast(room, survPub(room)); }
+}
+setInterval(() => { for (const room of rooms.values()) if (room.mode === 'surv') survTick(room); }, 400);
+
 // ---------- bots that fill quiet rooms ----------
 function humansIn(room) { let n = 0; for (const p of room.players.values()) if (!p.bot) n++; return n; }
 function hostWs(room) { const h = room.players.get(room.hostId); return h && h.ws && h.ws.readyState === 1 ? h.ws : null; }
 function mkBot(room) {
   const used = new Set([...room.players.values()].map(p => p.name));
   let team = null, color;
-  if (isTeam(room)) { const n = {A: 0, B: 0}; for (const o of room.players.values()) n[o.team]++; team = n.A <= n.B ? 'A' : 'B'; color = TEAM_COLORS[team][room.players.size % 4]; }
+  if (isTeam(room)) { const n = {A: 0, B: 0}; for (const o of room.players.values()) n[o.team]++; team = room.mode === 'surv' ? 'B' : n.A <= n.B ? 'A' : 'B'; color = TEAM_COLORS[team][room.players.size % 4]; }
   else color = COLORS[(room.players.size * 3) % COLORS.length];
   const name = (BOT_NAMES.find(n => !used.has(n + ' (bot)')) || 'Bot') + ' (bot)';
   const now = Date.now();
@@ -510,6 +565,7 @@ function removeBots(room, n) {
   for (const b of bots) { dropFlagOf(room, b); room.players.delete(b.id); bcast(room, { t: 'leave', id: b.id }); }
 }
 function syncBots(room) {
+  if (room.mode === 'surv') return;   // survival waves bring their own bots (survTick)
   const humans = humansIn(room), bots = room.players.size - humans;
   const want = humans && !room.noBots ? Math.max(0, Math.min(MAX_PLAYERS - humans, BOT_FILL - humans)) : 0;   // the room's creator can switch bots off
   if (bots > want) removeBots(room, bots - want);
