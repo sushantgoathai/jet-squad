@@ -306,14 +306,15 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="lvHead"><div><div class="eyebrow">Online</div><h2>Lobby</h2></div><div class="prog" id="lobMe">Recruit · 0 XP</div></div>
       <div class="mrow" id="lobTabs"><button class="btn ghost" data-act="lobTab:rooms">Rooms</button><button class="btn ghost" data-act="lobTab:board">Leaderboard</button><span id="lobPing" class="lobPing"></span></div>
       <div id="lobRooms">
+        <div class="mrow"><button class="btn big" id="lobInvite" style="display:none" data-act="noop">Join</button></div>
         <div class="mrow"><button class="btn" data-act="quickJoin:ffa">⚡ Quick join · All vs all</button><button class="btn" data-act="quickJoin:team">⚡ Quick join · Teams</button><button class="btn" data-act="quickJoin:ctf">⚑ Quick join · Flags</button></div>
         <div id="roomList"><p class="lobMsg">Loading rooms…</p></div>
         <div class="mrow lobCreate">
-          <input id="roomIn" maxlength="20" placeholder="Room name or private code" autocomplete="off" aria-label="Room name or private code">
+          <input id="roomIn" maxlength="20" placeholder="Room code (e.g. sushant77)" autocomplete="off" aria-label="Room code">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
-          <button class="btn ghost" data-act="createRoom">Create</button>
-          <button class="btn ghost" data-act="startOnline">Join</button>
+          <button class="btn" data-act="createRoom">Create</button>
+          <button class="btn" data-act="startOnline">Join</button>
         </div>
       </div>
       <div id="lobBoard" style="display:none"></div>
@@ -727,6 +728,8 @@ function meLine() {
 function openLobby() {
   try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {}
   showMenu('lobby', ''); lobShow(lobTab); lobRefresh();
+  const iv = document.getElementById('lobInvite');
+  if (iv) { const code = INVITE_ROOM || ''; iv.style.display = code ? '' : 'none'; if (code) { iv.textContent = '▶ Join your friend\'s room ' + code.toUpperCase(); iv.dataset.act = 'joinRoom:' + code + '|'; } }
   clearInterval(lobTimer); lobTimer = setInterval(() => { if (menuKind === 'lobby') lobRefresh(); else clearInterval(lobTimer); }, 4000);
 }
 function lobShow(t) {
@@ -753,7 +756,7 @@ async function lobRefresh() {
         return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : 'All vs all') + '</span>' + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
           '<div class="pbar"><i style="width:' + Math.round(100 * rm.players / rm.max) + '%"></i></div><small>' + (rm.players | 0) + ' / ' + (rm.max | 0) + ' players' + (rm.bots ? ' · ' + (rm.bots | 0) + ' bots' : '') + '</small></div>' +
           '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (rm.mode === 'team' || rm.mode === 'ctf' ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
-      }).join('') : '<p class="lobMsg">No open rooms right now. Use Quick join to start one, and friends will see it here.</p>';
+      }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code, tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
     } else {
       const top = Array.isArray(j.top) ? j.top : [];
       list.innerHTML = top.length ? '<table class="lb"><thead><tr><th>#</th><th>Player</th><th>Rank</th><th>XP</th><th>Kills</th><th>Wins</th></tr></thead><tbody>' +
@@ -774,7 +777,8 @@ async function quickJoin(mode) {
 }
 function createRoom() {
   const priv = !!(document.getElementById('privIn') || {}).checked, mode = modeEl && (modeEl.value === 'team' || modeEl.value === 'ctf') ? modeEl.value : 'ffa';
-  const room = priv ? randCode(5).toLowerCase() : ((roomEl.value || '').trim() || 'squad-' + randCode(4)).toLowerCase();
+  const typed = (roomEl.value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+  const room = typed || (priv ? randCode(5).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
   startOnline({room, mode, priv});
 }
 function sendChat(i) { if (!online || i < 0 || i >= QUICK_CHAT.length) return; send({t: 'qc', i}); chatOpen = false; }
@@ -853,7 +857,27 @@ function updateRemote(e, dt) {
   if (e.thr) addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
 }
 
-let netMsg = '';
+let netMsg = '', curRoom = '', curPriv = false;
+// invite a friend: a link that opens the game and joins this room in one tap
+function inviteLink() { return location.origin + location.pathname + '?room=' + encodeURIComponent(curRoom); }
+async function shareInvite() {
+  if (!curRoom) return;
+  const url = inviteLink(), text = 'Join my Jet Squad match! Room code ' + curRoom.toUpperCase() + ' — ' + url;
+  try { if (navigator.share) { await navigator.share({title: 'Jet Squad', text: 'Join my Jet Squad match! Room code ' + curRoom.toUpperCase(), url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); showToast('INVITE LINK COPIED', 3, 'Paste it to your friend on WhatsApp'); }
+  catch (e) { showToast('ROOM CODE: ' + curRoom.toUpperCase(), 5, 'Friend: Online lobby → type the code → JOIN'); }
+}
+function drawInvite(u) {
+  HUDR.invite = null;
+  if (!online || !curRoom || state !== 'play') return;
+  const t = 'ROOM ' + curRoom.toUpperCase(), h = 28 * u;
+  ctx.font = '800 ' + Math.round(12 * u) + 'px Rajdhani, system-ui'; const tw = ctx.measureText(t).width, bw = 74 * u, w = tw + bw + 26 * u;
+  const x = W / 2 - w / 2, y = HUDR.top + (isTeamOnline() ? 40 * u : 0);
+  glass(x, y, w, h, h / 2); hudText(t, x + 12 * u, y + h * .68, 12 * u, '#ffffff', 'left', 800);
+  const bx = x + w - bw - 4 * u; rrPath(bx, y + 3 * u, bw, h - 6 * u, (h - 6 * u) / 2); ctx.fillStyle = '#ffb347'; ctx.fill();
+  ctx.save(); const sd = SET.doodle; SET.doodle = false; hudText('INVITE ↗', bx + bw / 2, y + h * .68, 11.5 * u, '#1b1408', 'center', 800); SET.doodle = sd; ctx.restore();
+  HUDR.invite = {x, y, w, h};
+}
 function startOnline(opts) {
   opts = opts || {};
   storyMode = false; SPECIAL = null; applyMap(getArenaMap()); hideStory();
@@ -871,7 +895,8 @@ function startOnline(opts) {
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
-  if (opts.priv) setTimeout(() => showToast('PRIVATE ROOM CODE: ' + room.toUpperCase(), 6, 'Friends type this code in the lobby to join you'), 1500);
+  curRoom = room; curPriv = !!opts.priv;
+  setTimeout(() => showToast('ROOM CODE: ' + room.toUpperCase(), 7, 'Tap INVITE (top of the screen) to send your friend a link'), 1500);
   sock.onmessage = ev => { if (ws !== sock) return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onNet(m); };
   sock.onclose = () => {
     if (ws !== sock) return;
@@ -2749,6 +2774,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (!coarse) setTouchMode(false); });
 cv.addEventListener('mousedown', e => { if (state === 'intro') { introEnd(); return; }
+  if (online && state === 'play' && e.button === 0 && HUDR.invite) { const c = HUDR.invite; if (e.clientX >= c.x && e.clientX <= c.x + c.w && e.clientY >= c.y && e.clientY <= c.y + c.h) { shareInvite(); return; } }
   if (online && state === 'play' && e.button === 0) { const ch = chatHit(e.clientX, e.clientY); if (ch >= 0) { sendChat(ch); return; } if (hitBtn(layout().chat, e.clientX, e.clientY)) { chatOpen = !chatOpen; return; } if (chatOpen) { chatOpen = false; return; } }
   if (e.button === 0) { mouse.down = true; if (!coarse) setTouchMode(false); } else if (e.button === 2 && state === 'play') throwGrenade(player); else if (e.button === 1 && state === 'play') { e.preventDefault(); doMelee(player); } });
 addEventListener('mouseup', () => { mouse.down = false; });
@@ -2812,6 +2838,7 @@ cv.addEventListener('touchstart', e => {
     if (gunUnder() && hitBtn(lay.pick, x, y)) { pickUpGun(); continue; }
     if (HUDR.nadeC && hitBtn(HUDR.nadeC, x, y)) { throwGrenade(player); continue; }
     { const c = HUDR.wcard; if (c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) { cycleWeapon(player); buzz(8); continue; } }
+    { const c = HUDR.invite; if (c && x >= c.x && x <= c.x + c.w && y >= c.y - 6 && y <= c.y + c.h + 6) { shareInvite(); continue; } }
     if (hitBtn(lay.scope, x, y)) { toggleScope(); continue; }
     if (hitBtn(lay.swap, x, y)) { cycleWeapon(player); buzz(8); continue; }
     if (hitBtn(lay.reload, x, y)) { startReload(player); buzz(8); continue; }
@@ -3859,6 +3886,7 @@ function drawHud() {
     }
   }
   if (!storyMode) drawFoeArrows(u);
+  drawInvite(u);
   drawHudExtras(u);
   // ---- kill feed as pills
   ctx.font = '700 ' + Math.round(13 * u) + 'px Rajdhani, system-ui';
@@ -6209,7 +6237,9 @@ function introEnd() {
   INTRO = null; parts = []; state = 'menu'; if (document.body) document.body.classList.remove('intro');
   showMenu('main', ''); audioInit(); sfx('weapon');
   if (isTouch && H > W) enterFS();   // on Android this also turns the screen sideways
+  if (INVITE_ROOM) setTimeout(() => { if (state === 'menu') openLobby(); }, 200);
 }
+const INVITE_ROOM = (() => { try { return (new URLSearchParams(location.search).get('room') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20); } catch (e) { return ''; } })();
 // skyline silhouette: India Gate, a temple spire, domes with minarets, a tall minar, city blocks
 function drawSkyline(baseY, s, col, lit) {
   ctx.fillStyle = col;

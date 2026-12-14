@@ -30,6 +30,15 @@
 
 The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Your Loadout primary gun comes with you into every story level, so Armory upgrades count. Enemy health and damage each grow with the square root of the level boost (so a fight is about 7.5% harder per level overall), and enemies only shoot from where you can see them, except snipers, who show a red laser first. After dying in an objective mission you come back near the objective, and Kabir and Veer get back up after 7 seconds. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
 
+## Play with a friend online
+
+1. Open the game from your server link (https://jet-squad-india.onrender.com), go to MODES, then Online lobby.
+2. Type a room code (for example `sushant77`), tick Private if you like, and tap CREATE. A private room keeps the code you typed; with no code you get a random 5-letter one.
+3. In the match, tap INVITE in the ROOM chip at the top. Your phone's share sheet opens, or the join link is copied for you to paste.
+4. Your friend opens the link and taps "Join your friend's room". They can also type the code in the lobby and tap JOIN.
+
+Private rooms never show in the public room list.
+
 ## Progress and daily play
 
 - Player level: every story level, kill and mission gives XP. Levels 2 to 25 unlock free colours, hats and jet trails in the Shop.
