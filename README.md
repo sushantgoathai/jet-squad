@@ -65,6 +65,10 @@ Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an onlin
 - Hit checks favour the shooter: a shot that hit you where the shooter saw you (up to about 0.3 s ago) still counts.
 - If the connection drops (bad signal, app sent to the background, server restart), the game rejoins the same room by itself, up to 6 tries. Your kills and deaths come back if you return within 2 minutes.
 
+## Game controller (laptop)
+
+Plug in or pair an Xbox or PlayStation controller and press any button. Left stick moves (push up to fly), right stick aims, RT fires and LT or A flies. RB throws a grenade, LB swaps guns, X reloads, B is the knife, Y toggles the scope, Start pauses. Moving the mouse switches aiming back to the mouse.
+
 ## Install on a phone
 
 On Android Chrome, the menu shows **📲 Install the app** when the browser allows it. It puts Jet Squad on your home screen and opens it full-screen. On other browsers, use the browser menu → Add to Home screen.

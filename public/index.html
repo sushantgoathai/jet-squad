@@ -2984,10 +2984,34 @@ function assistAim(a) {
   return best;
 }
 
+// game controller (Xbox / PlayStation layout): left stick move + jet, right stick aim, RT fire, LT/A jet,
+// RB grenade, LB swap gun, X reload, B knife, Y zoom, Start pause
+const PAD = {on: false, prev: [], aim: 0, aimOn: false};
+try { addEventListener('mousemove', e => { if (PAD.aimOn && (Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0)) > 3) PAD.aimOn = false; }); } catch (e) {}
+function padState() {
+  let gp = null; try { const L = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of L) if (g && g.connected) { gp = g; break; } } catch (e) {}
+  if (!gp) { PAD.on = false; return null; }
+  const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5)), ax = i => gp.axes[i] || 0;
+  const now = gp.buttons.map((_, i) => b(i)), was = PAD.prev, tap = i => now[i] && !was[i]; PAD.prev = now;
+  if (!PAD.on) { PAD.on = true; showToast('CONTROLLER CONNECTED', 2.5, 'Left stick move · right stick aim · RT fire · LT jet'); }
+  if (state === 'play') {
+    if (tap(5)) throwGrenade(player); if (tap(4)) cycleWeapon(player); if (tap(2)) startReload(player); if (tap(1)) doMelee(player); if (tap(3)) toggleScope();
+    if (tap(9)) pauseGame();
+  }
+  const rx = ax(2), ry = ax(3), rm = Math.hypot(rx, ry);
+  if (rm > .3) { PAD.aim = Math.atan2(ry, rx); PAD.aimOn = true; }
+  const lx = ax(0), ly = ax(1);
+  return {mx: Math.abs(lx) > .22 ? clamp(lx * 1.25, -1, 1) : (b(14) ? -1 : b(15) ? 1 : 0), thrust: ly < -.5 || b(6) || b(0) || b(12), fire: b(7) || (rm > .9 && SET.padAutoFire), aimOn: PAD.aimOn};
+}
 function playerInput() {
   let mx = ((keys['d'] || keys['arrowright']) ? 1 : 0) - ((keys['a'] || keys['arrowleft']) ? 1 : 0);
   let thrust = !!(keys['w'] || keys['arrowup'] || keys[' ']);
   let fire = mouse.down, aim = player.aim;
+  const pad = padState();
+  if (pad) {
+    if (!mx) mx = pad.mx; thrust = thrust || pad.thrust; fire = fire || pad.fire;
+    if (pad.aimOn) return {mx, thrust, fire, aim: fire ? assistAim(PAD.aim) : PAD.aim};
+  }
   if (isTouch) {
     if (!mx) mx = touch.mx;
     thrust = thrust || touch.thrust; fire = fire || touch.fire;
