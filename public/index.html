@@ -369,7 +369,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="mrow"><button class="btn ghost" data-act="exportSave">Copy save code</button><button class="btn ghost" data-act="importSave">Load code</button><em id="saveMsg"></em></div></div>
       <div class="mrow"><button class="btn" data-act="editLayout">✥ Move touch buttons</button><button class="btn ghost" data-act="resetSettings">Reset all</button><button class="btn ghost" data-act="closeSettings">◀ Back</button></div>
     </div>
-    <p id="installTip">Tip: add this page to your Home Screen for true full-screen play.</p>
+    <p id="installTip">Tip: add this page to your Home Screen for true full-screen play. <button class="btn" id="installBtn" data-act="installApp" style="display:none">📲 Install the app</button></p>
   </div>
 </div>
 <div id="mtoast" role="status" aria-live="polite"></div>
@@ -508,8 +508,8 @@ const WEAPONS = [
   {name:'M14', rate:.3, dmg:32, spd:1900, spread:.015, pellets:1, mag:12, reload:1.9, life:1.0, recoil:110, len:40, col:'#ffe08a', lw:2.5, desc:'Battle rifle, 4x scope'},
   {name:'SMAW', rate:1.5, dmg:0, spd:720, spread:0, pellets:1, mag:1, reload:2.4, life:2.2, recoil:260, len:38, col:'#ff9f43', lw:5, desc:'Rocket launcher, explodes on impact', rocket:true, blast:{r:125, dmg:90}},
   // ---- new guns ----
-  {name:'Flamer', rate:.05, dmg:4, spd:560, spread:.16, pellets:2, mag:80, reload:2.4, life:.36, recoil:4, len:30, col:'#ff8a3d', lw:4, desc:'Flamethrower, sets enemies on fire up close', flame:true},
-  {name:'Laser', rate:.32, dmg:24, spd:3200, spread:0, pellets:1, mag:12, reload:1.8, life:.35, recoil:30, len:34, col:'#5ef2ff', lw:3, desc:'Instant laser beam, pin-point accurate', beam:true},
+  {name:'Flamer', rate:.05, dmg:3.5, spd:560, spread:.16, pellets:2, mag:80, reload:2.4, life:.36, recoil:4, len:30, col:'#ff8a3d', lw:4, desc:'Flamethrower, sets enemies on fire up close', flame:true},
+  {name:'Laser', rate:.3, dmg:26, spd:3200, spread:0, pellets:1, mag:12, reload:1.8, life:.35, recoil:30, len:34, col:'#5ef2ff', lw:3, desc:'Instant laser beam, pin-point accurate', beam:true},
   {name:'Saw', rate:.55, dmg:42, spd:760, spread:0, pellets:1, mag:6, reload:2.0, life:1.6, recoil:60, len:30, col:'#d9dde6', lw:3, desc:'Spinning saw blades that cut through and bounce once', saw:true},
   {name:'Burst', rate:.42, dmg:17, spd:1350, spread:.02, pellets:1, mag:24, reload:1.8, life:.85, recoil:30, len:33, col:'#ffe08a', lw:2.5, desc:'Burst rifle, three quick shots per pull', burst:3}
 ];
@@ -632,7 +632,7 @@ function resumeGame() {
 }
 
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
-const ACTIONS = { setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
+const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
@@ -6391,6 +6391,10 @@ function introEnd() {
   if (INVITE_ROOM) setTimeout(() => { if (state === 'menu') openLobby(); }, 200);
 }
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !online && !ws && curRoom && reTries > 0 && reTries < 6) { (typeof clearTimeout === 'function' && clearTimeout(reTimer)); startOnline({room: curRoom, mode: curMode, priv: curPriv, noBots: curNoBots, re: true}); } }); } catch (e) {}
+// one-tap install on Android Chrome (the browser offers it once the page qualifies as an app)
+let installEvt = null;
+try { addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; const b = document.getElementById('installBtn'); if (b) b.style.display = ''; }); addEventListener('appinstalled', () => { installEvt = null; const b = document.getElementById('installBtn'); if (b) b.style.display = 'none'; showToast('INSTALLED', 2.5, 'Open Jet Squad from your home screen'); }); } catch (e) {}
+async function installApp() { if (!installEvt) { showToast('ADD TO HOME SCREEN', 4, 'Browser menu ⋮ → Add to Home screen'); return; } installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; const b = document.getElementById('installBtn'); if (b) b.style.display = 'none'; }
 const INVITE_ROOM = (() => { try { return (new URLSearchParams(location.search).get('room') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20); } catch (e) { return ''; } })();
 // skyline silhouette: India Gate, a temple spire, domes with minarets, a tall minar, city blocks
 function drawSkyline(baseY, s, col, lit) {

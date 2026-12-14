@@ -37,6 +37,7 @@ The 20-level story now mixes up its objectives: escort a supply cart (it only mo
 - **Saw:** fires a spinning blade that cuts through every enemy in its path and bounces off one wall.
 - **Burst:** a burst rifle that fires three quick shots per pull.
 
+Balance at full damage: the Flamer does about 140 damage per second up close, plus burn. The Laser kills in 4 hits at long range.
 All four have their own art, sound and Armory upgrades. They show up in airdrops, drops and bot loadouts, and work online. There are 20 guns in total.
 
 ## Arenas
@@ -63,6 +64,10 @@ Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an onlin
 - Other players are drawn about 0.1 s in the past and smoothly interpolated between updates. The delay grows by itself (up to 0.26 s) on jittery mobile data, so players glide instead of jumping.
 - Hit checks favour the shooter: a shot that hit you where the shooter saw you (up to about 0.3 s ago) still counts.
 - If the connection drops (bad signal, app sent to the background, server restart), the game rejoins the same room by itself, up to 6 tries. Your kills and deaths come back if you return within 2 minutes.
+
+## Install on a phone
+
+On Android Chrome, the menu shows **📲 Install the app** when the browser allows it. It puts Jet Squad on your home screen and opens it full-screen. On other browsers, use the browser menu → Add to Home screen.
 
 ## Play with a friend online
 
