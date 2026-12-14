@@ -125,7 +125,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .lobMsg{color:var(--muted);font-size:14px;margin:8px 2px}
 .lobPing{margin-left:auto;font-size:13px;font-weight:700;align-self:center}.lobPing.good{color:#7ee0a0}.lobPing.ok{color:#ffd23f}.lobPing.bad{color:#ff8a8a}
 #lobTabs .btn.on{background:rgba(255,179,71,.18);border-color:var(--saffron)}
-.lobCreate input{flex:1 1 180px}.lobCreate .tg{flex:none}
+.lobCreate{flex-wrap:wrap}.lobCreate input#roomIn{flex:1 1 220px;min-width:180px}.lobCreate .tg{flex:none;display:flex;align-items:center;gap:6px}.lobCreate .lobBtns{display:flex;gap:8px;flex:none}.lobCreate .lobOpts{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap;align-items:center}.lobCreate .lobOpts select{flex:1 1 120px;min-width:0}
 table.lb{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}table.lb th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:4px 6px}
 table.lb td{padding:6px;border-top:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}table.lb tr.me td{color:#ffd23f;font-weight:700}
 table.lb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
@@ -313,13 +313,14 @@ body.touch:not(.standalone) #installTip{display:block}
         <div id="roomList"><p class="lobMsg">Loading rooms…</p></div>
         <div class="mrow lobCreate">
           <input id="roomIn" maxlength="20" placeholder="Room code (e.g. sushant77)" autocomplete="off" aria-label="Room code">
+          <div class="lobBtns"><button class="btn" data-act="createRoom">Create</button><button class="btn" data-act="startOnline">Join</button></div>
+          <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option></select>
-          <select id="olenIn" aria-label="Match length"><option value="short">Short match</option><option value="normal" selected>Normal match</option><option value="long">Long match</option></select>
+          <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
           <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
-          <button class="btn" data-act="createRoom">Create</button>
-          <button class="btn" data-act="startOnline">Join</button>
+          </div>
         </div>
       </div>
       <div id="lobBoard" style="display:none"></div>
@@ -1787,7 +1788,7 @@ const MODES = {
   range: () => ({
     key: 'range', name: 'Practice range', badge: 'RANGE', theme: 'desert', seed: 502, w: 4200, h: 1700, waves: false, respawn: true, kills: 0, nt: 0,
     setup() {
-      player.loadout = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; spawnEnt(player, spawnsIn(150, 700)[0]);
+      player.loadout = WEAPONS.map((w, i) => i); spawnEnt(player, spawnsIn(150, 700)[0]);
       const sp = spawnsIn(900, this.w - 200);
       for (let k = 0; k < 9; k++) {
         const s = sp[Math.floor((k + .5) / 9 * sp.length)], b = mkEnt('target', '#d94f4f', true);
@@ -1802,7 +1803,7 @@ const MODES = {
       for (const e of ents) if (e.fly && !e.dead) { e.x = e.fly.x + Math.sin(time * .9 + e.fly.ph) * 140; e.y = e.fly.y + Math.sin(time * 1.7 + e.fly.ph) * 40; e.vx = e.vy = 0; }
     },
     onDeath(e, k) { if (k === player) this.kills++; },
-    sub() { const acc = player.shots ? Math.round(100 * (player.hitsLanded || 0) / player.shots) : 0; return this.kills + ' targets · ' + acc + '% accuracy · all 10 guns'; },
+    sub() { const acc = player.shots ? Math.round(100 * (player.hitsLanded || 0) / player.shots) : 0; return this.kills + ' targets · ' + acc + '% accuracy · all ' + WEAPONS.length + ' guns'; },
     brief() { return {speaker: 'Commander Meera', text: 'Practice range. Every gun is yours: swap through all ten and try them on the targets. Some of them fly.', brief: {title: 'Practice', big: 'ALL 10 GUNS', objs: ['Swap to cycle through every gun', 'Grenades refill on their own', 'Pause and quit when you are done']}}; }
   }),
   team: () => ({
@@ -1975,7 +1976,7 @@ function openModes() {
     ['survival', 'Survival', 'Endless waves, 3 lives. Best: ' + PROG.survival.toLocaleString('en-IN')],
     ['team', 'Team battle', 'You + 3 allies vs 4. First to 20 kills.'],
     ['ctf', 'Capture the flag', 'Steal their flag, bring it home. First to 3.'],
-    ['range', 'Practice range', 'Try all 10 guns on moving targets.'],
+    ['range', 'Practice range', 'Try all 20 guns on moving targets.'],
     ['tutorial', 'Training' + (PROG.tut ? ' ✓' : ''), 'Learn the controls in 8 quick steps.']
   ].map(([k, n, d]) => '<button class="mcard" data-act="startMode:' + k + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></button>').join('');
   showMenu('modes', '');
