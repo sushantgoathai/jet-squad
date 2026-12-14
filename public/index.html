@@ -546,6 +546,7 @@ function shoulder(e) { return {x: e.x + e.w / 2, y: e.y + 18}; }
 function spawnEnt(e, at) {
   let best = at || spawns[0], bd = -1;
   if (online && e === player) { e.nades = 3; e.mines = MINE.per; e.loadout = myLoadout(); }
+  e.gas = 1; e.prox = 1; if (!e.nadeType) e.nadeType = 'frag';
   e.dual = {};
   const pool = !at && online && e.team ? spawnsIn(e.team === 'A' ? 0 : WORLD_W * .6, e.team === 'A' ? WORLD_W * .4 : WORLD_W) : spawns;
   if (!at) for (const s of pool.slice().sort(() => Math.random() - .5).slice(0, 6)) {
@@ -566,7 +567,7 @@ function startGame(diff) {
   online = false;
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
-  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
+  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
   roundT = 0; streakBanner.t = 0; modeName = 'Quick battle · ' + ARENAS[curArena].name; KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
   ents = [player,
@@ -980,7 +981,7 @@ function onNet(m) {
     case 'welcome': {
       if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
       KILL_LIMIT = (m.lim && m.lim.k) || 15; TEAM_LIMIT = (m.lim && m.lim.t) || 25; CTF_LIMIT = (m.lim && m.lim.c) || 3;
-      online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
+      online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
       onlineMode = (m.mode === 'team' || m.mode === 'ctf' || m.mode === 'surv') ? m.mode : 'ffa'; SURV = null; teamScore = {A: 0, B: 0}; netCaps = {A: 0, B: 0}; roundT = 0; streakBanner.t = 0;
       player = dressPlayer(mkEnt(m.name, m.color, false)); player.color = m.color; player.id = m.id; player.team = isTeamOnline() ? m.team : null;
       ents = [player];
@@ -1022,7 +1023,8 @@ function onNet(m) {
     }
     case 'g': {
       const o = byId(m.id); if (!o || !o.remote) break;
-      grenades.push({x: +m.x, y: +m.y, vx: +m.vx, vy: +m.vy, t: NADE.fuse, owner: o, rot: 0}); sfx('throw', m.x, m.y);
+      const gt = m.gt === 'gas' || m.gt === 'prox' ? m.gt : 'frag';
+      grenades.push({x: +m.x, y: +m.y, vx: +m.vx, vy: +m.vy, t: gt === 'prox' ? 20 : gt === 'gas' ? 1.4 : NADE.fuse, owner: o, rot: 0, type: gt}); sfx('throw', m.x, m.y);
       break;
     }
     case 'm': {
@@ -1071,7 +1073,7 @@ function onNet(m) {
       break;
     }
     case 'reset': {
-      applyScores(m.s); bullets = []; grenades = []; mines = []; if (m.flags) setNetFlags(m.flags);
+      applyScores(m.s); bullets = []; grenades = []; mines = []; clouds = []; if (m.flags) setNetFlags(m.flags);
       if (player) { spawnEnt(player); state = 'play'; menuKind = ''; menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none'; }
       break;
     }
@@ -1440,7 +1442,7 @@ function smartBot(b, inp, dt) {
   // 5) lob a grenade at mid range
   ai.nadeT = (ai.nadeT === undefined ? 3 + Math.random() * 4 : ai.nadeT) - dt;
   if (ai.nadeT <= 0 && b.nades > 0 && d > 190 && d < 540 && Math.abs(dy) < 280) {
-    const keep = b.aim; b.aim = Math.atan2(dy - d * .42, dx); throwGrenade(b); b.aim = keep;
+    b.nadeType = !storyMode && b.gas > 0 && Math.random() < .3 ? 'gas' : 'frag'; const keep = b.aim; b.aim = Math.atan2(dy - d * .42, dx); throwGrenade(b); b.aim = keep;
     ai.nadeT = 7 + Math.random() * 6;
   }
   // 6) knife when right on top of the target
@@ -1949,7 +1951,7 @@ function startMode(key) {
   SPECIAL = MODES[key](); SPECIAL_KEY = key; modeName = SPECIAL.name;
   const map = getModeMap(SPECIAL); applyMap(map);
   D = modeD(.2);
-  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = []; MISSION = null; CAPTIVES = [];
+  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = []; MISSION = null; CAPTIVES = [];
   player = dressPlayer(mkEnt('You', '#ffd700', false)); player.team = 'A';
   player.loadout = [0, randomDrop(-1)]; roundT = 0; streakBanner.t = 0;
   ents = [player]; wv = {spawned: 0, defeated: 0, n: 0, timer: 3.8, seq: 0}; zoneIdx = 0; zoneShown = -1;
@@ -2520,27 +2522,55 @@ function netCtfHook(b, inp) {
 }
 // ---------- Grenades ----------
 const NADE = {fuse: 1.7, radius: 140, dmg: 95, speed: 640};
+// grenade types, Mini Militia style: frag (bounces, then blows), gas (poison cloud), proximity (sticks, waits for an enemy)
+const NADE_TYPES = ['frag', 'gas', 'prox'], NADE_NAMES = {frag: 'FRAG', gas: 'GAS', prox: 'PROXIMITY'};
+function nadeCount(e, t) { return t === 'gas' ? e.gas | 0 : t === 'prox' ? e.prox | 0 : e.nades | 0; }
+function cycleNade(e) {
+  if (!e) return; const cur = e.nadeType || 'frag', i = NADE_TYPES.indexOf(cur);
+  for (let k = 1; k <= 3; k++) { const t = NADE_TYPES[(i + k) % 3]; if (nadeCount(e, t) > 0 || k === 3) { e.nadeType = t; break; } }
+  if (e === player) { showToast(NADE_NAMES[e.nadeType] + ' GRENADE', 1.2, nadeCount(e, e.nadeType) + ' left'); sfx('pin'); }
+}
 function throwGrenade(e) {
-  if (!e || e.dead || !(e.nades > 0) || e.nadeCd > 0 || state !== 'play') return;
-  e.nades--; e.nadeCd = .45; sfx('throw', e.x, e.y);
+  if (!e || e.dead || e.nadeCd > 0 || state !== 'play') return;
+  let type = e.nadeType || 'frag'; if (nadeCount(e, type) <= 0) type = 'frag';
+  if (nadeCount(e, type) <= 0) return;
+  if (type === 'gas') e.gas--; else if (type === 'prox') e.prox--; else e.nades--;
+  e.nadeCd = .45; sfx('throw', e.x, e.y);
   const s = shoulder(e), a = e.aim;
-  const g = {x: Math.round(s.x + Math.cos(a) * 16), y: Math.round(s.y + Math.sin(a) * 16), vx: Math.round(Math.cos(a) * NADE.speed + e.vx * .4), vy: Math.round(Math.sin(a) * NADE.speed - 120 + e.vy * .3), t: NADE.fuse, owner: e, rot: 0};
+  const g = {x: Math.round(s.x + Math.cos(a) * 16), y: Math.round(s.y + Math.sin(a) * 16), vx: Math.round(Math.cos(a) * NADE.speed + e.vx * .4), vy: Math.round(Math.sin(a) * NADE.speed - 120 + e.vy * .3), t: type === 'prox' ? 20 : type === 'gas' ? 1.4 : NADE.fuse, owner: e, rot: 0, type};
   grenades.push(g);
-  if (online && e === player) send({t: 'g', x: g.x, y: g.y, vx: g.vx, vy: g.vy});
+  if (online && e === player) send({t: 'g', x: g.x, y: g.y, vx: g.vx, vy: g.vy, gt: type});
   if (e === player) buzz(10);
 }
 function updateGrenades(dt) {
   for (let i = grenades.length - 1; i >= 0; i--) {
-    const g = grenades[i]; g.t -= dt; g.vy += 900 * dt; g.rot += g.vx * dt * .05;
-    const nx = g.x + g.vx * dt; if (solidAt(nx, g.y)) g.vx *= -.45; else g.x = nx;
-    const ny = g.y + g.vy * dt; if (solidAt(g.x, ny)) { if (Math.abs(g.vy) > 120) sfx('bounce', g.x, g.y); g.vy *= -.38; g.vx *= .72; if (Math.abs(g.vy) < 40) g.vy = 0; } else g.y = ny;
+    const g = grenades[i]; g.t -= dt;
+    if (g.type === 'prox' && g.stuck) {   // armed and waiting
+      g.arm = (g.arm || 0) + dt;
+      if (g.arm > .8 && ents.some(e => !e.dead && e !== g.owner && !((storyMode || online) && sameTeam(g.owner, e)) && !e.obj && Math.hypot(e.x + 12 - g.x, e.y + 22 - g.y) < 85)) g.t = 0;
+      if (g.t <= 0) { explode(g); grenades.splice(i, 1); } continue;
+    }
+    g.vy += 900 * dt; g.rot += g.vx * dt * .05;
+    const nx = g.x + g.vx * dt; if (solidAt(nx, g.y)) { if (g.type === 'prox') { g.stuck = true; g.vx = g.vy = 0; sfx('thud', g.x, g.y); continue; } g.vx *= -.45; } else g.x = nx;
+    const ny = g.y + g.vy * dt; if (solidAt(g.x, ny)) { if (g.type === 'prox') { g.stuck = true; g.vx = g.vy = 0; sfx('bounce', g.x, g.y); continue; } if (Math.abs(g.vy) > 120) sfx('bounce', g.x, g.y); g.vy *= -.38; g.vx *= .72; if (Math.abs(g.vy) < 40) g.vy = 0; } else g.y = ny;
     for (const hz of HAZ) if (g.x > hz.x && g.x < hz.x + hz.w && g.y > hz.y) g.t = 0;
     if (g.y > WORLD_H + 60) { grenades.splice(i, 1); continue; }
-    if (g.t <= 0) { explode(g); grenades.splice(i, 1); }
+    if (g.t <= 0) { if (g.type === 'gas') gasCloud(g); else explode(g); grenades.splice(i, 1); }
   }
   for (let i = booms.length - 1; i >= 0; i--) { booms[i].t -= dt; if (booms[i].t <= 0) booms.splice(i, 1); }
+  for (let i = clouds.length - 1; i >= 0; i--) {   // poison clouds: hurt whatever this device runs, through cover too
+    const c = clouds[i]; c.t -= dt; if (c.t <= 0) { clouds.splice(i, 1); continue; }
+    c.acc = (c.acc || 0) + dt; if (c.acc < .25) continue; c.acc = 0;
+    for (const e of ents) {
+      if (e.dead || e.remote || e.obj || (e.isBoss && c.owner !== player) || ((storyMode || online) && sameTeam(c.owner, e) && e !== c.owner)) continue;
+      if (Math.hypot(e.x + 12 - c.x, e.y + 22 - c.y) < c.r) hit(e, (e === c.owner ? 2 : 4.5), c.owner, {x: e.x + 12, y: e.y + 22, vx: 0, vy: 0, gas: true});
+    }
+  }
 }
+let clouds = [];
+function gasCloud(g) { clouds.push({x: g.x, y: g.y - 10, r: 115, t: 5, max: 5, owner: g.owner}); sfx('puff', g.x, g.y); sfx('puff', g.x, g.y); }
 function explode(g) {
+  if (g.type === 'prox') { g.radius = 120; g.dmg = 85; }
   const R = g.radius || NADE.radius, DMG = g.dmg || NADE.dmg; sfx('boom', g.x, g.y);
   if (SPECIAL && g.owner === player) SPECIAL.booms = (SPECIAL.booms || 0) + 1;
   for (const p of P.slice()) if (p.crate && Math.hypot(p.x + p.w / 2 - g.x, p.y + p.h / 2 - g.y) < R + 30) hitCrate(p, 80);
@@ -2565,12 +2595,18 @@ function drawGrenades() {
   for (const g of grenades) {
     ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#4a6a32'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = g.type === 'gas' ? '#8fa33a' : g.type === 'prox' ? '#3c4048' : '#4a6a32'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+    if (g.type === 'gas') { ctx.fillStyle = '#e8f07a'; ctx.fillRect(-7, -3, 14, 2.4); } if (g.type === 'prox') { ctx.fillStyle = g.stuck && Math.sin(time * 12) > 0 ? '#ff3b30' : '#7a1d17'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-7, -1, 14, 2); ctx.fillRect(-1, -8, 2, 16);
     ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-3, -11, 6, 4); ctx.strokeStyle = '#c9ced8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(4, -10, 3, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
     const blink = g.t < .6 ? Math.sin(time * 40) > 0 : Math.sin(time * 14) > 0;
     if (blink) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(GLOW.red, g.x - 14, g.y - 14, 28, 28); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  }
+  for (const c of clouds) {   // poison gas
+    const a = clamp(c.t / c.max, 0, 1), grow = .6 + .4 * clamp((c.max - c.t) * 2, 0, 1);
+    for (let k = 0; k < 7; k++) { const an = k * 0.9 + time * .4, rr = c.r * grow * (.35 + .25 * Math.sin(k * 2.1 + time)); ctx.globalAlpha = .38 * a; ctx.fillStyle = k % 2 ? '#9bbb3c' : '#6f8c2a'; ctx.beginPath(); ctx.arc(c.x + Math.cos(an) * rr, c.y + Math.sin(an) * rr * .6, c.r * grow * .55, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
   }
   for (const b of booms) {
     const k = 1 - b.t / .35;
@@ -2866,6 +2902,7 @@ addEventListener('keydown', e => {
   if (k === 'r') startReload(player);
   if (k === 'q') cycleWeapon(player);
   if (k === 'g') throwGrenade(player);
+  if (k === 'h' && state === 'play') cycleNade(player);
   if (k === 'x') layMine(player);
   if (k === 'e' && state === 'play') pickUpGun();
   if ((k === 'z' || k === 'v') && state === 'play') toggleScope();
@@ -2939,7 +2976,7 @@ cv.addEventListener('touchstart', e => {
     if (canFS() && !inFS() && hitBtn(lay.full, x, y)) { toggleFS(); continue; }
     if (online) { const ch = chatHit(x, y); if (ch >= 0) { sendChat(ch); continue; } if (hitBtn(lay.chat, x, y)) { chatOpen = !chatOpen; continue; } if (chatOpen) { chatOpen = false; continue; } }
     if (gunUnder() && hitBtn(lay.pick, x, y)) { pickUpGun(); continue; }
-    if (HUDR.nadeC && hitBtn(HUDR.nadeC, x, y)) { throwGrenade(player); continue; }
+    if (HUDR.nadeC && hitBtn(HUDR.nadeC, x, y)) { cycleNade(player); continue; }
     { const c = HUDR.wcard; if (c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) { cycleWeapon(player); buzz(8); continue; } }
     { const c = HUDR.invite; if (c && x >= c.x && x <= c.x + c.w && y >= c.y - 6 && y <= c.y + c.h + 6) { shareInvite(); continue; } }
     if (hitBtn(lay.scope, x, y)) { toggleScope(); continue; }
@@ -4136,10 +4173,12 @@ function drawHud() {
     const gx = wx + ww - 24 * u, gy = wy + wh / 2, gr = 17 * u; HUDR.nadeC = {x: gx, y: gy, r: gr};
     ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fillStyle = SET.doodle ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.08)'; ctx.fill(); ctx.strokeStyle = SET.doodle ? '#ffffff' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 2 * u; ctx.stroke();
     ctx.globalAlpha = HUD_A * (player.nades > 0 ? 1 : .35);
-    ctx.fillStyle = '#5f8a3e'; ctx.beginPath(); ctx.ellipse(gx, gy + 2 * u, 6.5 * u, 8 * u, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#26331b'; ctx.lineWidth = 1.2 * u; ctx.stroke();
+    const nt = player.nadeType || 'frag'; ctx.globalAlpha = HUD_A * (nadeCount(player, nt) > 0 ? 1 : .35);
+    ctx.fillStyle = nt === 'gas' ? '#9db23f' : nt === 'prox' ? '#4a4f58' : '#5f8a3e'; ctx.beginPath(); ctx.ellipse(gx, gy + 2 * u, 6.5 * u, 8 * u, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#26331b'; ctx.lineWidth = 1.2 * u; ctx.stroke();
+    if (nt === 'prox') { ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(gx, gy + 2 * u, 2.4 * u, 0, Math.PI * 2); ctx.fill(); } if (nt === 'gas') { ctx.fillStyle = '#eef27a'; ctx.fillRect(gx - 6 * u, gy, 12 * u, 2.4 * u); }
     ctx.strokeStyle = 'rgba(38,51,27,.6)'; ctx.beginPath(); ctx.moveTo(gx - 6 * u, gy + 2 * u); ctx.lineTo(gx + 6 * u, gy + 2 * u); ctx.moveTo(gx, gy - 6 * u); ctx.lineTo(gx, gy + 10 * u); ctx.stroke();
     ctx.fillStyle = '#b9c0ca'; ctx.fillRect(gx - 3 * u, gy - 9 * u, 6 * u, 3 * u);
-    ctx.globalAlpha = HUD_A; pixText(player.nades | 0, gx + gr - 2 * u, gy + gr - 10 * u, 1.1 * u, '#ffffff', 'center');
+    ctx.globalAlpha = HUD_A; pixText(nadeCount(player, nt), gx + gr - 2 * u, gy + gr - 10 * u, 1.1 * u, '#ffffff', 'center');
     if (!isTouch) hudText('G', gx - gr - 3 * u, gy + 4 * u, 10 * u, '#8f9cbf', 'right', 700);
   }
   if (!isTouch && (w.scope || 1) > 1.01) hudText((scopeOn ? '◉ ' : '○ ') + w.scopeL + 'x [Z]', wx + 9 * u, wy + 13 * u, 10 * u, scopeOn ? '#ffd23f' : '#8f9cbf', 'left', 700);
@@ -4268,7 +4307,7 @@ function drawHud() {
       if (kb.wi != null && WEAPONS[kb.wi]) { ctx.save(); ctx.translate(cx - 26 * u + nw / 2 + 10 * u, ky - 6 * u); ctx.scale(.85 * u, .85 * u); drawGun(kb.wi); ctx.restore(); }
     }
   }
-  if (!isTouch && !storyMode) hudText((online && onlineMode === 'ctf' ? 'Bring their flag home · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'First team to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT) + '   ·   X = mine (' + (player.mines | 0) + ')   ·   Esc = menu', W / 2, H - 12, 12, 'rgba(255,255,255,.55)', 'center', 600);
+  if (!isTouch && !storyMode) hudText((online && onlineMode === 'ctf' ? 'Bring their flag home · first to ' + CTF_LIMIT : online && onlineMode === 'team' ? 'First team to ' + TEAM_LIMIT : 'First to ' + KILL_LIMIT) + '   ·   X = mine (' + (player.mines | 0) + ')   ·   H = grenade type   ·   Esc = menu', W / 2, H - 12, 12, 'rgba(255,255,255,.55)', 'center', 600);
 
   if (online) { drawChatUI(u); drawPing(u); }
   if (!isTouch) { ctx.globalAlpha = 1; HUD_A = 1; return; }
@@ -4315,12 +4354,13 @@ function drawHud() {
     ctx.fillStyle = '#fff'; ctx.beginPath(); const ax = b.x + Math.cos(-Math.PI * .1) * r, ay = b.y - 2 * u + Math.sin(-Math.PI * .1) * r; ctx.moveTo(ax - 5 * u, ay - 4 * u); ctx.lineTo(ax + 4 * u, ay - 4 * u); ctx.lineTo(ax, ay + 4 * u); ctx.fill();
     if (player.reload > 0) { ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - player.reload / (WEAPONS[player.wi].reload || 1.5))); ctx.stroke(); } }
   {
-    const b = lay.nade; circleBtn(b, '', player.nades > 0 ? .25 : .05);
-    ctx.save(); ctx.translate(b.x, b.y - 3 * u); ctx.scale(1.25 * u, 1.25 * u); ctx.globalAlpha = HUD_A * (player.nades > 0 ? 1 : .35);
-    ctx.fillStyle = '#5f8a3e'; ctx.beginPath(); ctx.ellipse(0, 1, 7, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-3, -10, 6, 4);
+    const b = lay.nade, nt0 = player.nadeType || 'frag', nt = nadeCount(player, nt0) > 0 ? nt0 : 'frag', nn = nadeCount(player, nt); circleBtn(b, '', nn > 0 ? .25 : .05);
+    ctx.save(); ctx.translate(b.x, b.y - 3 * u); ctx.scale(1.25 * u, 1.25 * u); ctx.globalAlpha = HUD_A * (nn > 0 ? 1 : .35);
+    ctx.fillStyle = nt === 'gas' ? '#9db23f' : nt === 'prox' ? '#4a4f58' : '#5f8a3e'; ctx.beginPath(); ctx.ellipse(0, 1, 7, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-3, -10, 6, 4);
+    if (nt === 'gas') { ctx.fillStyle = '#eef27a'; ctx.fillRect(-7, -1, 14, 2.6); } if (nt === 'prox') { ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(0, 1, 2.6, 0, Math.PI * 2); ctx.fill(); }
     ctx.strokeStyle = '#c9ced8'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(5, -9, 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); ctx.globalAlpha = HUD_A;
-    rrPath(b.x + b.r * .35, b.y + b.r * .3, 16 * u, 14 * u, 7 * u); ctx.fillStyle = player.nades > 0 ? '#ffb347' : '#555c6e'; ctx.fill();
-    hudText(player.nades, b.x + b.r * .35 + 8 * u, b.y + b.r * .3 + 11 * u, 11 * u, '#1b1f2b', 'center');
+    rrPath(b.x + b.r * .35, b.y + b.r * .3, 16 * u, 14 * u, 7 * u); ctx.fillStyle = nn > 0 ? '#ffb347' : '#555c6e'; ctx.fill();
+    hudText(nn, b.x + b.r * .35 + 8 * u, b.y + b.r * .3 + 11 * u, 11 * u, '#1b1f2b', 'center');
   }
   {   // proximity mine
     const b = lay.mine, n = player.mines | 0; circleBtn(b, '', n > 0 ? .25 : .05);
@@ -6483,7 +6523,7 @@ function startLevel(i, skipCut, retry) {
   // difficulty: every level is 7.5% harder than the one before (health, damage, aim, reactions)
   STORYK = storyK(i);
   D = storyD(STORYK);
-  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = [];
+  bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = [];
   player = dressPlayer(mkEnt('You', '#ffd700', false));
   player.loadout = [0, LOADOUT[0]]; roundT = 0; streakBanner.t = 0;
   ents = [player];

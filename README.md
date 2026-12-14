@@ -185,3 +185,11 @@ The online server protects matches and the page itself:
 - **Anti-cheat:** the server rejects teleporting, shooting faster than the weapon allows, extra pellets, impossibly fast bullets, and bullets fired from far away. Grenades are limited to 3 per life and can't be thrown impossibly fast or from somewhere else, and knife swings are rate-limited and must come from where the player really is. A kill only counts if the killer really attacked recently (gun, grenade or knife) and was in range. Kills on your own team never count. Repeated violations get the player kicked. Honest lag heals over time and never adds up to a kick.
 
 Settings you can change with environment variables: `ALLOWED_ORIGINS` (comma-separated list of extra sites allowed to connect), `MAX_CONN_PER_IP`, `MAX_CONN`, `MAX_ROOMS`, `TRUST_PROXY`, `ALLOW_APP`.
+
+## Grenade types
+Every life you get your frag grenades plus **1 gas grenade** and **1 proximity grenade**.
+- **Frag**: bounces, then blows up (same as before).
+- **Gas**: pops into a green poison cloud for 5 seconds. It hurts anyone inside, even behind cover.
+- **Proximity**: sticks to the first wall or floor it hits, blinks red, and blows up when an enemy comes close.
+
+Tap the grenade icon on the gun card (or press **H**) to switch type. The throw button shows the type you picked. When a type runs out, the throw button uses frags. Works online too; the server counts each type separately.

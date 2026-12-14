@@ -269,7 +269,7 @@ wss.on('connection', (ws, req) => {
   } else color = COLORS.find(c => !used.has(c)) || COLORS[0];
   const now0 = Date.now();
   const p = { id: nextId++, ws, name, color, team, kills: 0, deaths: 0, lastDeath: 0, strikes: 0, lastMsg: now0,
-    pos: null, posT: 0, teleportOk: now0 + 5000, aliveSince: now0, loSet: false, victims: new Map(), prof: null, gain: 0, loadout: [], dual: new Set(), mines: MAX_MINES, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), dualBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
+    pos: null, posT: 0, teleportOk: now0 + 5000, aliveSince: now0, loSet: false, victims: new Map(), prof: null, gain: 0, loadout: [], dual: new Set(), mines: MAX_MINES, lastShot: 0, w: 0, owned: new Set(BASE_GUNS), lastNade: 0, lastMelee: 0, nades: NADES_PER_LIFE, gas: 1, prox: 1, shotBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)), dualBucket: WEP.map(w => bucket(1 / w.rate * 1.25, 3)),
     rl: {s: bucket(30, 45), b: bucket(25, 30), d: bucket(1, 3), g: bucket(1 / .45, 2), m: bucket(1 / .5, 2), p: bucket(4, 4), qc: bucket(.5, 2), ping: bucket(2, 4), f: bucket(4, 6), bots: bucket(35 * MAX_PLAYERS, 50 * MAX_PLAYERS), hello: bucket(.2, 1), all: bucket(60, 90)} };
   room.players.set(p.id, p);
   if (!room.hostId || !room.players.has(room.hostId)) room.hostId = p.id;
@@ -421,12 +421,13 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'g') {
       // grenade: limited per life, thrown from where the player is, no faster than a real throw
       if (!take(p.rl.g)) return strike(1, 'grenade rate');
-      if (p.nades <= 0) return strike(2, 'grenade count');
+      const gt = m.gt === 'gas' || m.gt === 'prox' ? m.gt : 'frag', left = gt === 'gas' ? p.gas : gt === 'prox' ? p.prox : p.nades;
+      if (!(left > 0)) return strike(2, 'grenade count');
       const x = num(m.x, -100, WORLD.w + 100), y = num(m.y, -100, WORLD.h + 100), vx = num(m.vx, -3000, 3000), vy = num(m.vy, -3000, 3000);
       if (Math.hypot(vx, vy) > NADE_MAX_SPEED) return strike(3, 'grenade speed');
       if (p.pos && Math.hypot(x - (p.pos.x + 12), y - (p.pos.y + 18)) > 200) return strike(2, 'grenade origin');
-      p.nades--; p.lastNade = Date.now();
-      bcast(room, { t: 'g', id: p.id, x, y, vx, vy }, p);
+      if (gt === 'gas') p.gas--; else if (gt === 'prox') p.prox--; else p.nades--; p.lastNade = Date.now();
+      bcast(room, { t: 'g', id: p.id, x, y, vx, vy, gt }, p);
     } else if (m.t === 'm') {
       // knife: rate-limited and must be swung from where the player actually is
       if (!take(p.rl.m)) return strike(1, 'knife rate');
@@ -464,7 +465,7 @@ function onDeath(room, p, killerId) {
   const now = Date.now();
   if (room.over || now - p.lastDeath < 1500) return;
   const lived = now - (p.aliveSince || 0);
-  p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE; p.mines = MAX_MINES; p.wasDead = true;
+  p.lastDeath = now; p.deaths++; p.teleportOk = now + 5000; p.nades = NADES_PER_LIFE; p.gas = 1; p.prox = 1; p.mines = MAX_MINES; p.wasDead = true;
   dropFlagOf(room, p);
   // the gun in their hands falls where they died (Mini Militia style); they respawn with their starting guns
   const drop = p.pos && p.w >= BASE_GUNS.length && p.owned.has(p.w) && !p.loadout.includes(p.w) ? addDrop(room, p.w, p.pos.x + 12, p.pos.y + 24, false) : null;
