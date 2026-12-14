@@ -363,7 +363,7 @@ wss.on('connection', (ws, req) => {
         const now = Date.now(), k = room.players.get(+m.k);
         if (now - (b.aliveSince || 0) < 1500) { b.teleportOk = now + 5000; return; }   // a bot can't die the instant it spawns
         if (k && k !== b && (!k.pos || !b.pos || Math.hypot(k.pos.x - b.pos.x, k.pos.y - b.pos.y) > 1400)) return onDeath(room, b, 0);
-        onDeath(room, b, +m.k);
+        onDeath(room, b, +m.k, m.h === 1);
       }
     } else if (m.t === 'mine') {
       // proximity mine: two a life, laid where you stand
@@ -445,7 +445,7 @@ wss.on('connection', (ws, req) => {
       bcast(room, { t: 'pk', id: d.id, by: p.id, wi: d.wi });
     } else if (m.t === 'd') {
       if (!take(p.rl.d)) return;
-      onDeath(room, p, +m.k);
+      onDeath(room, p, +m.k, m.h === 1);
     } else strike(2, 'unknown message');
   });
 
@@ -461,7 +461,7 @@ wss.on('connection', (ws, req) => {
 });
 
 // ---------- deaths, kills and match end (people and bots alike) ----------
-function onDeath(room, p, killerId) {
+function onDeath(room, p, killerId, head) {
   const now = Date.now();
   if (room.over || now - p.lastDeath < 1500) return;
   const lived = now - (p.aliveSince || 0);
@@ -481,7 +481,7 @@ function onDeath(room, p, killerId) {
     if (!p.bot && lived >= MIN_LIFE_MS) { const n = (k.victims.get(p.id) || 0) + 1; k.victims.set(p.id, n); if (n <= XP_PER_VICTIM) addXp(k, XP.kill, 'kills'); }
   }
   if (p.prof) { p.prof.deaths++; profDirty = true; }
-  bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined });
+  bcast(room, { t: 'k', v: p.id, k: k && k !== p ? k.id : 0, s: scores(room), drop: drop || undefined, h: head && k && k !== p ? 1 : undefined });
   if (room.mode === 'surv') { survDeath(room, p); return; }
   const teamKills = t => [...room.players.values()].filter(o => o.team === t).reduce((a, o) => a + o.kills, 0);
   const won = k && k !== p && room.mode !== 'ctf' && (room.mode === 'team' ? teamKills(k.team) >= (room.lim || LENGTHS.normal).t : k.kills >= (room.lim || LENGTHS.normal).k);

@@ -1063,7 +1063,8 @@ function onNet(m) {
       const v = byId(m.v), k = byId(m.k);
       if (m.drop) netDrop(m.drop);
       applyScores(m.s);
-      pushFeed((k && k !== v ? k.name : '☠') + '  ▸  ' + (v ? v.name : '?'));
+      pushFeed((k && k !== v ? k.name : '☠') + '  ▸  ' + (v ? v.name : '?') + (m.h ? '  ⊕ HEADSHOT' : ''));
+      if (m.h && k === player && v !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
       if (v && v.remote && v.seen) for (let i = 0; i < 26; i++) addPart(v.x + 12, v.y + 20, rnd(-320, 320), rnd(-420, 120), rnd(.5, 1.1), i % 2 ? v.color : '#b30000', rnd(2, 5), 900);
       break;
     }
@@ -2714,7 +2715,7 @@ function hit(e, dmg, owner, b) {
   if (e === player) noteHurt(owner);
   if (e === player && !online && PROG.up && PROG.up.armor) dmg *= 1 - .07 * PROG.up.armor;   // armory body armor
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
-  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2);
+  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head);
   e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1;
   if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
@@ -2730,12 +2731,14 @@ function die(e, killer) {
   if (e === player) { player.killedBy = killer && killer !== e ? {name: killer.name, wi: killer.wi, color: killer.color} : null; }
   dropOnDeath(e);
   if (online) {
-    if (e === player) send({t: 'd', k: (killer && killer.id) || 0});
-    else if (e.netBot) send({t: 'bd', id: e.id, k: (killer && killer.id) || 0});
+    const hd = e.lastHead && killer && killer !== e ? 1 : undefined;
+    if (e === player) send({t: 'd', k: (killer && killer.id) || 0, h: hd});
+    else if (e.netBot) send({t: 'bd', id: e.id, k: (killer && killer.id) || 0, h: hd});
   } else {
     e.deaths++;
     if (killer && killer !== e) killer.kills++;
-    pushFeed((killer && killer !== e ? killer.name : '☠') + '  ▸  ' + e.name, killer && killer !== e ? killer.wi : null);
+    pushFeed((killer && killer !== e ? killer.name : '☠') + '  ▸  ' + e.name + (e.lastHead && killer && killer !== e ? '  ⊕ HEADSHOT' : ''), killer && killer !== e ? killer.wi : null);
+    if (e.lastHead && killer === player && e !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
   }
   if (e === player) buzz([40, 30, 80]);
   sfx('death', e.x + 12, e.y + 20);
