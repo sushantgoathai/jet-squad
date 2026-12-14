@@ -38,6 +38,7 @@ The 20-level story now mixes up its objectives: escort a supply cart (it only mo
 4. Your friend opens the link and taps "Join your friend's room". They can also type the code in the lobby and tap JOIN.
 
 Private rooms never show in the public room list.
+Untick **Bots** before tapping CREATE for a room with only real players. The game remembers this choice.
 
 ## Progress and daily play
 

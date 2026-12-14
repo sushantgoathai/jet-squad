@@ -313,6 +313,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <input id="roomIn" maxlength="20" placeholder="Room code (e.g. sushant77)" autocomplete="off" aria-label="Room code">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
+          <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           <button class="btn" data-act="createRoom">Create</button>
           <button class="btn" data-act="startOnline">Join</button>
         </div>
@@ -756,7 +757,7 @@ async function lobRefresh() {
         return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : 'All vs all') + '</span>' + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
           '<div class="pbar"><i style="width:' + Math.round(100 * rm.players / rm.max) + '%"></i></div><small>' + (rm.players | 0) + ' / ' + (rm.max | 0) + ' players' + (rm.bots ? ' · ' + (rm.bots | 0) + ' bots' : '') + '</small></div>' +
           '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (rm.mode === 'team' || rm.mode === 'ctf' ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
-      }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code, tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
+      }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code (untick Bots for just the two of you), tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
     } else {
       const top = Array.isArray(j.top) ? j.top : [];
       list.innerHTML = top.length ? '<table class="lb"><thead><tr><th>#</th><th>Player</th><th>Rank</th><th>XP</th><th>Kills</th><th>Wins</th></tr></thead><tbody>' +
@@ -779,7 +780,9 @@ function createRoom() {
   const priv = !!(document.getElementById('privIn') || {}).checked, mode = modeEl && (modeEl.value === 'team' || modeEl.value === 'ctf') ? modeEl.value : 'ffa';
   const typed = (roomEl.value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
   const room = typed || (priv ? randCode(5).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
-  startOnline({room, mode, priv});
+  const bots = !!(document.getElementById('botsIn') || {checked: true}).checked;
+  try { localStorage.setItem('js_bots', bots ? '1' : '0'); } catch (e) {}
+  startOnline({room, mode, priv, noBots: !bots});
 }
 function sendChat(i) { if (!online || i < 0 || i >= QUICK_CHAT.length) return; send({t: 'qc', i}); chatOpen = false; }
 function chatRects() {
@@ -823,6 +826,7 @@ try {
   nameEl.value = localStorage.getItem('js_name') || '';
   roomEl.value = new URLSearchParams(location.search).get('room') || localStorage.getItem('js_room') || '';
   const saved = localStorage.getItem('js_srv'); if (saved) srvEl.value = saved;
+  const bi = document.getElementById('botsIn'); if (bi && localStorage.getItem('js_bots') === '0') bi.checked = false;
 } catch (e) {}
 // The Android app build (android-app/build.js) fills DEFAULT_SERVER in with your hosted server's address
 const DEFAULT_SERVER = '';
@@ -891,7 +895,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '')); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '')); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };

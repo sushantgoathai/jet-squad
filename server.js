@@ -244,7 +244,7 @@ wss.on('connection', (ws, req) => {
     if (!take(rb)) { ws.send(JSON.stringify({ t: 'kick', why: 'Too many new rooms, wait a minute' })); ws.close(); release(); return; } }
   if (!room && rooms.size >= MAX_ROOMS) { ws.send(JSON.stringify({ t: 'kick', why: 'Server is busy, try again soon' })); ws.close(); release(); return; }
   // the first player in a room picks free-for-all or team play; later players join whatever the room is
-  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
+  if (!room) { room = { name: roomName, players: new Map(), over: false, timer: null, mode: ['team', 'ctf'].includes(q.get('mode')) ? q.get('mode') : 'ffa', flags: q.get('mode') === 'ctf' ? newFlags() : null, caps: { A: 0, B: 0 }, private: q.get('priv') === '1', noBots: q.get('bots') === '0', drops: new Map(), dropSeq: 0, nextAir: Date.now() + Math.min(8000, AIRDROP_MS), hostId: 0, mines: new Map(), mineSeq: 0 }; rooms.set(roomName, room); }
   if (humansIn(room) >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'full' })); ws.close(); release(); return; }
   // make room for a person: a bot steps out first
   if (room.players.size >= MAX_PLAYERS) removeBots(room, 1);
@@ -507,7 +507,7 @@ function removeBots(room, n) {
 }
 function syncBots(room) {
   const humans = humansIn(room), bots = room.players.size - humans;
-  const want = humans ? Math.max(0, Math.min(MAX_PLAYERS - humans, BOT_FILL - humans)) : 0;
+  const want = humans && !room.noBots ? Math.max(0, Math.min(MAX_PLAYERS - humans, BOT_FILL - humans)) : 0;   // the room's creator can switch bots off
   if (bots > want) removeBots(room, bots - want);
   else if (bots < want) {
     const added = [];
