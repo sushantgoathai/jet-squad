@@ -870,6 +870,14 @@ function applyScores(list) {
   for (const [id, k, d] of list || []) { const e = byId(id); if (e) { e.kills = k; e.deaths = d; } }
   if (isTeamOnline()) { teamScore = {A: 0, B: 0}; for (const e of ents) if (e.team) teamScore[e.team] += e.kills; }
 }
+let specIdx = 0, specT = 0;
+function spectateTarget() {
+  if (!online || onlineMode !== 'surv' || !player || !player.dead || player.respawn < 1e6) return null;
+  const mates = ents.filter(e => e.remote && !e.dead && e.seen && e.team === player.team && !/\(bot\)/.test(e.name));
+  if (!mates.length) return null;
+  specT += 1 / 60; if (specT > 8) { specT = 0; specIdx++; }   // switch every few seconds when there are several
+  return mates[specIdx % mates.length];
+}
 function histAt(e, t) {   // where this player was at time t (last 0.4 s)
   const H = e.hist; if (!H || H.length < 2 || t < H[0].t || t > time) return null;
   for (let i = H.length - 1; i > 0; i--) if (H[i - 1].t <= t) { const a = H[i - 1], b = H[i], k = (t - a.t) / Math.max(1e-4, b.t - a.t); return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; }
@@ -3093,7 +3101,8 @@ function update(dt) {
   const vw = W / zoom, vh = H / zoom;
   const cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : clamp(v, lo, hi);
   const lean = player.dead ? 0 : clamp((scopeK - 1) / 1.3, 0, 1) * .3;
-  const tx = cl(player.x + 12 + Math.cos(player.aim) * vw * lean - vw / 2, -40, WORLD_W + 40 - vw), ty = cl(player.y + 22 + Math.sin(player.aim) * vh * lean * .8 - vh / 2, -40, WORLD_H + 40 - vh);
+  const fo = spectateTarget() || player;   // survival: while you are down, watch a squad mate
+  const tx = cl(fo.x + 12 + Math.cos(player.aim) * vw * lean - vw / 2, -40, WORLD_W + 40 - vw), ty = cl(fo.y + 22 + Math.sin(player.aim) * vh * lean * .8 - vh / 2, -40, WORLD_H + 40 - vh);
   cam.x += (tx - cam.x) * .12; cam.y += (ty - cam.y) * .12;
 }
 
@@ -4057,11 +4066,11 @@ function drawHud() {
   }
   // ---- respawn card
   if (player.dead) {
-    const r = 38 * u, cx = W / 2, cy = H / 2, fr = clamp(player.respawn / 3, 0, 1);
+    const r = 38 * u, cx = W / 2, cy = spectateTarget() ? H - 110 * u : H / 2, fr = clamp(player.respawn / 3, 0, 1);
     ctx.fillStyle = 'rgba(9,13,26,.7)'; ctx.beginPath(); ctx.arc(cx, cy, r + 8 * u, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = '#ffb347'; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - fr)); ctx.stroke();
-    if (player.respawn > 1e6) { hudText('DOWN', cx, cy + 8 * u, 20 * u, '#fff', 'center'); hudText('Back when your squad clears wave ' + (SURV ? SURV.n : ''), cx, cy + r + 26 * u, 13 * u, '#ffd9a0', 'center'); }
+    if (player.respawn > 1e6) { const sp = spectateTarget(); hudText('DOWN', cx, cy + 8 * u, 20 * u, '#fff', 'center'); hudText('Back when your squad clears wave ' + (SURV ? SURV.n : '') + (sp ? ' · watching ' + sp.name : ''), cx, cy + r + 26 * u, 13 * u, '#ffd9a0', 'center'); }
     else { hudText(Math.ceil(player.respawn), cx, cy + 10 * u, 30 * u, '#fff', 'center');
     hudText('RESPAWNING', cx, cy + r + 26 * u, 13 * u, '#ffd9a0', 'center'); }
     if (player.killedBy) {

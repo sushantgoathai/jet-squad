@@ -54,7 +54,7 @@ Pick one, or 🎲 Random, under Quick battle or in the online lobby. In an onlin
 
 - Pick **Survival (co-op)** in the lobby, or tap **Quick join · Survival co-op**. Everyone in the room is on one squad against waves of bots.
 - Wave n sends 2 + 2n bots, up to 6 at a time. They get tougher guns and more health as the waves go on.
-- If you go down, you stay down until your squad clears the wave, then everyone comes back.
+- If you go down, you stay down until your squad clears the wave, then everyone comes back. While you are down, the camera follows a squad mate who is still alive.
 - When the whole squad is down, the run ends with your waves-survived score, and a new run starts after the scoreboard.
 - XP per wave is only given with 2 or more people, like every other online mode. `SURV_REST_MS` sets the break between waves (default 5000 ms).
 
