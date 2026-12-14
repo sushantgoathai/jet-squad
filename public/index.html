@@ -1859,7 +1859,7 @@ const MODES = {
       else if (k.gg === this.lad.length - 1) showToast(k.name.toUpperCase() + ' IS ON THE LAST GUN', 1.6);
     },
     leader() { return ents.filter(e => e.gg !== undefined).sort((a, b) => b.gg - a.gg)[0]; },
-    sub() { const l = this.leader(); return 'Gun ' + ((player.gg | 0) + 1) + '/' + this.lad.length + ' · ' + WEAPONS[this.lad[Math.min(player.gg | 0, this.lad.length - 1)]].name + (l && l !== player ? ' · leader ' + l.name + ' ' + (l.gg + 1) : ''); },
+    sub() { const l = this.leader(), g = player.gg | 0, nx = this.lad[g + 1]; return 'Gun ' + (g + 1) + '/' + this.lad.length + ' · ' + WEAPONS[this.lad[Math.min(g, this.lad.length - 1)]].name + (nx !== undefined ? ' · next ' + WEAPONS[nx].name : ' · last gun!') + (l && l !== player ? ' · leader ' + l.name + ' ' + (l.gg + 1) : ''); },
     progress() { return (player.gg | 0) / this.lad.length; },
     brief() { return {speaker: 'Commander Meera', text: 'Gun Game. Every kill swaps your gun for the next one. Get a kill with the last gun to win. Watch out: a knife kill knocks you back one gun.', brief: {title: 'Climb the guns', big: this.lad.length + ' GUNS', objs: ['Every kill: next gun', 'Kill with the last gun to win', 'Knifed: back one gun']}}; },
     finish(win, k) { showModeResults(win ? 'Victory · Gun Game' : 'Defeat · Gun Game', [['Winner', win ? 'You' : k.name], ['Your gun', ((player.gg | 0) + (win ? 0 : 1)) + ' / ' + this.lad.length], ['Kills', player.kills], ['Deaths', player.deaths], ['Time', fmtTime(roundT)]], win ? 70 : 15, win); }
