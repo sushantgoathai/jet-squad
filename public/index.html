@@ -1287,9 +1287,9 @@ function moveToward(b, inp, gx, gy) {
 function smartBot(b, inp, dt) {
   const ai = b.ai, t = ai.target;
   if (!t || t.dead || b.isBoss) return;
-  if (sniperBrain(b, inp, dt)) return;
   const s = shoulder(b), tx = t.x + t.w / 2, ty = t.y + 18, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
   const lvl = storyMode ? currentLevel : 8;
+  if (!(b.hp < (b.maxhp || 100) * .35 && lvl >= 2 && pickups.some(pk => pk.type === 'health' && pk.cd <= 0 && Math.hypot(pk.x - s.x, pk.y - s.y) < 900)) && sniperBrain(b, inp, dt)) return;   // hurt snipers go for health too
   // 1) retreat to a health pack when badly hurt
   if (b.hp < (b.maxhp || 100) * .35 && lvl >= 2) {
     if (!ai.pk || ai.pk.cd > 0) { let best = null, bd = 900; for (const pk of pickups) if (pk.type === 'health' && pk.cd <= 0) { const dd = Math.hypot(pk.x - s.x, pk.y - s.y); if (dd < bd) { bd = dd; best = pk; } } ai.pk = best; }
@@ -1301,13 +1301,40 @@ function smartBot(b, inp, dt) {
     const aimedAt = t === player && Math.abs(angDiff(player.aim, Math.atan2(s.y - (player.y + 18), s.x - (player.x + 12)))) < .07 && (mouse.down || touch.fire);
     if ((b.hurt > .08 || aimedAt) && Math.random() < .03 + lvl * .004) { ai.dodgeT = .45; ai.dodgeDir = Math.random() < .5 ? -1 : 1; }
   }
-  // 3) lob a grenade at mid range
-  ai.nadeT = (ai.nadeT === undefined ? 4 + Math.random() * 5 : ai.nadeT) - dt;
+  // 3) grab a better gun lying nearby (offline)
+  if (!online && !b.ally && guns.length) {
+    ai.gunT = (ai.gunT || 0) - dt;
+    if (ai.gun && (ai.gun.dead || Math.hypot(ai.gun.x - s.x, ai.gun.y - s.y) > 520)) ai.gun = null;
+    if (ai.gunT <= 0 && !ai.gun) { ai.gunT = .8; for (const g of guns) if (!g.dead && g.landed && g.wi >= 3 && !g.net && (GUN_TIER[WEAPONS[g.wi].name] || 1) > (GUN_TIER[WEAPONS[b.loadout ? b.loadout[0] : b.wi].name] || 1) && Math.hypot(g.x - s.x, g.y - s.y) < 360) { ai.gun = g; break; } }
+    const g = ai.gun;
+    if (g && !g.dead) {
+      if (d > 200) { inp.thrust = false; moveToward(b, inp, g.x, g.y - 12); }
+      if (!b.loadout && Math.hypot(g.x - (b.x + 12), g.y - (b.y + 30)) < 34) {   // (bots with a loadout trade up in updateGuns)
+        if (b.wi >= 3) dropGun(b.x + 12, b.y + 30, b.wi, b.ammo[b.wi] | 0);
+        b.wi = g.wi; b.ammo[g.wi] = Math.max(g.ammo | 0, 1); b.reload = 0; if (b.loadout) b.loadout[0] = g.wi;
+        g.dead = true; guns = guns.filter(q => !q.dead); ai.gun = null; sfx('weapon', b.x, b.y);
+      }
+    }
+  }
+  // 4) fight in the air like Mini Militia players: pick a height around the target and jet to it
+  const seeT = d < 900 && los(s.x, s.y, tx, ty);
+  if (seeT && (lvl >= 3 || !storyMode) && !b.ally && !(ai.gun && !ai.gun.dead && d > 200)) {
+    ai.altT = (ai.altT || 0) - dt;
+    if (ai.altT <= 0) { ai.altT = 1.4 + Math.random() * 1.8; ai.alt = [-150, -90, -40, 10][Math.floor(Math.random() * 4)]; ai.air = Math.random() < .25 + Math.min(.45, lvl * .03); }
+    if (ai.air && b.fuel > 18 && !(ai.cd > 0)) {
+      const want = ty + ai.alt;
+      if (s.y > want + 18 && b.vy > -200) inp.thrust = true;
+      else if (s.y < want - 30) inp.thrust = false;
+      if (!b.onGround && Math.abs(dx) < 380) inp.mx = ai.strafe * .8;   // strafe sideways while hovering
+    }
+  }
+  // 5) lob a grenade at mid range
+  ai.nadeT = (ai.nadeT === undefined ? 3 + Math.random() * 4 : ai.nadeT) - dt;
   if (ai.nadeT <= 0 && b.nades > 0 && d > 190 && d < 540 && Math.abs(dy) < 280) {
     const keep = b.aim; b.aim = Math.atan2(dy - d * .42, dx); throwGrenade(b); b.aim = keep;
     ai.nadeT = 7 + Math.random() * 6;
   }
-  // 4) knife when right on top of the target
+  // 6) knife when right on top of the target
   if (d < 52) inp.melee = true;
 }
 
@@ -1732,8 +1759,8 @@ const MODES = {
       else if (mine.carrier) { gx = mine.carrier.x + 12; gy = mine.carrier.y + 10; }
       else if (!this.atHome(mine)) { gx = mine.x; gy = mine.y - 30; }
       else { if (Math.hypot(b.x - mine.home.x, b.y - mine.home.y) < 260 || close) return; gx = mine.home.x; gy = mine.home.y - 30; }
-      if (close && theirs.carrier !== b) return;
-      moveToward(b, inp, gx, gy);
+      if (close && theirs.carrier !== b && b.role !== 'attack') return;
+      inp.thrust = false; moveToward(b, inp, gx, gy);   // the flag run comes first: no hovering about in fights
     },
     onDeath() {},
     sub() { const f = this.flags.A; return 'Blue ' + this.score.A + '  –  ' + this.score.B + ' Red · your flag ' + (f.carrier ? 'TAKEN' : this.atHome(f) ? 'safe' : 'dropped'); },
@@ -2682,6 +2709,9 @@ function botInput(b, dt) {
   if (SPECIAL && SPECIAL.botHook) SPECIAL.botHook(b, inp);
   else if (online && b.netBot && onlineMode === 'ctf') netCtfHook(b, inp);
   else if (b.ally && player && !player.dead && Math.hypot(player.x - b.x, player.y - b.y) > 480 && !inp.fire) moveToward(b, inp, player.x + 12, player.y + 20);   // squad mates stay with you
+  // fuel discipline applies to every brain above: never hold the jet with an empty tank (that blocks the recharge and leaves bots stuck at walls)
+  if (b.fuel < 8 && !(ai.cd > 0)) ai.cd = 1;
+  if (ai.cd > 0 || (b.onGround && b.fuel < 40)) inp.thrust = false;
   if (b.ammo[b.wi] <= 0) startReload(b);
   return inp;
 }

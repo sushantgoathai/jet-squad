@@ -46,6 +46,14 @@ No paid timers, loot boxes or gambling.
 - In the cartoon look, ground and rock have thick near-black outlines, stones are outlined in black, and grass has a black edge with outlined spiky tufts.
 - Soldiers have bolder outlines, a twin-nozzle jetpack with two flames, legs tucked while flying, and a second hand on long guns. Deaths make outlined cartoon smoke puffs with gear flying off.
 
+## Smarter bots
+
+- Bots fight in the air like Mini Militia players: they pick a height around their target, jet there and strafe while hovering.
+- Bots walk over to a better gun lying nearby and pick it up.
+- Grenades come sooner, and badly hurt bots (snipers too) head for a health pack.
+- In Capture the Flag, attackers keep pushing for the flag instead of stopping to duel.
+- Fix: bots never hold the jet with an empty tank, which used to stop the fuel from refilling and leave them stuck at walls.
+
 ## Guns and HUD (Mini Militia style)
 
 - The status card (health and jet fuel) and the weapon card sit side by side at the top centre.
