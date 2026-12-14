@@ -223,3 +223,6 @@ When you create a room in the **Online** lobby, pick **Gun Game** as the match t
 - **Lava Forge**: dark volcanic rock with lava pools. Don't fall in!
 
 Pick them in the map menu for quick battles or online rooms. Capture the flag works on both. Anyone on an older version of the game is asked to reload before joining a room on one of the new maps.
+
+## Smarter bots: grenade traps
+In quick battles and the offline modes, a badly hurt bot that's being chased sometimes drops a proximity grenade behind itself as a trap. Look out for the blinking red light. Story enemies don't do this, so the levels aren't any harder.

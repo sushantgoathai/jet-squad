@@ -1439,6 +1439,10 @@ function smartBot(b, inp, dt) {
   if (!t || t.dead || b.isBoss) return;
   const s = shoulder(b), tx = t.x + t.w / 2, ty = t.y + 18, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
   const lvl = storyMode ? currentLevel : 8;
+  // 0) hurt and chased: drop a proximity grenade as a trap behind you (not in the story)
+  if (!storyMode && !online && b.prox > 0 && b.hp < (b.maxhp || 100) * .45 && d < 320 && (b.nadeCd || 0) <= 0 && Math.random() < dt * 1.5) {
+    b.nadeType = 'prox'; const keep = b.aim; b.aim = Math.atan2(1, -Math.sign(dx) * .25); throwGrenade(b); b.aim = keep; b.nadeType = 'frag';
+  }
   if (!(b.hp < (b.maxhp || 100) * .35 && lvl >= 2 && pickups.some(pk => pk.type === 'health' && pk.cd <= 0 && Math.hypot(pk.x - s.x, pk.y - s.y) < 900)) && sniperBrain(b, inp, dt)) return;   // hurt snipers go for health too
   // 1) retreat to a health pack when badly hurt
   if (b.hp < (b.maxhp || 100) * .35 && lvl >= 2) {
