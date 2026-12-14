@@ -234,7 +234,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="eyebrow">Jetpack combat</div>
         <h1>Jet<span>Squad</span></h1>
         <p>Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. Play the campaign offline or squad up online.</p>
-        <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>16</b> guns</span><span><b>8</b>-player online</span></div>
+        <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>20</b> guns</span><span><b>8</b>-player online</span></div>
         <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🛒 Shop · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
       </header>
       <div class="modes">
@@ -505,9 +505,14 @@ const WEAPONS = [
   {name:'Uzi', rate:.065, dmg:8, spd:1000, spread:.1, pellets:1, mag:32, reload:1.3, life:.55, recoil:12, len:18, col:'#fff3b0', lw:2, desc:'Tiny, fast machine pistol, 3x scope'},
   {name:'MP5', rate:.08, dmg:10, spd:1100, spread:.05, pellets:1, mag:30, reload:1.5, life:.75, recoil:14, len:26, col:'#b0f0ff', lw:2, desc:'Accurate SMG, 2x scope'},
   {name:'M14', rate:.3, dmg:32, spd:1900, spread:.015, pellets:1, mag:12, reload:1.9, life:1.0, recoil:110, len:40, col:'#ffe08a', lw:2.5, desc:'Battle rifle, 4x scope'},
-  {name:'SMAW', rate:1.5, dmg:0, spd:720, spread:0, pellets:1, mag:1, reload:2.4, life:2.2, recoil:260, len:38, col:'#ff9f43', lw:5, desc:'Rocket launcher, explodes on impact', rocket:true, blast:{r:125, dmg:90}}
+  {name:'SMAW', rate:1.5, dmg:0, spd:720, spread:0, pellets:1, mag:1, reload:2.4, life:2.2, recoil:260, len:38, col:'#ff9f43', lw:5, desc:'Rocket launcher, explodes on impact', rocket:true, blast:{r:125, dmg:90}},
+  // ---- new guns ----
+  {name:'Flamer', rate:.05, dmg:4, spd:560, spread:.16, pellets:2, mag:80, reload:2.4, life:.36, recoil:4, len:30, col:'#ff8a3d', lw:4, desc:'Flamethrower, sets enemies on fire up close', flame:true},
+  {name:'Laser', rate:.32, dmg:24, spd:3200, spread:0, pellets:1, mag:12, reload:1.8, life:.35, recoil:30, len:34, col:'#5ef2ff', lw:3, desc:'Instant laser beam, pin-point accurate', beam:true},
+  {name:'Saw', rate:.55, dmg:42, spd:760, spread:0, pellets:1, mag:6, reload:2.0, life:1.6, recoil:60, len:30, col:'#d9dde6', lw:3, desc:'Spinning saw blades that cut through and bounce once', saw:true},
+  {name:'Burst', rate:.42, dmg:17, spd:1350, spread:.02, pellets:1, mag:24, reload:1.8, life:.85, recoil:30, len:33, col:'#ffe08a', lw:2.5, desc:'Burst rifle, three quick shots per pull', burst:3}
 ];
-const DROP_POOL = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const DROP_POOL = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 function randomDrop(exclude) {
   const pool = DROP_POOL.filter(i => i !== exclude);
   return pool[Math.floor(Math.random() * pool.length)];
@@ -1000,7 +1005,7 @@ function onNet(m) {
     case 'b': {
       const o = byId(m.id), w = WEAPONS[m.w]; if (!o || !o.remote || !w) break;
       const lag = Math.min(.32, ((+m.ld || 100) + (pingMs || 80) / 2) / 1000);
-      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast, lag});
+      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast, lag, flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0});
       break;
     }
     case 'g': {
@@ -1127,6 +1132,10 @@ const SYN = {
   g13: {d: .21, l: [['c', .6, .003], ['n', 4300, 300, .022, .95], ['s', 230, 100, .03, .4], ['n', 1300, 0, .08, .25]]},
   g14: {d: .62, l: [['c', 1, .005], ['n', 3500, 0, .05, 1.1], ['s', 120, 45, .09, .8], ['n', 850, 0, .3, .5]]},
   g15: {d: .95, l: [['s', 70, 40, .15, .8], ['n', 1500, 0, .25, 1, 0, .03], ['n', 2600, 700, .45, .45, .02, .15], ['n', 600, 0, .5, .4]]},
+  g16: {d: .22, l: [['n', 1400, 200, .12, 1, 0, .03], ['n', 400, 0, .1, .6], ['s', 90, 70, .1, .2]]},
+  g17: {d: .32, l: [['s', 3400, 600, .14, .7, 0, .05], ['s', 1700, 300, .12, .4, 0, .06], ['n', 7000, 3000, .02, .3]]},
+  g18: {d: .5, l: [['n', 3000, 900, .25, .6, 0, .02], ['s', 900, 1300, .3, .3, 0, .2], ['c', .5, .003], ['s', 160, 80, .06, .5]]},
+  g19: {d: .4, l: [['c', .9, .004], ['n', 4000, 200, .035, 1], ['s', 165, 60, .05, .6], ['n', 950, 0, .14, .4]]},
   // ---- everything else ----
   boom: {d: 1.9, l: [['c', 1, .008], ['n', 420, 0, .5, 1.3], ['s', 62, 24, .45, 1], ['n', 1800, 0, .12, .6], ['n', 240, 0, 1.2, .55]]},
   tink: {d: .2, l: [['s', 4100, 4050, .05, .35], ['s', 6150, 6100, .035, .25], ['s', 8200, 8150, .025, .15], ['s', 3900, 3880, .03, .18, .07], ['s', 5900, 5880, .025, .12, .07]]},
@@ -2149,12 +2158,12 @@ if (cv.addEventListener) {
 
 // ====================== Scopes, dropped guns, health regen (Mini Militia style) ======================
 // every gun has its own scope: switching it on pulls the camera back and leans it toward where you aim
-const SCOPES = {chakra: 1.15, trishul: 1, brahamstra: 1.8, AK47: 1.25, M4: 1.3, Woodpecker: 1.7, Vector: 1.1, Deagle: 1.2, Minigun: 1.15, Thunder: 1, AWM: 2.3, 'SPAS-12': 1, Uzi: 1.12, MP5: 1.2, M14: 1.6, SMAW: 1.4};
+const SCOPES = {chakra: 1.15, trishul: 1, brahamstra: 1.8, AK47: 1.25, M4: 1.3, Laser: 1.35, Burst: 1.15, Woodpecker: 1.7, Vector: 1.1, Deagle: 1.2, Minigun: 1.15, Thunder: 1, AWM: 2.3, 'SPAS-12': 1, Uzi: 1.12, MP5: 1.2, M14: 1.6, SMAW: 1.4};
 // the number shown on the zoom button, Mini Militia style (the camera itself pulls back by w.scope)
-const SCOPE_L = {chakra: 2, brahamstra: 6, AK47: 3, M4: 5, Woodpecker: 4, Vector: 2, Deagle: 2, Minigun: 2, AWM: 8, Uzi: 3, MP5: 2, M14: 4, SMAW: 4};
+const SCOPE_L = {Laser: 4, Burst: 3, Saw: 2, chakra: 2, brahamstra: 6, AK47: 3, M4: 5, Woodpecker: 4, Vector: 2, Deagle: 2, Minigun: 2, AWM: 8, Uzi: 3, MP5: 2, M14: 4, SMAW: 4};
 WEAPONS.forEach(w => { w.scope = SCOPES[w.name] || 1; w.scopeL = SCOPE_L[w.name] || 1; });
 // rough power ranking, so bots trade up to better guns they walk over
-const GUN_TIER = {chakra: 1, trishul: 1, brahamstra: 2, Uzi: 2, Vector: 3, MP5: 3, Deagle: 3, AK47: 4, M4: 4, 'SPAS-12': 4, Thunder: 4, M14: 4, Woodpecker: 5, Minigun: 5, SMAW: 5, AWM: 6};
+const GUN_TIER = {chakra: 1, trishul: 1, brahamstra: 2, Uzi: 2, Vector: 3, MP5: 3, Deagle: 3, AK47: 4, M4: 4, 'SPAS-12': 4, Thunder: 4, M14: 4, Woodpecker: 5, Minigun: 5, SMAW: 5, AWM: 6, Flamer: 4, Laser: 5, Saw: 5, Burst: 4};
 let scopeOn = false, scopeK = 1;
 function toggleScope() {
   if (!player || state !== 'play') return;
@@ -2281,7 +2290,7 @@ function regenHealth(e, dt) {
 
 // ---- guns enemies carry, by level
 function botGunFor(lv) {
-  const pools = [[0, 12, 13], [0, 12, 13, 3, 11], [3, 4, 11, 13, 14, 7], [3, 4, 5, 6, 7, 9, 11, 14, 10], [4, 5, 7, 8, 9, 10, 11, 14, 15]];
+  const pools = [[0, 12, 13], [0, 12, 13, 3, 11, 19], [3, 4, 11, 13, 14, 7, 16, 19], [3, 4, 5, 6, 7, 9, 11, 14, 10, 16, 17, 19], [4, 5, 7, 8, 9, 10, 11, 14, 15, 17, 18]];
   const p = pools[Math.min(pools.length - 1, Math.floor(lv / 4))];
   return p[Math.floor(Math.random() * p.length)];
 }
@@ -2576,18 +2585,27 @@ function startReload(e) {
   e.reload = reloadOf(e, e.wi); e.reloadW = e.wi;
   if (e === player) sfx('reload', undefined, undefined, e.reload);
 }
+// burst rifle: the two follow-up shots of a pull
+function burstTick(e, dt) {
+  if (!e.burstQ || e.dead) { e.burstQ = 0; return; }
+  if (e.wi !== e.burstW || e.reload > 0) { e.burstQ = 0; return; }
+  e.burstT -= dt; if (e.burstT > 0) return;
+  e.burstQ--; e.burstT = .07; const c = e.cool; e.cool = 0; e.inBurst = true; shoot(e); e.inBurst = false; e.cool = Math.max(e.cool, c);
+}
 function shoot(e) {
   const w = WEAPONS[e.wi];
   if (e.cool > 0 || e.reload > 0) return;
   if (e.ammo[e.wi] <= 0) { if (e === player && e.reload <= 0) sfx('empty'); startReload(e); return; }
   e.ammo[e.wi]--; e.cool = isDual(e) ? w.rate / 2 : w.rate; e.hand = isDual(e) ? 1 - (e.hand || 0) : 0;
+  if (w.burst && !e.inBurst) { e.burstQ = w.burst - 1; e.burstT = .07; e.burstW = e.wi; }
   sfx('shot', e.x + 12, e.y + 18, e.wi, e === player); if (e === player) player.shots = (player.shots || 0) + w.pellets;
   const s = shoulder(e), sent = []; if (e.hand) s.y += 5;
   for (let i = 0; i < w.pellets; i++) {
     const a = e.aim + (Math.random() - .5) * 2 * w.spread;
     const nb = {x: s.x + Math.cos(e.aim) * 26, y: s.y + Math.sin(e.aim) * 26,
       vx: Math.cos(a) * w.spd, vy: Math.sin(a) * w.spd, dmg: e.isBot ? Math.min(40, Math.min(w.dmg, 40) * (storyMode && !SPECIAL && w.pellets === 1 ? Math.sqrt(STORYK) : 1)) : dmgOf(e, e.wi), owner: e, life: w.life, col: w.col, lw: w.lw, px: s.x, py: s.y,
-      rocket: w.rocket, blast: w.rocket ? {r: w.blast.r, dmg: e.isBot ? Math.min(90, 55 * (storyMode && !SPECIAL ? STORYK : 1)) : w.blast.dmg * (1 + .12 * gunLv(e, e.wi))} : null};
+      rocket: w.rocket, blast: w.rocket ? {r: w.blast.r, dmg: e.isBot ? Math.min(90, 55 * (storyMode && !SPECIAL ? STORYK : 1)) : w.blast.dmg * (1 + .12 * gunLv(e, e.wi))} : null,
+      flame: w.flame, beam: w.beam, saw: w.saw, bounces: w.saw ? 1 : 0};
     bullets.push(nb);
     sent.push([Math.round(nb.x), Math.round(nb.y), Math.round(nb.vx), Math.round(nb.vy)]);
   }
@@ -2596,7 +2614,7 @@ function shoot(e) {
   e.vx -= Math.cos(e.aim) * w.recoil; e.vy -= Math.sin(e.aim) * w.recoil * .6;
   for (let i = 0; i < 4; i++) addPart(s.x + Math.cos(e.aim) * 28, s.y + Math.sin(e.aim) * 28, Math.cos(e.aim) * 200 + rnd(-80, 80), Math.sin(e.aim) * 200 + rnd(-80, 80), .12, '#ffe9a8', 2.5, 0, 'glow');
   e.flash = .055;
-  if (e.wi > 2 && !w.rocket) ejectShell(s.x + Math.cos(e.aim) * 8, s.y + Math.sin(e.aim) * 8 - 2, e.dir, w.pellets > 1);
+  if (e.wi > 2 && !w.rocket && !w.flame && !w.beam && !w.saw) ejectShell(s.x + Math.cos(e.aim) * 8, s.y + Math.sin(e.aim) * 8 - 2, e.dir, w.pellets > 1);
   if (e === player) shake = Math.min(8, shake + w.recoil / 90);
   if (e.ammo[e.wi] <= 0) startReload(e);
 }
@@ -2983,6 +3001,8 @@ function update(dt) {
 
   for (const e of ents) {
     if (e.remote) { updateRemote(e, dt); continue; }
+    if (e.burstQ) burstTick(e, dt);
+    if (e.burn > 0) { e.burn -= dt; if (!e.dead) { if (Math.random() < .35) addPart(e.x + rnd(4, 20), e.y + rnd(10, 40), rnd(-20, 20), rnd(-90, -40), rnd(.25, .45), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), -60, 'glow'); e.burnAcc = (e.burnAcc || 0) + 9 * dt; if (e.burnAcc >= 3) { const bb = e.burnAcc; e.burnAcc = 0; if (!(online && e !== player && !e.netBot)) hit(e, bb, e.burnBy || null, {x: e.x + 12, y: e.y + 20, vx: 0, vy: -10, burn: true}); } } }
     if (online && (e === player || e.netBot)) { (e.hist = e.hist || []).push({t: time, x: e.x, y: e.y}); while (e.hist.length > 2 && e.hist[0].t < time - .4) e.hist.shift(); }
     if (e.obj) continue;
     if (e.dead) { if (!e.isBoss) { e.respawn -= dt; if (e.respawn <= 0) { if (storyMode && e !== player && !e.ally && !(SPECIAL && SPECIAL.respawn)) e.gone = true; else if (e.ally) { spawnEnt(e, spawns.slice().sort((p, q) => Math.abs(p.x - player.x) - Math.abs(q.x - player.x))[1] || spawns[0]); e.hp = e.maxhp; } else spawnEnt(e, SPECIAL && SPECIAL.spawnFor ? SPECIAL.spawnFor(e) : e === player && ZONES ? ZONES[Math.min(zoneIdx, ZONES.length - 1)].start : e === player ? missionRespawn() : undefined); } } continue; }
@@ -3002,19 +3022,25 @@ function update(dt) {
     const b = bullets[i]; b.life -= dt;
     if (b.life <= 0) { if (b.rocket) rocketBoom(b); bullets.splice(i, 1); continue; }
     if (b.rocket && !LOWGFX) addPart(b.x - b.vx * .02, b.y - b.vy * .02, rnd(-30, 30), rnd(-30, 30), rnd(.3, .6), 'rgba(200,200,210,.5)', rnd(4, 7), -40, 'smoke');
+    if (b.flame) { b.vx *= Math.pow(.18, dt); b.vy = b.vy * Math.pow(.18, dt) - 120 * dt; }
     const dist = Math.hypot(b.vx, b.vy) * dt, n = Math.ceil(dist / 8); let gone = false;
     b.px = b.x; b.py = b.y;
     for (let s = 0; s < n && !gone; s++) {
       b.x += b.vx * dt / n; b.y += b.vy * dt / n;
       if (b.rocket && ents.some(e => e !== b.owner && !e.dead && !((storyMode || online) && sameTeam(b.owner, e)) && !(e.isBoss && b.owner !== player) && b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h)) { rocketBoom(b); gone = true; break; }
-      if (solidAt(b.x, b.y)) { if (b.rocket) { rocketBoom(b); gone = true; break; } const cr = crateAt(b.x, b.y); if (cr) hitCrate(cr, b.dmg); gone = true; sparks(b.x, b.y, '#ffd27a', 5); if (TERR) for (let k = 0; k < 2; k++) addPart(b.x, b.y, -b.vx * .04 + rnd(-40, 40), -b.vy * .04 - rnd(20, 60), rnd(.35, .6), 'rgba(170,150,125,.55)', rnd(3, 5), -30, 'smoke'); break; }
+      if (solidAt(b.x, b.y)) { if (b.rocket) { rocketBoom(b); gone = true; break; }
+        if (b.saw && b.bounces > 0) { b.bounces--; const sx = solidAt(b.x - b.vx * dt / n, b.y), sy = solidAt(b.x, b.y - b.vy * dt / n); b.x -= b.vx * dt / n; b.y -= b.vy * dt / n; if (sy || !sx) b.vy = -b.vy * .85; if (sx || !sy) b.vx = -b.vx * .85; sfx('tink', b.x, b.y); sparks(b.x, b.y, '#e6ebf5', 6); continue; }
+        if (b.flame) { gone = true; break; } const cr = crateAt(b.x, b.y); if (cr) hitCrate(cr, b.dmg); gone = true; sparks(b.x, b.y, '#ffd27a', 5); if (TERR) for (let k = 0; k < 2; k++) addPart(b.x, b.y, -b.vx * .04 + rnd(-40, 40), -b.vy * .04 - rnd(20, 60), rnd(.35, .6), 'rgba(170,150,125,.55)', rnd(3, 5), -30, 'smoke'); break; }
       for (const e of ents) {
         if (e === b.owner || e.dead) continue;
         if (online && e !== player && !e.netBot) continue; // online: each device detects hits on what it runs (you, and the host's bots)
         if ((storyMode || online) && sameTeam(b.owner, e)) continue;   // story and team modes: no friendly fire
         if (b.owner && b.owner.isBoss && e.isBot) continue;   // boss shots never hurt other enemies
         if (e.isBoss && b.owner !== player) continue;          // only the player can hurt a boss
-        if (b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) { hit(e, b.dmg, b.owner, b); gone = true; break; }
+        if (b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) {
+          if (b.saw) { if ((b.hitSet = b.hitSet || []).includes(e)) continue; b.hitSet.push(e); hit(e, b.dmg, b.owner, b); continue; }   // saw blades cut through
+          if (b.flame) { e.burn = Math.max(e.burn || 0, 1.6); e.burnBy = b.owner; }
+          hit(e, b.dmg, b.owner, b); gone = true; break; }
         if (b.lag && e.hist) { const h = histAt(e, time - b.lag); if (h && b.x > h.x && b.x < h.x + e.w && b.y > h.y && b.y < h.y + e.h) { hit(e, b.dmg, b.owner, b); gone = true; break; } }
       }
     }
@@ -3212,6 +3238,20 @@ function drawGunRaw(wi, skin, g2, still) {
       R(-14, -5, L - 6, 10, '#5d6b4a'); R(-14, -5, L - 6, 2, '#7d8c66'); R(-16, -6, 4, 12, '#3d4632'); R(L - 22, -6, 3, 12, '#3d4632');
       R(2, 5, 4, 8, M); R(10, 5, 3, 6, M); R(4, -10, 10, 4, M2); R(11, -9.5, 2, 3, '#ffb347');
       G.fillStyle = '#c9ced8'; G.beginPath(); G.moveTo(L - 20, -3.5); G.lineTo(L - 14, 0); G.lineTo(L - 20, 3.5); G.fill(); break;
+    case 'Flamer':   // fuel tank under a nozzle with a pilot light
+      R(-12, -3, 12, 6, M); R(0, -4, 16, 8, M2); R(16, -2.5, L - 16, 5, M); R(L - 2, -3.5, 3, 7, '#3a3f4b');
+      G.fillStyle = '#c0392b'; G.beginPath(); G.ellipse(8, 7, 7, 4.5, 0, 0, Math.PI * 2); G.fill(); R(3, 3.5, 2, 2, M); R(12, 3.5, 2, 2, M);
+      R(4, 4, 4, 10, M); G.fillStyle = '#ff9f43'; G.beginPath(); G.arc(L + 3, 0, 1.6, 0, Math.PI * 2); G.fill(); break;
+    case 'Laser':   // sleek emitter with glowing coils
+      R(-10, -3, 10, 6, '#2a3140'); R(0, -4.5, 20, 9, '#3b4558'); R(0, -4.5, 20, 1.6, '#6c7890'); R(20, -2, L - 20, 4, '#2a3140');
+      for (let k = 0; k < 3; k++) R(4 + k * 5, -2, 2.5, 4, '#5ef2ff'); R(L - 1, -2.6, 3, 5.2, '#5ef2ff'); R(5, 4.5, 4, 8, '#2a3140'); R(10, -8, 8, 3.5, '#3b4558'); break;
+    case 'Saw':   // launcher with a round blade loaded in front
+      R(-10, -3, 12, 6, M); R(2, -4, 16, 8, '#8a6d3b'); R(2, -4, 16, 1.6, '#b08d4f'); R(18, -1.5, 6, 3, M); R(5, 4, 4, 9, M);
+      if (!still) { G.save(); G.translate(L - 2, 0); G.rotate(time * 14); } else { G.save(); G.translate(L - 2, 0); }
+      G.fillStyle = '#d9dde6'; G.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? 4.2 : 6.4; G.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } G.fill(); G.fillStyle = '#5a5f6b'; G.beginPath(); G.arc(0, 0, 1.6, 0, Math.PI * 2); G.fill(); G.restore(); break;
+    case 'Burst':   // bullpup rifle with a long top rail
+      R(-11, -3, 12, 6.5, M); R(1, -3.6, 20, 7.2, M2); R(1, -3.6, 20, 1.4, HL); R(-6, -6.5, 28, 2, M); R(21, -1.2, L - 21, 2.4, M); R(L + 1, -2, 2, 4, M);
+      R(-6, 3, 7, 7, M); R(10, 3.6, 4, 7, M); R(15, -9.5, 6, 3, M2); break;
     case 'trishul':
       R(-6, -2.5, 8, 5, '#5b3a20'); R(2, -3, 16, 6, '#2b3a55'); R(18, -1, L - 22, 2, '#d4a017');
       G.fillStyle = '#ffd23f'; G.beginPath();
@@ -3577,6 +3617,22 @@ function render() {
       ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a);
       ctx.fillStyle = '#5d6b4a'; ctx.fillRect(-12, -3, 14, 6); ctx.fillStyle = '#c9ced8'; ctx.beginPath(); ctx.moveTo(2, -3); ctx.lineTo(8, 0); ctx.lineTo(2, 3); ctx.fill();
       ctx.fillStyle = '#3d4632'; ctx.fillRect(-13, -5, 4, 10); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; continue;
+    }
+    if (b.flame) {   // fire blob that grows and fades
+      const age = 1 - clamp(b.life / .36, 0, 1), r = 4 + age * 10; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .9 * (1 - age * .6);
+      ctx.fillStyle = age > .6 ? '#ff5b2e' : '#ff8a1e'; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fill();
+      if (SET.doodle) { ctx.strokeStyle = 'rgba(90,30,10,.55)'; ctx.lineWidth = 1.4; ctx.stroke(); }
+      ctx.fillStyle = '#ffe46b'; ctx.beginPath(); ctx.arc(b.x - b.vx * .004, b.y - b.vy * .004, r * .5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; continue;
+    }
+    if (b.beam) {   // long cyan beam
+      ctx.globalCompositeOperation = 'source-over'; const L2 = .05; ctx.globalAlpha = .55; ctx.strokeStyle = '#18b8d6'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(b.x - b.vx * L2, b.y - b.vy * L2); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1; ctx.strokeStyle = '#e8feff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(b.x - b.vx * L2, b.y - b.vy * L2); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; continue;
+    }
+    if (b.saw) {   // spinning blade
+      ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(time * 30); ctx.fillStyle = '#d9dde6'; ctx.strokeStyle = '#1b1713'; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? 5 : 8; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a5f6b'; ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; continue;
     }
     const tx = b.x - b.vx * .022, ty = b.y - b.vy * .022, lw = b.lw || 2;
     if (SET.doodle) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.3, lw * .62); ctx.beginPath(); ctx.moveTo(b.x - b.vx * .014, b.y - b.vy * .014); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; continue; }

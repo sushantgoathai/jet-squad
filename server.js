@@ -51,12 +51,14 @@ const COLORS = ['#3ba9ff', '#ff5b5b', '#7ed957', '#c77dff', '#ffd23f', '#ff9f43'
 const TEAM_COLORS = {A: ['#3ba9ff', '#2ee6c5', '#5f8bff', '#7ed957'], B: ['#ff5b5b', '#ff9f43', '#ff6fb5', '#ffd23f']};
 // weapons (must match the client's WEAPONS, same order): fire interval, bullet speed, pellets per shot.
 // Everyone starts with the first three; the rest come from airdrops and from guns dropped by fallen players.
+// the last four: flamer, laser, saw, burst rifle (its rate is the gap between shots inside a burst)
 const WEP = [
   {rate: .11, spd: 1100, pellets: 1}, {rate: .7, spd: 900, pellets: 7}, {rate: 1.0, spd: 2200, pellets: 1},
   {rate: .10, spd: 1150, pellets: 1}, {rate: .075, spd: 1250, pellets: 1}, {rate: .45, spd: 1900, pellets: 1}, {rate: .055, spd: 1000, pellets: 1},
   {rate: .38, spd: 1500, pellets: 1}, {rate: .045, spd: 1000, pellets: 1}, {rate: .45, spd: 950, pellets: 9}, {rate: 1.3, spd: 2900, pellets: 1},
   {rate: .8, spd: 950, pellets: 8}, {rate: .065, spd: 1000, pellets: 1}, {rate: .08, spd: 1100, pellets: 1}, {rate: .3, spd: 1900, pellets: 1},
-  {rate: 1.5, spd: 720, pellets: 1}
+  {rate: 1.5, spd: 720, pellets: 1},
+  {rate: .05, spd: 560, pellets: 2}, {rate: .32, spd: 3200, pellets: 1}, {rate: .55, spd: 760, pellets: 1}, {rate: .07, spd: 1350, pellets: 1}
 ];
 const BASE_GUNS = [0, 1, 2];
 // guns you can hold two of (pick up a second one): double fire rate

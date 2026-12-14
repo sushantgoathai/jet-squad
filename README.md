@@ -30,6 +30,15 @@
 
 The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Your Loadout primary gun comes with you into every story level, so Armory upgrades count. Enemy health and damage each grow with the square root of the level boost (so a fight is about 7.5% harder per level overall), and enemies only shoot from where you can see them, except snipers, who show a red laser first. After dying in an objective mission you come back near the objective, and Kabir and Veer get back up after 7 seconds. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
 
+## New guns
+
+- **Flamer:** a short-range flamethrower. Its flames set enemies on fire, and the burn keeps hurting for about 1.6 s.
+- **Laser:** an instant, pin-point beam with a 4x scope.
+- **Saw:** fires a spinning blade that cuts through every enemy in its path and bounces off one wall.
+- **Burst:** a burst rifle that fires three quick shots per pull.
+
+All four have their own art, sound and Armory upgrades. They show up in airdrops, drops and bot loadouts, and work online. There are 20 guns in total.
+
 ## Arenas
 
 There are five arenas for Quick battle and online play, all the same size:
