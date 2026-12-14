@@ -290,6 +290,9 @@ wss.on('connection', (ws, req) => {
       if (p.prof || !take(p.rl.hello)) return;
       const pr = profileFor(m.tok, ip, p.name); if (!pr) return;
       p.prof = pr;
+      // rejoining after a dropped connection: get your kills and deaths back
+      const gk = room.ghosts && room.ghosts.get(pr);
+      if (gk && Date.now() - gk.t < 120000 && !room.over) { room.ghosts.delete(pr); p.kills = gk.kills; p.deaths = gk.deaths; bcast(room, { t: 'sc', s: scores(room) }); }
       ws.send(JSON.stringify({ t: 'me', xp: pr.xp, r: rankOf(pr.xp), kills: pr.kills, deaths: pr.deaths, wins: pr.wins, matches: pr.matches }));
       bcast(room, { t: 'prof', id: p.id, r: rankOf(pr.xp) });
     } else if (m.t === 'lo') {
@@ -402,7 +405,7 @@ wss.on('connection', (ws, req) => {
         out.push([bx, by, vx, vy]);
       }
       p.lastShot = Date.now();
-      bcast(room, { t: 'b', id: p.id, w: wi, b: out }, p);
+      bcast(room, { t: 'b', id: p.id, w: wi, b: out, ld: num(m.ld, 0, 300) | 0 }, p);   // ld: the shooter's view delay, for fair hit checks
     } else if (m.t === 'g') {
       // grenade: limited per life, thrown from where the player is, no faster than a real throw
       if (!take(p.rl.g)) return strike(1, 'grenade rate');
@@ -435,6 +438,7 @@ wss.on('connection', (ws, req) => {
 
   ws.on('close', () => {
     clearInterval(heal); release();
+    if (p.prof && (p.kills || p.deaths)) { room.ghosts = room.ghosts || new Map(); room.ghosts.set(p.prof, { kills: p.kills, deaths: p.deaths, t: Date.now() }); if (room.ghosts.size > 40) room.ghosts.delete(room.ghosts.keys().next().value); }
     dropFlagOf(room, p);
     room.players.delete(p.id);
     if (humansIn(room) === 0) { clearTimeout(room.timer); rooms.delete(room.name); }

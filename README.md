@@ -30,6 +30,12 @@
 
 The 20-level story now mixes up its objectives: escort a supply cart (it only moves while you stay close), free pilgrims and prisoners, blow up relay towers, hold the bridge for 90 seconds, defuse charges before they blow, fight beside an allied squad, and survive until the helicopter arrives. Level 5 ends with the Rath Walker (a walking war chariot) and level 15 with the Vimana Gunship. Mech Ravana gets angrier at half health, and Asura Prime has a third phase with reinforcements. Your Loadout primary gun comes with you into every story level, so Armory upgrades count. Enemy health and damage each grow with the square root of the level boost (so a fight is about 7.5% harder per level overall), and enemies only shoot from where you can see them, except snipers, who show a red laser first. After dying in an objective mission you come back near the objective, and Kabir and Veer get back up after 7 seconds. Every normal level also hides 2 prisoners (36 in total) who give a bonus when freed; the level select shows how many you have freed and your stars.
 
+## Smoother online play
+
+- Other players are drawn about 0.1 s in the past and smoothly interpolated between updates. The delay grows by itself (up to 0.26 s) on jittery mobile data, so players glide instead of jumping.
+- Hit checks favour the shooter: a shot that hit you where the shooter saw you (up to about 0.3 s ago) still counts.
+- If the connection drops (bad signal, app sent to the background, server restart), the game rejoins the same room by itself, up to 6 tries. Your kills and deaths come back if you return within 2 minutes.
+
 ## Play with a friend online
 
 1. Open the game from your server link (https://jet-squad-india.onrender.com), go to MODES, then Online lobby.

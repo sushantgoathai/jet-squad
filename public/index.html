@@ -853,15 +853,41 @@ function applyScores(list) {
   for (const [id, k, d] of list || []) { const e = byId(id); if (e) { e.kills = k; e.deaths = d; } }
   if (isTeamOnline()) { teamScore = {A: 0, B: 0}; for (const e of ents) if (e.team) teamScore[e.team] += e.kills; }
 }
+function histAt(e, t) {   // where this player was at time t (last 0.4 s)
+  const H = e.hist; if (!H || H.length < 2 || t < H[0].t || t > time) return null;
+  for (let i = H.length - 1; i > 0; i--) if (H[i - 1].t <= t) { const a = H[i - 1], b = H[i], k = (t - a.t) / Math.max(1e-4, b.t - a.t); return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; }
+  return null;
+}
 function pushFeed(text, wi) { feed.push({text, t: 4, wi}); if (feed.length > 5) feed.shift(); }
+// Smooth online movement: other players are drawn a little in the past (NET.delay, which grows on a jittery
+// connection) and interpolated between their last two updates, so slow mobile data looks smooth instead of jumpy.
+const NET = {delay: .1, jit: .012, lastArr: 0};
+function netArrive(e, m) {
+  const now = time;
+  if (e.lastArr) { const gap = now - e.lastArr; NET.jit += (Math.min(.3, Math.abs(gap - .05)) - NET.jit) * .08; }
+  e.lastArr = now; NET.delay = clamp(.075 + NET.jit * 2.2, .075, .26);
+  e.snaps = e.snaps || []; e.snaps.push({t: now, x: m.x, y: m.y, vx: m.vx, vy: m.vy}); if (e.snaps.length > 14) e.snaps.shift();
+}
+function netPos(e) {
+  const S = e.snaps; if (!S || !S.length) return null;
+  const rt = time - NET.delay;
+  if (rt <= S[0].t) return {x: S[0].x, y: S[0].y};
+  for (let i = S.length - 1; i > 0; i--) {
+    const a = S[i - 1], b = S[i];
+    if (rt >= a.t && rt <= b.t) { const k = (rt - a.t) / Math.max(1e-3, b.t - a.t); return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; }
+  }
+  const L = S[S.length - 1], age = Math.min(.25, rt - L.t);   // late packet: keep them moving for a moment
+  return {x: L.x + L.vx * age, y: L.y + L.vy * age};
+}
 function updateRemote(e, dt) {
   if (!e.seen || e.dead) return;
-  const k = Math.min(1, dt * 12), age = Math.min(.12, time - (e.netT || time));
-  e.x += (e.tx + e.vx * age - e.x) * k; e.y += (e.ty + e.vy * age - e.y) * k;
+  const q = netPos(e);
+  if (q) { const k = Math.min(1, dt * 30); e.x += (q.x - e.x) * k; e.y += (q.y - e.y) * k; }
+  else { const k = Math.min(1, dt * 12), age = Math.min(.12, time - (e.netT || time)); e.x += (e.tx + e.vx * age - e.x) * k; e.y += (e.ty + e.vy * age - e.y) * k; }
   if (e.thr) addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
 }
 
-let netMsg = '', curRoom = '', curPriv = false;
+let netMsg = '', curRoom = '', curPriv = false, curNoBots = false, curMode = 'ffa', reTries = 0, reTimer = 0;
 // invite a friend: a link that opens the game and joins this room in one tap
 function inviteLink() { return location.origin + location.pathname + '?room=' + encodeURIComponent(curRoom); }
 async function shareInvite() {
@@ -899,16 +925,24 @@ function startOnline(opts) {
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
-  curRoom = room; curPriv = !!opts.priv;
-  setTimeout(() => showToast('ROOM CODE: ' + room.toUpperCase(), 7, 'Tap INVITE (top of the screen) to send your friend a link'), 1500);
+  curRoom = room; curPriv = !!opts.priv; curNoBots = !!opts.noBots; curMode = omode; if (!opts.re) reTries = 0;
+  if (!opts.re) setTimeout(() => showToast('ROOM CODE: ' + room.toUpperCase(), 7, 'Tap INVITE (top of the screen) to send your friend a link'), 1500);
   sock.onmessage = ev => { if (ws !== sock) return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onNet(m); };
   sock.onclose = () => {
     if (ws !== sock) return;
-    ws = null; const was = online; online = false; state = 'menu'; ents = [];
+    ws = null; const was = online; online = false;
+    if ((was || opts.re) && !netMsg && curRoom && reTries < 6) {   // dropped (bad signal, app in background, server restart): rejoin the same room
+      reTries++; state = 'menu'; ents = [];
+      showMenu('main', 'Connection lost · reconnecting to ' + curRoom.toUpperCase() + ' (try ' + reTries + ' of 6)…');
+      (typeof clearTimeout === 'function' && clearTimeout(reTimer)); reTimer = setTimeout(() => { if (!online && !ws && menuKind === 'main') startOnline({room: curRoom, mode: curMode, priv: curPriv, noBots: curNoBots, re: true}); }, Math.min(8000, 900 * reTries));
+      return;
+    }
+    state = 'menu'; ents = [];
     showMenu('main', netMsg || (was ? 'Disconnected from server' : 'Could not connect. Is the server running?'));
   };
 }
 function leaveMatch() {
+  (typeof clearTimeout === 'function' && clearTimeout(reTimer)); reTries = 99; curRoom = '';
   const s = ws; ws = null; if (s) { try { s.close(); } catch (e) {} }
   online = false; storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; hideStory(); state = 'menu'; ents = []; showMenu('main', '');
 }
@@ -918,6 +952,7 @@ function onNet(m) {
     case 'full': netMsg = 'That room is full (8 players max)'; break;
     case 'kick': netMsg = String(m.why || 'Disconnected by the server').slice(0, 80); break;
     case 'welcome': {
+      if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
       online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap()); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
       onlineMode = m.mode === 'team' || m.mode === 'ctf' ? m.mode : 'ffa'; teamScore = {A: 0, B: 0}; netCaps = {A: 0, B: 0}; roundT = 0; streakBanner.t = 0;
       player = dressPlayer(mkEnt(m.name, m.color, false)); player.color = m.color; player.id = m.id; player.team = isTeamOnline() ? m.team : null;
@@ -945,14 +980,16 @@ function onNet(m) {
     case 's': {
       const e = byId(m.id); if (!e || !e.remote) break;
       const wasDead = e.dead;
-      if (!e.seen || wasDead || Math.hypot(m.x - e.x, m.y - e.y) > 300) { e.x = m.x; e.y = m.y; e.seen = true; }
+      if (!e.seen || wasDead || Math.hypot(m.x - e.x, m.y - e.y) > 300) { e.x = m.x; e.y = m.y; e.seen = true; e.snaps = []; }
+      netArrive(e, m);
       e.tx = m.x; e.ty = m.y; e.netT = time; e.vx = m.vx; e.vy = m.vy; e.aim = m.a; e.wi = m.w; e.hp = m.hp;
       e.dead = !!m.d; e.thr = !!m.th; e.onGround = !!m.g; e.dir = Math.cos(m.a) >= 0 ? 1 : -1;
       break;
     }
     case 'b': {
       const o = byId(m.id), w = WEAPONS[m.w]; if (!o || !o.remote || !w) break;
-      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast});
+      const lag = Math.min(.32, ((+m.ld || 100) + (pingMs || 80) / 2) / 1000);
+      for (const q of m.b) bullets.push({x: q[0], y: q[1], vx: q[2], vy: q[3], dmg: w.dmg, owner: o, life: w.life, col: w.col, lw: w.lw, px: q[0], py: q[1], rocket: w.rocket, blast: w.blast, lag});
       break;
     }
     case 'g': {
@@ -973,6 +1010,7 @@ function onNet(m) {
     }
     case 'drop': if (m.d) netDrop(m.d); break;
     case 'fl': onFlagEvent(m); break;
+    case 'sc': applyScores(m.s || []); break;
     case 'bots': adoptBots(m.add); if (m.takeover) pushFeed('You are now running the bots'); break;
     case 'mine': netMine(m); if (m.o === (player && player.id)) sfx('reload'); break;
     case 'mx': { const mn = mines.find(q => q.nid === m.id); if (mn) mn.gone = true; mines = mines.filter(q => !q.gone); mineBoom({x: +m.x, y: +m.y}, byId(m.o) || null); break; }
@@ -2524,7 +2562,7 @@ function shoot(e) {
     bullets.push(nb);
     sent.push([Math.round(nb.x), Math.round(nb.y), Math.round(nb.vx), Math.round(nb.vy)]);
   }
-  if (online && e === player) send({t: 'b', w: e.wi, b: sent});
+  if (online && e === player) send({t: 'b', w: e.wi, b: sent, ld: Math.round(NET.delay * 1000)});
   else if (online && e.netBot) send({t: 'bb', id: e.id, w: e.wi, b: sent});
   e.vx -= Math.cos(e.aim) * w.recoil; e.vy -= Math.sin(e.aim) * w.recoil * .6;
   for (let i = 0; i < 4; i++) addPart(s.x + Math.cos(e.aim) * 28, s.y + Math.sin(e.aim) * 28, Math.cos(e.aim) * 200 + rnd(-80, 80), Math.sin(e.aim) * 200 + rnd(-80, 80), .12, '#ffe9a8', 2.5, 0, 'glow');
@@ -2915,6 +2953,7 @@ function update(dt) {
 
   for (const e of ents) {
     if (e.remote) { updateRemote(e, dt); continue; }
+    if (online && (e === player || e.netBot)) { (e.hist = e.hist || []).push({t: time, x: e.x, y: e.y}); while (e.hist.length > 2 && e.hist[0].t < time - .4) e.hist.shift(); }
     if (e.obj) continue;
     if (e.dead) { if (!e.isBoss) { e.respawn -= dt; if (e.respawn <= 0) { if (storyMode && e !== player && !e.ally && !(SPECIAL && SPECIAL.respawn)) e.gone = true; else if (e.ally) { spawnEnt(e, spawns.slice().sort((p, q) => Math.abs(p.x - player.x) - Math.abs(q.x - player.x))[1] || spawns[0]); e.hp = e.maxhp; } else spawnEnt(e, SPECIAL && SPECIAL.spawnFor ? SPECIAL.spawnFor(e) : e === player && ZONES ? ZONES[Math.min(zoneIdx, ZONES.length - 1)].start : e === player ? missionRespawn() : undefined); } } continue; }
     e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
@@ -2946,6 +2985,7 @@ function update(dt) {
         if (b.owner && b.owner.isBoss && e.isBot) continue;   // boss shots never hurt other enemies
         if (e.isBoss && b.owner !== player) continue;          // only the player can hurt a boss
         if (b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) { hit(e, b.dmg, b.owner, b); gone = true; break; }
+        if (b.lag && e.hist) { const h = histAt(e, time - b.lag); if (h && b.x > h.x && b.x < h.x + e.w && b.y > h.y && b.y < h.y + e.h) { hit(e, b.dmg, b.owner, b); gone = true; break; } }
       }
     }
     if (gone) bullets.splice(i, 1);
@@ -6243,6 +6283,7 @@ function introEnd() {
   if (isTouch && H > W) enterFS();   // on Android this also turns the screen sideways
   if (INVITE_ROOM) setTimeout(() => { if (state === 'menu') openLobby(); }, 200);
 }
+try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !online && !ws && curRoom && reTries > 0 && reTries < 6) { (typeof clearTimeout === 'function' && clearTimeout(reTimer)); startOnline({room: curRoom, mode: curMode, priv: curPriv, noBots: curNoBots, re: true}); } }); } catch (e) {}
 const INVITE_ROOM = (() => { try { return (new URLSearchParams(location.search).get('room') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20); } catch (e) { return ''; } })();
 // skyline silhouette: India Gate, a temple spire, domes with minarets, a tall minar, city blocks
 function drawSkyline(baseY, s, col, lit) {
