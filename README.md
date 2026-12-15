@@ -314,3 +314,18 @@ All menu icons are now drawn line icons made for the game; there are no emoji. M
 - **Accessories:** dog tags (earned with First blood), battle scarf (earned by reaching story level 6), shoulder pads, radio pack, and ammo bandolier (earned with Army of one).
 
 Every item card has a rarity colour: **Common** (grey), **Rare** (blue), **Epic** (purple) or **Legendary** (gold). Earned items say how to get them, and pop up as "NEW ITEM UNLOCKED" when you earn them. Use the **◀ ▶** buttons to turn the preview. When you equip something, your soldier does a happy hop and the card glows. Everything you wear shows in matches, and your friends see it online.
+
+## Graphics quality and effects
+**Settings → Graphics quality** gives three choices, and the game still switches to Low on its own if a phone struggles:
+- **Low:** fewest effects, smoothest on older phones.
+- **Medium:** the default.
+- **High:** extra smoke, glows and debris.
+
+What's new:
+- **Soldiers** have soft shading: a darker back side and a light front on the body, and a shaded head with a highlight.
+- **Shooting** leaves a puff of smoke at the muzzle. On High, the muzzle also glows.
+- **Bullet hits** kick up dust. On High, rock chips fly too.
+- **Explosions** throw debris, leave a rising smoke column, and burn a scorch mark onto the ground. There's no mark in mid-air, and it fades after a few seconds.
+- **Jetpack:** on High, it trails smoke. When fuel runs low, it sputters with black smoke and sparks.
+
+Gameplay doesn't change at any setting. Damage, physics and online play are the same on Low, Medium and High.
