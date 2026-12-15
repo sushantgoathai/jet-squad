@@ -255,3 +255,8 @@ Headgear, suit colour, jet trails and gun skins are still here too. Every item h
 - **Idle:** soldiers breathe when standing still.
 - **Victory:** the winner raises their gun and hops (shown at the end of a match).
 - **Sound fix:** a second helper with the same name as the sound maker had silently replaced it. Because of that, the background music and many effects (the kill ding, pickups, weapon swaps, win/lose jingles, menu clicks, hurt sounds) were not playing at all. They all play now.
+
+## Match flow
+- **Countdown:** quick battles, modes (not practice or training), story levels and every new online round start with **3, 2, 1, GO!** Nobody can move, shoot, throw or knife until GO.
+- **Match timer:** in all-vs-all and Gun Game, a pill under your health shows the match time and the goal (first to N, plus the current best score). Team matches show the time inside the score pill.
+- **Victory / Defeat:** when a match ends, the camera goes to the winner. They raise their gun and hop, with confetti if you won. Then a big **VICTORY** (gold), **DEFEAT** (red) or **GAME OVER** (survival) screen shows your match stats. Offline quick battles also get a **↻ Play again** button.

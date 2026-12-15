@@ -24,6 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   background:linear-gradient(90deg,rgba(6,9,20,.92) 0%,rgba(6,9,20,.7) 48%,rgba(6,9,20,.25) 100%);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #panel{margin:auto;width:100%;max-width:1080px;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+#vdBanner{display:flex;flex-direction:column;gap:2px}#vdBanner b{font-family:var(--f-display);font-size:clamp(34px,7vw,56px);letter-spacing:.06em;line-height:1}#vdBanner span{color:var(--muted);font-size:14px}#vdBanner.win b{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}#vdBanner.lose b{color:#ff5a5a}#vdBanner.mid b{color:#ffd9a0}@media (max-height:480px){#vdBanner b{font-size:34px}}
 #myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
 #result{align-self:flex-start;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--good);background:rgba(126,224,160,.1);border:1px solid rgba(126,224,160,.35);border-radius:10px;padding:6px 14px}
 #result:empty{display:none}
@@ -231,6 +232,7 @@ body.touch:not(.standalone) #installTip{display:block}
 <div id="menu">
   <div id="panel">
     <div id="result" role="status"></div>
+    <div id="vdBanner" class="vd" style="display:none"></div>
     <div id="myStats" class="pstats" style="display:none"></div>
     <div id="main">
       <header class="brand">
@@ -586,7 +588,7 @@ function startGame(diff) {
 window.startGame = startGame;
 
 function showMenu(kind, text) {
-  { const ms = document.getElementById('myStats'); if (ms) { ms.style.display = 'none'; ms.innerHTML = ''; } }
+  { const ms = document.getElementById('myStats'); if (ms) { ms.style.display = 'none'; ms.innerHTML = ''; } const vd = document.getElementById('vdBanner'); if (vd) vd.style.display = 'none'; }
   menuKind = kind; resultEl.textContent = kind === 'pause' && /^Paused$/.test(text || '') ? '' : (text || '');
   try {
     const lv = Math.min(unlocked, STORY.length - 1);
@@ -617,24 +619,79 @@ function showMyStats() {
   const cells = [['Kills', p.kills | 0], ['Deaths', p.deaths | 0], ['K/D', kd], ['Accuracy', acc + '%'], ['Headshots', p.heads | 0], ['Best streak', Math.max(p.bestSpree | 0, p.spree | 0)]];
   ms.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join(''); ms.style.display = '';
 }
+// ---- match start countdown (3, 2, 1, GO) and the end-of-match moment (winner celebrates, then Victory or Defeat)
+let CD = 0, ENDING = null, ENDING_T = 2.2, LAST_DIFF = '';
+let CD_ON = true;   // (tests switch the countdown off)
+function startCountdown(sec) { if (!CD_ON) return; CD = (sec || 3) + .7; CD_last = -1; }
+let CD_last = -1;
+function tickCountdown(dt) {
+  if (!(CD > 0)) return;
+  CD -= dt; const n = Math.ceil(CD - .7);
+  if (n !== CD_last) { CD_last = n; sfx(n > 0 ? 'cd' : 'go'); if (n <= 0) buzz(30); }
+  if (CD <= 0) CD = 0;
+}
+function drawCountdown() {
+  if (!(CD > 0)) return;
+  const n = Math.ceil(CD - .7), f = (CD - .7) - Math.floor(CD - .7), u = uiScale, txt = n > 0 ? String(n) : 'GO!';
+  const k = n > 0 ? 1 + f * .5 : 1 + (1 - CD / .7) * .4, a = n > 0 ? clamp(.75 + f, 0, 1) : clamp(CD / .7, 0, 1);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * .38); ctx.scale(k, k);
+  hudText(txt, 0, 0, 72 * u, n > 0 ? '#ffffff' : '#7dff9a', 'center', 800); ctx.restore();
+  if (n > 0) { ctx.globalAlpha = .9; hudText('GET READY', W / 2, H * .38 + 44 * u, 14 * u, '#ffd9a0', 'center', 700); }
+  ctx.globalAlpha = 1;
+}
+const cdFrozen = () => CD > .7;   // nobody moves or shoots until GO
+function beginEnding(winners, label, after) {
+  if (!(ENDING_T > 0) || !player || state !== 'play') { after(); return; }
+  state = 'ending'; ENDING = {t: ENDING_T, max: ENDING_T, winners: winners || [], label, after, focus: (winners || []).find(w => w && !w.dead) || player};
+  for (const w of ENDING.winners) if (w) w.victoryT = ENDING_T + 1;
+  scopeOn = false; mouse.down = false;
+}
+function endingUpdate(dt) {
+  const E = ENDING; if (!E) return;
+  E.t -= dt; time += dt;
+  for (const e of ents) { if (e.victoryT > 0) e.victoryT -= dt; if (e.landT > 0) e.landT -= dt; }
+  if (Math.random() < dt * 30 && E.label === 'VICTORY') { const f = E.focus; addPart(f.x + 12 + rnd(-120, 120), f.y - rnd(60, 180), rnd(-40, 40), rnd(-30, 30), rnd(1, 1.8), ['#ffd23f', '#ff5b5b', '#7dff9a', '#7cc4ff', '#ff9f43'][Math.floor(Math.random() * 5)], rnd(3, 5), 160, ''); }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; p.vy += (p.grav || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0) parts.splice(i, 1); }
+  const f = E.focus, vw = W / zoom, vh = H / zoom; if (f) { cam.x += (f.x + 12 - vw / 2 - cam.x) * .08; cam.y += (f.y + 22 - vh / 2 - cam.y) * .08; }
+  if (E.t <= 0) { ENDING = null; for (const e of ents) e.victoryT = 0; E.after(); }
+}
+function drawEndingBanner() {
+  const E = ENDING; if (!E) return;
+  const k = clamp((E.max - E.t) / .35, 0, 1), u = uiScale, col = E.label === 'VICTORY' ? '#ffd23f' : E.label === 'DEFEAT' ? '#ff5a5a' : '#ffd9a0';
+  ctx.save(); ctx.globalAlpha = k * .55; ctx.fillStyle = '#05070d'; ctx.fillRect(0, H * .24, W, 84 * u); ctx.globalAlpha = k;
+  ctx.translate(W / 2, H * .24 + 54 * u); ctx.scale(.7 + .3 * k, .7 + .3 * k); hudText(E.label, 0, 0, 54 * u, col, 'center', 800); ctx.restore(); ctx.globalAlpha = 1;
+}
+function showVD(kind, sub) {
+  const el = document.getElementById('vdBanner'); if (!el) return;
+  el.className = 'vd ' + kind; el.innerHTML = '<b>' + (kind === 'win' ? 'VICTORY' : kind === 'lose' ? 'DEFEAT' : 'GAME OVER') + '</b><span>' + esc(sub || '') + '</span>' + (!online && LAST_DIFF ? '<div class="mrow"><button class="btn" data-act="startGame:' + LAST_DIFF + '">↻ Play again</button></div>' : ''); el.style.display = '';
+}
 function endGame(winner) {
-  state = 'over';
   if (!online && winner === player) { addCoins(25); stat('qwin'); gainXp(XPG.quickWin); }
   sfx(winner === player ? 'win' : 'lose');
-  showMenu(online ? 'over' : 'main', winner === player ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
-  showMyStats();
+  const won = winner === player;
+  beginEnding([winner], won ? 'VICTORY' : 'DEFEAT', () => {
+    state = 'over';
+    showMenu(online ? 'over' : 'main', won ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
+    showMyStats(); showVD(won ? 'win' : 'lose', won ? 'You won the match' : winner.name + ' wins the match');
+  });
 }
 function endSurv(waves) {
-  state = 'over'; sfx(waves >= 3 ? 'win' : 'lose');
-  showMenu('over', 'Your squad survived ' + waves + ' wave' + (waves === 1 ? '' : 's') + (SURV && SURV.best > waves ? ' · best ' + SURV.best : waves > 0 ? ' 🏆' : ''));
-  showMyStats();
+  sfx(waves >= 3 ? 'win' : 'lose');
+  beginEnding([], 'GAME OVER', () => {
+    state = 'over';
+    showMenu('over', 'Your squad survived ' + waves + ' wave' + (waves === 1 ? '' : 's') + (SURV && SURV.best > waves ? ' · best ' + SURV.best : waves > 0 ? ' 🏆' : ''));
+    showMyStats(); showVD('mid', 'Your squad survived ' + waves + ' wave' + (waves === 1 ? '' : 's'));
+  });
 }
 function endTeamGame(team) {
-  state = 'over';
   const won = player && player.team === team;
   sfx(won ? 'win' : 'lose');
-  showMenu('over', (won ? 'Your team wins! 🏆  ' : (team === 'A' ? 'Blue' : 'Red') + ' team wins  ') + 'Blue ' + teamScore.A + ' – ' + teamScore.B + ' Red');
-  showMyStats();
+  const mates = ents.filter(e => e.team === team).sort((a, b) => b.kills - a.kills);
+  beginEnding(mates, won ? 'VICTORY' : 'DEFEAT', () => {
+    state = 'over';
+    showMenu('over', (won ? 'Your team wins! 🏆  ' : (team === 'A' ? 'Blue' : 'Red') + ' team wins  ') + 'Blue ' + teamScore.A + ' – ' + teamScore.B + ' Red');
+    showMyStats(); showVD(won ? 'win' : 'lose', (team === 'A' ? 'Blue' : 'Red') + ' team wins · ' + teamScore.A + ' – ' + teamScore.B);
+  });
 }
 function pauseGame() {
   if (state !== 'play') return;
@@ -650,7 +707,7 @@ function resumeGame() {
 }
 
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
-const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
+const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
@@ -1014,7 +1071,7 @@ function startOnline(opts) {
 function leaveMatch() {
   (typeof clearTimeout === 'function' && clearTimeout(reTimer)); reTries = 99; curRoom = '';
   const s = ws; ws = null; if (s) { try { s.close(); } catch (e) {} }
-  online = false; storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; hideStory(); state = 'menu'; ents = []; showMenu('main', '');
+  online = false; storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; hideStory(); state = 'menu'; ents = []; ENDING = null; CD = 0; showMenu('main', '');
 }
 
 function onNet(m) {
@@ -1120,7 +1177,7 @@ function onNet(m) {
       break;
     }
     case 'reset': {
-      applyScores(m.s); bullets = []; grenades = []; mines = []; clouds = []; if (m.flags) setNetFlags(m.flags); resetMatchStats(player);
+      applyScores(m.s); bullets = []; grenades = []; mines = []; clouds = []; if (m.flags) setNetFlags(m.flags); resetMatchStats(player); ENDING = null; for (const e of ents) e.victoryT = 0; roundT = 0; startCountdown();
       if (player) { spawnEnt(player); state = 'play'; menuKind = ''; menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none'; }
       break;
     }
@@ -1300,6 +1357,8 @@ function sfx(name, x, y, extra, mine) {
     case 'win': [523, 659, 784, 1046].forEach((f, i) => synth('triangle', f, f, .35, .22, now + i * .13)); break;
     case 'lose': [392, 330, 262].forEach((f, i) => synth('triangle', f, f, .4, .2, now + i * .16)); break;
     case 'click': synth('sine', 1200, 900, .04, .12); break;
+    case 'cd': synth('square', 660, 660, .12, .1); break;
+    case 'go': synth('square', 990, 990, .28, .12); synth('triangle', 1320, 1320, .3, .08, now + .02); break;
     case 'jump': synth('sine', 220, 420, .09, .1 * v); noiseHit(.05, .05 * v, 'lowpass', 900, 600, 1, 0, SND.sfx); break;
     case 'land': synth('sine', 120, 55, .12, .22 * v * (extra || 1)); noiseHit(.08, .1 * v * (extra || 1), 'lowpass', 700, 300, 1, 0, SND.sfx); break;
     case 'bounce': splay('thud', .3 * v, pan, dist, jit(.12)); splay('tink', .06 * v, pan, dist, .6); break;
@@ -1376,7 +1435,7 @@ function musicTick() {
 
 // ---------- Melee: knife strike for close range ----------
 function doMelee(e) {
-  if (!e || e.dead || (e.meleeCd || 0) > 0 || state !== 'play') return;
+  if (!e || e.dead || (e.meleeCd || 0) > 0 || state !== 'play' || cdFrozen()) return;
   e.meleeCd = .55; e.meleeT = .2;
   if (online && e === player) send({t: 'm', x: Math.round(e.x), y: Math.round(e.y), dir: e.dir});
   sfx('melee', e.x, e.y);
@@ -2115,7 +2174,7 @@ function startMode(key) {
   cam.x = player.x - 400; cam.y = player.y - 300;
   menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
   if (isTouch) { enterFS(); keepAwake(); }
-  showDialogBox([SPECIAL.brief()], () => { state = 'play'; if (SPECIAL && SPECIAL.begin) SPECIAL.begin(); });
+  showDialogBox([SPECIAL.brief()], () => { state = 'play'; if (SPECIAL && SPECIAL.begin) SPECIAL.begin(); if (!['range', 'tutorial'].includes(SPECIAL_KEY)) startCountdown(); });
 }
 function showModeResults(title, rows, coins, win) {
   completing = true; state = 'results'; sfx(win === false ? 'lose' : 'win');
@@ -2693,7 +2752,7 @@ function cycleNade(e) {
   if (e === player) { showToast(NADE_NAMES[e.nadeType] + ' GRENADE', 1.2, nadeCount(e, e.nadeType) + ' left'); sfx('pin'); }
 }
 function throwGrenade(e) {
-  if (!e || e.dead || e.nadeCd > 0 || state !== 'play') return;
+  if (!e || e.dead || e.nadeCd > 0 || state !== 'play' || cdFrozen()) return;
   let type = e.nadeType || 'frag'; if (nadeCount(e, type) <= 0) type = 'frag';
   if (nadeCount(e, type) <= 0) return;
   if (type === 'gas') e.gas--; else if (type === 'prox') e.prox--; else e.nades--;
@@ -3248,6 +3307,7 @@ function update(dt) {
   time += dt; roundT += dt; streakBanner.t = Math.max(0, streakBanner.t - dt); shake = Math.max(0, shake - dt * 28); hitMark = Math.max(0, hitMark - dt);
   for (let i = dmgNums.length - 1; i >= 0; i--) { const d = dmgNums[i]; d.t -= dt; d.y -= 46 * dt; if (d.t <= 0) dmgNums.splice(i, 1); }
   const vwT = isTouch ? 840 : 1000, vhT = isTouch ? 380 : 620;   // phones: measured from the reference video (you are ~1/8.6 of the screen, ~1/11 with a 5x scope)
+  tickCountdown(dt);
   scopeK += (scopeTarget() - scopeK) * Math.min(1, dt * 7);
   zoom = clamp(Math.min(W / vwT, H / vhT), .5, 1.5) / scopeK;
   mouse.wx = mouse.x / zoom + cam.x; mouse.wy = mouse.y / zoom + cam.y;
@@ -3262,7 +3322,7 @@ function update(dt) {
     e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
     if (e.reload > 0) { e.reload -= dt; if (e.reload <= 0) { e.reload = 0; const W2 = e.reloadW, need = magOf(e, W2) - (e.ammo[W2] | 0); if (e.res && e.res[W2] !== undefined) { const t2 = Math.min(need, e.res[W2]); e.res[W2] -= t2; e.ammo[W2] = (e.ammo[W2] | 0) + t2; } else e.ammo[W2] = magOf(e, W2); } }
     if (e.bossType === 'vimana') { vimanaUpdate(e, dt); continue; }
-    const inp = e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
+    const inp = cdFrozen() ? {mx: 0, thrust: false, fire: false, aim: e === player ? playerInput().aim : e.aim} : e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
     applyInput(e, inp, dt);
     if (!e.isBoss) regenHealth(e, dt);
     const wasG = e.onGround, fallV = e.vy;
@@ -4178,7 +4238,8 @@ function render() {
   }
 
   drawAtmosphere();
-  drawHud();
+  if (state !== 'ending') drawHud(); else drawEndingBanner();
+  drawCountdown();
 }
 function drawAtmosphere() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4464,6 +4525,15 @@ function drawHud() {
     hudText((ctfS ? '⚑ ' + netCaps.A : 'BLUE ' + teamScore.A), W / 2 - 14 * u, py + 21 * u, 15 * u, '#7cc4ff', 'right');
     hudText('–', W / 2, py + 21 * u, 15 * u, '#c9d3ea', 'center');
     hudText((ctfS ? netCaps.B + ' ⚑' : teamScore.B + ' RED'), W / 2 + 14 * u, py + 21 * u, 15 * u, '#ff8a8a', 'left');
+    hudText(fmtTime(roundT), px + pw - 12 * u, py + 21 * u, 11 * u, '#c9d3ea', 'right', 700);
+    feedY = py + ph + 18 * u;
+  } else if (!storyMode) {   // all vs all and Gun Game: match timer and the goal
+    const lead = ents.filter(e => !e.obj).reduce((m, e) => Math.max(m, e.kills | 0), 0);
+    const goal = online && onlineMode === 'gg' ? 'Gun ' + ((player.gg | 0) + 1) + '/' + GG_LADDER.length : 'First to ' + KILL_LIMIT + ' · best ' + lead;
+    const pw = Math.min(W * .4, 230 * u), px = W / 2 - pw / 2, py = HUDR.top, ph = 26 * u;
+    glass(px, py, pw, ph, ph / 2);
+    hudText('⏱ ' + fmtTime(roundT), px + 12 * u, py + 17.5 * u, 13 * u, '#ffffff', 'left', 800);
+    hudText(goal, px + pw - 12 * u, py + 17.5 * u, 11.5 * u, '#ffd9a0', 'right', 700);
     feedY = py + ph + 18 * u;
   }
   if (!storyMode && TERR && SET.mini) { const mmw = isTouch ? 140 : 230; drawMinimap(xL, below, u, mmw); below += Math.max(24 * u, Math.min(W * .4, mmw * u) * WORLD_H / WORLD_W) + 12 * u; }
@@ -6834,7 +6904,7 @@ function startLevel(i, skipCut, retry) {
   if (weeklyMod('rockets') || weeklyMod('snipers')) { const g = weeklyMod('rockets') ? 15 : 10; player.loadout = [0, g]; player.wi = g; player.ammo[g] = magOf(player, g); }
   cam.x = player.x - 400; cam.y = player.y - 300;
   showDialogBox([missionBrief(i, L, map)].concat(retry ? [] : L.intro), () => {
-    state = 'play';
+    state = 'play'; startCountdown();
     const w = WEAPONS[player.wi];
     showToast('YOUR GUN: ' + w.name.toUpperCase(), 3.2, w.desc);
   });
@@ -7082,7 +7152,7 @@ let last = performance.now();
 function loop(t) {
   if (menuKind === 'shop') drawShopPreview();
   const dt = Math.min(.033, (t - last) / 1000); last = t;
-  if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
+  if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'ending') endingUpdate(dt); else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
   jetLoop(state === 'play' && !!player && player.thr && !player.dead, player && player.fuel, state === 'play' && !!player && !player.dead && player.wantThr);
   render();
   requestAnimationFrame(loop);
