@@ -352,3 +352,8 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Lobby sounds:** a search blip for Quick match, a chime when the match is found, and sounds when players join or leave.
 - **Menus:** a soft tick when the mouse moves over a button, a click when you press it, and a swoosh between screens.
 - Everything is still made live in the browser (no audio files), so it works offline.
+
+## Final polish
+
+- Soldiers cast a soft shadow on the ground while flying, bob as they run, flinch away from hits, and bring a new gun up from a low-ready position when they swap or pick one up. Grabbing a gun throws a small ring of sparks.
+- On computers, the soldier on the home screen is now drawn at full screen resolution and stands on the glow under him.

@@ -44,7 +44,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .tile{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 12px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
 .tile i{font-style:normal;font-size:20px;width:26px;text-align:center}.tile:hover,.tile:focus-visible{border-color:var(--saffron);transform:translateX(3px)}
 .hCenter{grid-area:center;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
-#homeSoldier{position:static;display:block;width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:420/340;z-index:1}
+@media (min-width:900px) and (min-height:600px){.hCenter{align-items:flex-end;padding-bottom:4%}}
+#homeSoldier{position:static;display:block;width:auto;height:100%;max-height:min(100%,460px);max-width:100%;aspect-ratio:420/340;z-index:1}
 .pedestal{position:absolute;left:50%;bottom:9%;width:min(58%,300px);aspect-ratio:4/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,179,71,.45),rgba(255,179,71,.08) 55%,transparent 70%)}
 .hTag{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--saffron);background:rgba(5,7,13,.6);border:1px solid var(--line);border-radius:999px;padding:3px 12px;z-index:2;white-space:nowrap}
 .hInfo{grid-area:info;display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -2111,7 +2112,10 @@ function drawHomeSoldier() {
   e.aim = cyc < 6 ? -.08 + Math.sin(t * .9) * .1 : Math.PI + .1; e.dir = cyc < 6 ? 1 : -1;
   e.thr = cyc > 7.4 && cyc < 8.4; e.onGround = !e.thr; e.vx = 0; e.flash = cyc > 4.2 && cyc < 4.25 ? 1 : 0;
   const hop = e.thr ? Math.sin((cyc - 7.4) * Math.PI) * 18 : 0;
-  renderSoldierTo(c, e, 4.5, 200, 200 - hop);
+  // draw at the size it is shown (times the screen's pixel density) so the soldier stays sharp on big screens
+  const k = clamp(Math.round((c.clientHeight || 340) * (window.devicePixelRatio || 1) / 340 * 4) / 4, 1, 4);
+  if (c.width !== Math.round(420 * k)) { c.width = Math.round(420 * k); c.height = Math.round(340 * k); }
+  renderSoldierTo(c, e, 4.5 * k, 200 * k, (200 - hop) * k);
 }
 
 // ---- player profile ----
@@ -2767,6 +2771,7 @@ function gunUnder() {
   for (const g of guns) { if (g.pending) continue; const d = Math.hypot(player.x + 12 - g.x, player.y + 38 - g.y); if (d < bd) { bd = d; best = g; } }
   return best;
 }
+function pickFx(p) { const cx = p.x + p.w / 2, cy = p.y + p.h / 2; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addPart(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6, Math.cos(a) * 120, Math.sin(a) * 120 - 30, .32, '#ffe08a', 2.2, 0, 'glow'); } }   // a ring of sparks when you grab a gun
 function pickUpGun(g) {
   g = g || gunUnder(); if (!g || !player || player.dead) return false;
   if (online && g.net) { g.pending = true; send({t: 'p', id: g.nid}); setTimeout(() => { g.pending = false; }, 1500); return true; }
@@ -2792,7 +2797,7 @@ function equipGun(wi, ammo) {
     if (!online) { p.res = p.res || {}; p.res[wi] = resOf(p, wi); }
   }
   showToast('PICKED UP ' + WEAPONS[wi].name.toUpperCase(), 1.8, WEAPONS[wi].desc || '');
-  sfx('weapon'); buzz(12);
+  sfx('weapon'); buzz(12); pickFx(p);
 }
 // a gun the server dropped (a fallen player's gun, or an airdrop on a parachute)
 function netDrop(d) {
@@ -3258,7 +3263,7 @@ function hit(e, dmg, owner, b) {
   if (e === player && !online && PROG.up && PROG.up.armor) dmg *= 1 - .07 * PROG.up.armor;   // armory body armor
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
   e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head); e.lastCause = b && b.gas ? 'gas' : b && b.prox ? 'prox' : null;
-  e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1;
+  e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1; e.hurtDir = b.vx > 0 ? 1 : -1;
   if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
   if (e === player) shake = Math.min(10, shake + 3);
@@ -4176,6 +4181,9 @@ function drawFace(id, fx, hy, d, O, e) {
 }
 // the gun arm: follows the aim, dips while reloading, goes up in the air to celebrate a win
 function armAngle(e) {
+  if (e._wiSeen === undefined) e._wiSeen = e.wi; else if (e._wiSeen !== e.wi) { e._wiSeen = e.wi; e.swapAt = time; }   // new gun (pickup or swap): it comes up from low ready
+  const sw = e.swapAt !== undefined ? Math.max(0, 1 - (time - e.swapAt) / .28) : 0;
+  if (sw > 0 && !(e.victoryT > 0) && !(e.reload > 0)) return e.aim + e.dir * .9 * sw * sw;
   if (e.victoryT > 0) return e.dir > 0 ? -1.15 + Math.sin(time * 9) * .12 : Math.PI + 1.15 - Math.sin(time * 9) * .12;
   if (e.reload > 0 && e.reloadMax) { const k = 1 - e.reload / e.reloadMax; return e.aim + e.dir * .65 * Math.sin(Math.PI * clamp(k, 0, 1)); }
   return e.aim;
@@ -4373,8 +4381,15 @@ function drawEnt(e) {
   if (e.obj) { drawObjEnt(e); return; }
   if (e.mini) { drawMiniBoss(e); return; }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2, d = e.dir;
-  if (e.onGround) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, e.y + e.h + 1, 14 * (e.sc || 1), 3.5 * (e.sc || 1), 0, 0, Math.PI * 2); ctx.fill(); }
+  {   // soft shadow on the ground, shrinking and fading as you fly higher
+    let gy = -1; if (e.onGround) gy = 0; else for (let k = 8; k <= 160; k += 8) if (solidAt(cx, e.y + e.h + k)) { gy = k; break; }
+    if (gy >= 0) { const f = 1 - gy / 170, S = e.sc || 1; ctx.fillStyle = 'rgba(0,0,0,' + (.28 * f).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(cx, e.y + e.h + gy + 1, 14 * S * (.55 + .45 * f), 3.5 * S * (.6 + .4 * f), 0, 0, Math.PI * 2); ctx.fill(); }
+  }
   ctx.save(); ctx.translate(cx, cy);
+  if (!e.isBoss) {
+    if (e.onGround && Math.abs(e.vx) > 30) ctx.translate(0, -Math.abs(Math.sin(time * 15 + e.x * .02)) * 1.3);   // running bob
+    if (e.hurt > 0) { ctx.translate(0, 22); ctx.rotate((e.hurtDir || -d) * .16 * clamp(e.hurt / .1, 0, 1)); ctx.translate(0, -22); }   // flinch away from the hit
+  }
   if (e.sc) ctx.scale(e.sc, e.sc);
   if (e.victoryT > 0) ctx.translate(0, -Math.abs(Math.sin(time * 6)) * 7);
   if (e.landT > 0 && !e.isBoss) { const q = Math.sin(e.landT / .2 * Math.PI) * (e.landK || .1); ctx.translate(0, 22); ctx.scale(1 + q, 1 - q); ctx.translate(0, -22); }   // squash from the feet
