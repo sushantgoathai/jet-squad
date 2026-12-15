@@ -288,3 +288,16 @@ The main menu is now a game lobby screen instead of one long page:
 - **Weekly challenges:** this week's challenge, today's daily missions and medals.
 
 Back buttons go to the right place: levels back to Story, modes back to Multiplayer, and the hubs back to Battle. After an offline quick battle, a results screen shows Victory or Defeat with your stats, plus **Play again**, **Multiplayer menu** and **Home**.
+
+## New home screen
+The main menu is now a game lobby instead of one long page.
+- **Middle:** your own soldier, big and animated, with your rank under it.
+- **Top:** your face, name, level and XP on the left; coins and ⚙ settings on the right.
+- **Left:** Soldier, Loadout, Armory, Profile and Medals.
+- **Right:** today's missions and your story progress.
+- **Bottom right:** one big **BATTLE** button. It opens three cards side by side:
+  - **Story mode:** Continue, All levels and difficulty.
+  - **Multiplayer:** online lobby, quick battle with the map picker, and all game modes.
+  - **Weekly challenges:** this week's challenge, daily missions and medals.
+
+Back buttons return to the screen you came from. Offline quick battles end on a results screen with **Play again**, **Multiplayer menu** and **Home**.
