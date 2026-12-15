@@ -24,6 +24,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   background:linear-gradient(90deg,rgba(6,9,20,.92) 0%,rgba(6,9,20,.7) 48%,rgba(6,9,20,.25) 100%);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #panel{margin:auto;width:100%;max-width:1080px;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+#profile .profTop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}#profPrev{position:static;display:block;flex:none;width:170px;height:153px;border-radius:14px;background:radial-gradient(circle at 50% 70%,rgba(255,179,71,.18),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1)}.profSide{display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0}.profName{display:flex;flex-direction:column;gap:4px}.profName span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.profName input{max-width:260px}.profLvl b{font-family:var(--f-display);font-size:20px}.xpbar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;max-width:320px;margin:4px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffd23f)}.profLvl small,.profRank{color:var(--muted);font-size:13px}.profRank b{color:#fff}
+#mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0;max-height:min(58vh,420px);overflow:auto}.mapCard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08);color:inherit;cursor:pointer;text-align:left;font:inherit}.mapCard img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;display:block;background:#223}.mapCard b{font-family:var(--f-display);font-size:15px}.mapCard.on{border-color:var(--saffron)}.mapCard:focus-visible{outline:2px solid var(--saffron)}.mapPickBtn{width:100%;justify-content:center}
+.storyDiff{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}#storyDiff button.btn{padding:4px 12px;font-size:12px;min-height:0}#storyDiff button.btn.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
+#menu.fade{animation:menuIn .22s ease-out}@keyframes menuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#fadeVeil{position:fixed;inset:0;background:#05070d;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:50}#fadeVeil.on{opacity:1}@media (prefers-reduced-motion:reduce){#menu.fade{animation:none}#fadeVeil{transition:none}}
 #vdBanner{display:flex;flex-direction:column;gap:2px}#vdBanner b{font-family:var(--f-display);font-size:clamp(34px,7vw,56px);letter-spacing:.06em;line-height:1}#vdBanner span{color:var(--muted);font-size:14px}#vdBanner.win b{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}#vdBanner.lose b{color:#ff5a5a}#vdBanner.mid b{color:#ffd9a0}@media (max-height:480px){#vdBanner b{font-size:34px}}
 #myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
 #result{align-self:flex-start;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--good);background:rgba(126,224,160,.1);border:1px solid rgba(126,224,160,.35);border-radius:10px;padding:6px 14px}
@@ -240,12 +244,13 @@ body.touch:not(.standalone) #installTip{display:block}
         <h1>Jet<span>Squad</span></h1>
         <p>Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. Play the campaign offline or squad up online.</p>
         <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>20</b> guns</span><span><b>8</b>-player online</span></div>
-        <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🧑‍✈️ Soldier · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
+        <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🧑‍✈️ Soldier · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openProfile">👤 Profile</button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
       </header>
       <div class="modes">
         <section class="mode lead" aria-label="Story campaign">
           <div><div class="mt">Story campaign</div><div class="ms" id="contLv">Level 1 · The Divine Summit</div></div>
           <div class="mrow"><button class="btn grow" data-act="continueStory">Continue ▶</button><button class="btn ghost" data-act="showLevels">All levels</button></div>
+          <div class="storyDiff" id="storyDiff"><span>Difficulty</span><button class="btn ghost" data-act="setSDiff:easy">Easy</button><button class="btn ghost" data-act="setSDiff:normal">Normal</button><button class="btn ghost" data-act="setSDiff:hard">Hard</button><span id="sdiffNote"></span></div>
         </section>
         <section class="mode today" aria-label="Today">
           <div><div class="mt">Today <span id="lvlChip" class="lvlChip"></span></div><div class="ms" id="lvlNext"></div><div id="dailyList"></div><div class="ms" id="weeklyTxt"></div></div>
@@ -253,7 +258,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
+          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn">🗺 <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -284,6 +289,21 @@ body.touch:not(.standalone) #installTip{display:block}
       <div><div class="eyebrow">Mission on hold</div><h2>Paused</h2></div>
       <div id="pauseStats" class="pstats"></div>
       <div class="mrow"><button class="btn" data-act="resumeGame">Resume ▶</button><button class="btn ghost" data-act="openSettings">⚙ Settings</button><button class="btn ghost" data-act="leaveMatch">Quit to menu</button></div>
+    </div>
+    <div id="profile" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Your record</div><h2>Profile</h2></div><div class="prog">🪙 <b id="profCoins">0</b> coins</div></div>
+      <div class="profTop"><canvas id="profPrev" width="200" height="180" aria-label="Your soldier"></canvas>
+        <div class="profSide"><label class="profName"><span>Player name</span><input id="profNameIn" maxlength="14" autocomplete="off" placeholder="Pilot"></label>
+          <div class="profLvl"><b id="profLvl">Level 1</b><div class="xpbar"><i id="profXp"></i></div><small id="profXpTxt"></small></div>
+          <div class="profRank" id="profRank"></div>
+          <div class="mrow"><button class="btn ghost" data-act="openShop">🧑‍✈️ Change look</button><button class="btn ghost" data-act="openMedals">🏅 Medals</button></div></div></div>
+      <div id="profStats" class="pstats"></div>
+      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+    </div>
+    <div id="maps" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Battlefield</div><h2>Choose a map</h2></div></div>
+      <div id="mapGrid"></div>
+      <div class="mrow"><button class="btn ghost" data-act="mapsBack">◀ Back</button></div>
     </div>
     <div id="medals" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Your record</div><h2>Medals</h2></div><div class="prog" id="medalProg"></div></div>
@@ -322,7 +342,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
-          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
+          <button class="btn ghost" data-act="openMaps:omapIn" aria-label="Choose a map with pictures">🗺</button><select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           </div>
@@ -453,7 +473,7 @@ async function keepAwake() {
 }
 try { document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') keepAwake(); }); } catch (e) {}
 // ---------- Player settings (saved on this device) ----------
-const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic'};
+const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal'};
 let SET = JSON.parse(JSON.stringify(SET_DEFAULT));
 try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
 SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
@@ -605,9 +625,11 @@ function showMenu(kind, text) {
   document.getElementById('armory').style.display = kind === 'armory' ? 'block' : 'none';
   document.getElementById('lobby').style.display = kind === 'lobby' ? 'block' : 'none';
   document.getElementById('loadout').style.display = kind === 'loadout' ? 'block' : 'none';
-  for (const id of ['medals', 'login']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
+  for (const id of ['medals', 'login', 'profile', 'maps']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
+  if (kind === 'main') { syncSDiff(); syncMapName(); }
+  if (menu.classList) { menu.classList.remove('fade'); void menu.offsetWidth; menu.classList.add('fade'); }
   menu.style.display = 'flex'; cv.style.cursor = 'default';
   tL = tR = null; updTouch(); mouse.down = false;
 }
@@ -620,7 +642,7 @@ function showMyStats() {
   ms.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join(''); ms.style.display = '';
 }
 // ---- match start countdown (3, 2, 1, GO) and the end-of-match moment (winner celebrates, then Victory or Defeat)
-let CD = 0, ENDING = null, ENDING_T = 2.2, LAST_DIFF = '';
+let CD = 0, ENDING = null, ENDING_T = 2.2, LAST_DIFF = '', FADE = 0;
 let CD_ON = true;   // (tests switch the countdown off)
 function startCountdown(sec) { if (!CD_ON) return; CD = (sec || 3) + .7; CD_last = -1; }
 let CD_last = -1;
@@ -710,7 +732,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
   if (!el || el.disabled) return;
@@ -1592,7 +1614,7 @@ function loadProg(raw) {
     if (raw.owned && typeof raw.owned === 'object') for (const k in raw.owned) if (SHOP.some(it => it.id === k)) p.owned[k] = 1;
     if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail', 'hair', 'face', 'outfit', 'pack', 'body', 'tone']) if (p.owned[raw.equip[slot]] && SHOP.find(it => it.id === raw.equip[slot]).slot === slot) p.equip[slot] = raw.equip[slot];
     p.xp = clamp(+raw.xp || 0, 0, 1e8) | 0;
-    if (raw.st && typeof raw.st === 'object') for (const k of ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
+    if (raw.st && typeof raw.st === 'object') for (const k of ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
     if (raw.medals && typeof raw.medals === 'object') for (const k of Object.keys(raw.medals).slice(0, 80)) if (/^[a-z0-9_]{1,24}$/.test(k)) p.medals[k] = 1;
     if (raw.daily && typeof raw.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.date) && Array.isArray(raw.daily.list) && raw.daily.list.length === 3)
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
@@ -1665,7 +1687,7 @@ function dressPlayer(p) { p.mines = MINE.per; if (!online) p.nades = 3 + (PROG.u
 const LVL_REWARDS = {2: 'color_jade', 3: 'helm_beret', 4: 'trail_ice', 5: 'skin_camo', 6: 'color_royal', 7: 'helm_bandana', 8: 'trail_tricolor', 10: 'skin_tiger', 12: 'trail_neon', 14: 'helm_visor', 16: 'skin_gold', 18: 'color_lotus', 20: 'helm_horns', 25: 'trail_gold'};
 const XPG = {kill: 10, level: 50, star: 25, pow: 20, quickWin: 60, daily: 50, medal: 30, boss: 100, login: 20};
 function lvlOf(xp) { let l = 1, need = 100; xp = Math.max(0, xp | 0); while (xp >= need && l < 99) { xp -= need; l++; need = 100 + 50 * (l - 1); } return {l, into: xp, need}; }
-const ST_KEYS = ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily'];
+const ST_KEYS = ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox'];
 function nextReward(l) { const ks = Object.keys(LVL_REWARDS).map(Number).filter(k => k > l).sort((a, b) => a - b); return ks.length ? {l: ks[0], item: shopItem(LVL_REWARDS[ks[0]])} : null; }
 let META_BANNERS = [];
 function celebrate(title, sub) {
@@ -1841,7 +1863,7 @@ function scoreRound() {
 let lastResult = null;
 function showResults(r, i) {
   const prevStars = PROG.stars[i] || 0, prevBest = PROG.best[i];
-  const coins = Math.round((10 + r.n * 10 + (prevStars === 0 ? 30 : 0) + Math.max(0, r.n - prevStars) * 15) * (1 + i * .06));
+  const coins = Math.round((SDIFF[SET.sdiff] || SDIFF.normal).c * (10 + r.n * 10 + (prevStars === 0 ? 30 : 0) + Math.max(0, r.n - prevStars) * 15) * (1 + i * .06));
   PROG.stars[i] = Math.max(prevStars, r.n);
   const newBest = !prevBest || r.score > prevBest.score;
   if (newBest) PROG.best[i] = {time: Math.round(r.time), score: r.score};
@@ -1857,6 +1879,59 @@ function showResults(r, i) {
   const rr2 = document.getElementById('rReplay'); if (rr2) rr2.textContent = '↻ Retry';
   showMenu('results', '');
 }
+
+// ---- player profile ----
+function openProfile() { buildProfile(); showMenu('profile', ''); }
+{ const ni = typeof document !== 'undefined' && document.getElementById ? document.getElementById('profNameIn') : null; if (ni && ni.addEventListener) ni.addEventListener('input', () => { nameEl.value = ni.value.slice(0, 14); try { localStorage.setItem('js_name', nameEl.value); } catch (e) {} }); }
+function buildProfile() {
+  const st = PROG.st || {}, L = lvlOf(PROG.xp), kd = st.deaths ? (st.kills / st.deaths).toFixed(2) : String(st.kills | 0);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('profCoins', PROG.coins.toLocaleString('en-IN')); set('profLvl', 'Level ' + L.l); set('profXpTxt', L.into + ' / ' + L.need + ' XP to level ' + (L.l + 1));
+  const xb = document.getElementById('profXp'); if (xb) xb.style.width = Math.round(100 * L.into / L.need) + '%';
+  const ni = document.getElementById('profNameIn'); if (ni && document.activeElement !== ni) ni.value = nameEl.value || '';
+  const rk = document.getElementById('profRank'); if (rk) rk.innerHTML = ME ? 'Online rank: <b>' + esc(rankName(ME.r)) + '</b> · ' + (ME.wins | 0) + ' wins in ' + (ME.matches | 0) + ' matches · ' + (ME.kills | 0) + ' kills' : 'Play online to earn a rank.';
+  const hrs = Math.floor((st.play | 0) / 3600), mins = Math.floor(((st.play | 0) % 3600) / 60), medals = MEDALS.filter(m => PROG.medals[m[0]]).length;
+  const cells = [['Kills', st.kills | 0], ['Deaths', st.deaths | 0], ['K/D', kd], ['Headshot kills', st.head | 0], ['Knife kills', st.knife | 0], ['Explosive kills', st.nade | 0],
+    ['Sniper kills', st.snipe | 0], ['Bosses beaten', st.boss | 0], ['Story stars', starTotal() + ' / ' + STORY.length * 3], ['Levels unlocked', (unlocked + 1) + ' / ' + STORY.length],
+    ['Quick battle wins', st.qwin | 0], ['Best survival', (PROG.survival | 0).toLocaleString('en-IN')], ['Medals', medals + ' / ' + MEDALS.length], ['Time played', hrs ? hrs + 'h ' + mins + 'm' : mins + 'm']];
+  const el = document.getElementById('profStats'); if (el) el.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
+}
+function drawProfilePreview() {
+  const c = document.getElementById('profPrev'); if (!c || menuKind !== 'profile') return;
+  const e = soldierEnt(), t = performance.now() / 1000; e.aim = -.2 + Math.sin(t * 1.1) * .15; e.thr = (t % 5) > 3.6; e.onGround = !e.thr; e.vx = 0;
+  renderSoldierTo(c, e, 3.1, 100, 112 - (e.thr ? Math.sin((t % 5 - 3.6) / 1.4 * Math.PI) * 12 : 0));
+}
+// ---- map picker: picture cards for the 9 battlefields ----
+let mapTarget = 'arenaIn', mapFrom = 'main';
+const _mapPics = {};
+function mapPic(id) {
+  if (_mapPics[id]) return _mapPics[id];
+  try {
+    const keep = curArena, m = getArenaMap(id); curArena = keep;
+    const c = document.createElement('canvas'); c.width = 240; c.height = 120; const g = c.getContext('2d'), k = c.width / m.w, st = TST[m.tstyle] || TST.forest, bg = m.bg || ['#8fc4e8', '#e9f2e1'];
+    const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+    g.save(); g.scale(k, c.height / m.h);
+    g.fillStyle = st.back || '#444'; for (const b of m.back || []) { g.beginPath(); b.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+    g.fillStyle = st.rock || '#777'; for (const t of m.terrain || []) { g.beginPath(); t.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+    for (const p of m.plats || []) if (!p.wall && !p.mover && !p.crate) { g.fillStyle = (PALS[p.c] || {}).body || '#6b6f76'; g.fillRect(p.x, p.y, p.w, p.h); }
+    g.fillStyle = m.hazCol ? m.hazCol[1] : '#ff6b35'; for (const z of m.hazards || []) g.fillRect(z.x, z.y, z.w, z.h);
+    g.restore(); return (_mapPics[id] = c.toDataURL());
+  } catch (e) { return ''; }
+}
+function openMaps(target) {
+  mapTarget = target === 'omapIn' ? 'omapIn' : 'arenaIn'; mapFrom = menuKind === 'lobby' ? 'lobby' : 'main';
+  const cur = (document.getElementById(mapTarget) || {}).value || 'random', el = document.getElementById('mapGrid');
+  if (el) el.innerHTML = '<button class="mapCard' + (cur === 'random' ? ' on' : '') + '" data-act="pickMap:random"><img alt="" src="' + mapPic(ARENA_IDS[Math.floor(time) % ARENA_IDS.length]) + '" style="filter:blur(3px) saturate(.6)"><b>🎲 Random map</b></button>' +
+    ARENA_IDS.map(id => '<button class="mapCard' + (cur === id ? ' on' : '') + '" data-act="pickMap:' + id + '"><img alt="" src="' + mapPic(id) + '"><b>' + esc(ARENAS[id].name) + '</b></button>').join('');
+  showMenu('maps', '');
+}
+function pickMap(id) {
+  const sel = document.getElementById(mapTarget); if (sel) sel.value = ARENAS[id] || id === 'random' ? id : 'random';
+  try { localStorage.setItem(mapTarget === 'omapIn' ? 'js_omap' : 'js_arena', sel ? sel.value : id); } catch (e) {}
+  sfx('click'); syncMapName(); mapsBack();
+}
+function mapsBack() { if (mapFrom === 'lobby') openLobby(); else showMenu('main', ''); }
+function syncMapName() { const v = (document.getElementById('arenaIn') || {}).value || 'random', n = document.getElementById('arenaName'); if (n) n.textContent = ARENAS[v] ? ARENAS[v].name : 'Random map'; }
 
 // ---- shop screen ----
 let shopTab = 'hair', shopTry = null;
@@ -2535,6 +2610,10 @@ function rocketBoom(b) {
 // ====================== Story difficulty (+7.5% a level) and the Armory (gun upgrades) ======================
 let STORYK = 1;   // enemy strength in the story: 1.075 to the power of the level index
 function storyK(i) { return Math.pow(1.075, i); }
+// story difficulty: enemy strength and the coins you earn for a level
+const SDIFF = {easy: {k: .78, c: .75, note: 'Weaker enemies · 75% coins'}, normal: {k: 1, c: 1, note: 'The intended challenge'}, hard: {k: 1.28, c: 1.3, note: 'Tougher enemies · 130% coins'}};
+function setSDiff(d) { if (!SDIFF[d]) return; SET.sdiff = d; saveSettings(); sfx('click'); syncSDiff(); }
+function syncSDiff() { for (const b of document.querySelectorAll ? document.querySelectorAll('#storyDiff button') : []) b.classList.toggle('on', b.getAttribute('data-act') === 'setSDiff:' + SET.sdiff); const n = document.getElementById('sdiffNote'); if (n) n.textContent = (SDIFF[SET.sdiff] || SDIFF.normal).note; }
 // gun upgrades only count offline, for you
 const UP_MAX = 5, UP_COST = [80, 150, 250, 400, 600], ARMOR_COST = [100, 200, 320, 480, 700], NADE_COST = [150, 350];
 function gunLv(e, wi) { return e === player && !online && PROG.up ? (PROG.up.g[wi] | 0) : 0; }
@@ -4241,6 +4320,7 @@ function render() {
   drawAtmosphere();
   if (state !== 'ending') drawHud(); else drawEndingBanner();
   drawCountdown();
+  if (FADE > 0) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = clamp(FADE / .35, 0, 1); ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; FADE = Math.max(0, FADE - lastDt); }
 }
 function drawAtmosphere() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -6892,7 +6972,7 @@ function startLevel(i, skipCut, retry) {
   const L = STORY[i];
   applyMap(getLevelMap(L));
   // difficulty: every level is 7.5% harder than the one before (health, damage, aim, reactions)
-  STORYK = storyK(i);
+  STORYK = storyK(i) * (SDIFF[SET.sdiff] || SDIFF.normal).k;
   D = storyD(STORYK);
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; drops = []; dropTimer = rnd(14, 22); toast.t = 0; completing = false; guns = []; scopeOn = false; scopeK = 1; mines = [];
   player = dressPlayer(mkEnt('You', '#ffd700', false));
@@ -7169,7 +7249,8 @@ function drawMenuBackdrop() {
 // ---------- Loop ----------
 let last = performance.now();
 function loop(t) {
-  if (menuKind === 'shop') drawShopPreview();
+  if (menuKind === 'shop') drawShopPreview(); else if (menuKind === 'profile') drawProfilePreview();
+  if (state === 'play' && loop.prev !== 'play') FADE = .35; loop.prev = state;
   const dt = Math.min(.033, (t - last) / 1000); last = t;
   if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'ending') endingUpdate(dt); else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
   jetLoop(state === 'play' && !!player && player.thr && !player.dead, player && player.fuel, state === 'play' && !!player && !player.dead && player.wantThr);

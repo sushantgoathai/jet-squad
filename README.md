@@ -266,3 +266,10 @@ Headgear, suit colour, jet trails and gun skins are still here too. Every item h
 - **Industrial Factory:** grey ground with factory halls you can walk through under steel roof catwalks, tall chimneys with side ledges, blue containers with high catwalks above them, and cranes and container stacks in the background.
 
 Both maps have fewer rock arches and floating islands than the others, so fights happen around the buildings. They work offline and online, including Capture the Flag. Anyone on an older version of the game is asked to reload before joining a room on one of these maps. There are now 9 maps in total.
+
+## Profile, map picker, story difficulty
+- **👤 Profile** (main menu): shows your soldier, your player name (you can edit it here), your level and an XP bar, your online rank and record, and 14 lifetime stats (kills, deaths, K/D, headshot, knife, explosive and sniper kills, bosses, story stars, levels, quick wins, best survival, medals, time played).
+- **🗺 Map picker:** the Quick battle map is now chosen from picture cards of all 9 maps, or Random. In the online lobby, the 🗺 button opens the same picker.
+- **Story difficulty:** on the Story card, choose **Easy** (weaker enemies, 75% coins), **Normal**, or **Hard** (tougher enemies, 130% coins).
+- **Transitions:** menus slide in softly, and the game fades in from black when a match starts.
+- **Fix:** headshot, gas and proximity kill counts are now kept when you reload the game. Before, they reset, so those medals could never be earned across sessions.
