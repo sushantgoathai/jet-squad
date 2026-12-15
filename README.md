@@ -364,3 +364,11 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - You can also start a build by hand: GitHub, then **Actions**, then **Android APK**, then **Run workflow**.
 - The app is the same game, locked to landscape, with online play already pointed at the Jet Squad server.
 - Every build is signed with the same key (`android-app/jetsquad-debug.keystore`, a debug key), so a new APK installs over the old one and keeps your progress. This key is fine for sharing the APK directly, but not for the Play Store: that needs a private release key.
+
+## Crates, gun unlocks and the Store
+
+- **Gun unlocks:** new players start with 3 guns (chakra, AK47, Uzi). Every other gun comes out of a crate. A locked gun can't go in your loadout and can't be picked up in a match (Gun Game and story missions that hand you a gun still work). Players from before this update keep every gun they upgraded or had in their loadout, and get a free Elite Crate.
+- **Upgrades:** upgrading a gun in the Armory needs that gun's ⚙ parts (from crates) plus some coins. A gun you already own that comes out of a crate turns into its parts.
+- **Crates (earned only, never sold for real money):** Supply, Elite and Legendary. Earn them by winning matches (up to 3 a day), clearing story levels for the first time (bosses give Elite), levelling up (every 5th level gives Elite), finishing all 3 daily missions (Elite), earning medals, and a free Supply Crate every day. Supply and Elite crates can also be bought with coins earned in game. Each crate shows its drop chances, and after 5 crates without a new gun the next one always has one. Legendary crates always hold a new gun.
+- **Store:** Crates, Gold (premium currency for special outfits) and Jet Squad Plus (no ads, Beta lab, PLUS badge). **Payments are not live yet:** Gold packs and Plus show "coming soon" and nothing can be charged. There are no ads yet either; the game calls `adBreak()` after a match, which does nothing until an ad network is connected.
+- To take real payments later, connect a payment provider (Razorpay for the web, or Google Play Billing if the app goes on the Play Store) and verify purchases on the server before turning Plus on.

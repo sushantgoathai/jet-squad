@@ -278,10 +278,37 @@ body.touch:not(.standalone) #installTip{display:block}
 #spk{color:#ffb347;font-weight:700;font-size:15px;margin-bottom:4px}
 #txt{font-size:17px;line-height:1.4;min-height:2.8em}
 #nextBtn{display:block;margin:8px 0 0 auto;background:#ffb347;color:#1b1f2b;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer;min-height:40px}
+/* store, crates, Plus */
+.tile .badge{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--saffron);color:#1b1206;font:800 12px/20px var(--f-display,system-ui);text-align:center;padding:0 6px}
+.linkBtn{appearance:none;background:none;border:0;padding:0;color:var(--saffron);font:inherit;text-decoration:underline;cursor:pointer}
+.loGun.locked{opacity:.45;filter:grayscale(.85);cursor:not-allowed}
+.acard.locked{opacity:.62}.acard .parts{color:#ffd9a0;font-weight:700}.acard{border-left:3px solid var(--rar,rgba(255,255,255,.1))}
+.crGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
+.crCard{position:relative;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;background:var(--glass);border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--rar);border-radius:14px;padding:10px 12px}
+.crCard img{width:150px;max-width:100%;height:auto}.crCard b{font-size:16px}.crCount{position:absolute;top:8px;right:10px;font:800 15px var(--f-display,system-ui);color:var(--saffron)}
+.crCard details{width:100%;text-align:left;font-size:12px;color:var(--muted)}.crCard summary{cursor:pointer;color:var(--text);font-weight:600}.crCard ul{margin:4px 0 0;padding-left:16px}
+.crFree{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.35);border-radius:12px;padding:8px 12px}
+.gGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.gCard{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--glass);border:1px solid rgba(255,210,63,.3);border-radius:14px;padding:12px}
+.gCard b{font:800 20px var(--f-display,system-ui);color:#ffd23f}.gCard span{color:var(--muted);font-size:13px}
+.plusCard{background:linear-gradient(135deg,rgba(255,197,61,.16),rgba(120,80,255,.12));border:1px solid rgba(255,197,61,.5);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.plusHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.plusHead b{font:800 22px var(--f-display,system-ui);letter-spacing:.06em;color:#ffd23f}.plusCard ul{margin:0;padding-left:18px;line-height:1.6}
+.betaRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.betaRow span{display:block;color:var(--muted);font-size:12px}
+#crateOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#05070d radial-gradient(ellipse at center,#1e1834,#05070d 70%);padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#crateOv[hidden]{display:none}
+.crStage{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(720px,100%);max-height:100%;overflow:auto}
+#crateCv{width:min(380px,70vw);height:auto;max-height:42vh;cursor:pointer;position:static}
+#crateHint{font:700 15px var(--f-display,system-ui);color:#ffd23f;letter-spacing:.08em;text-transform:uppercase}
+#crateItems{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.crItem{width:128px;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--glass);border:1px solid rgba(255,255,255,.12);border-top:3px solid var(--rar);border-radius:12px;padding:8px;text-align:center;font-size:12px;animation:crPop .35s ease-out both;box-shadow:0 0 18px -6px var(--rar)}
+.crItem img{width:100px;height:50px;object-fit:contain}.crItem .big{font-size:30px;line-height:50px}.crItem b{font-size:13px;color:var(--text,#e7ecf7)}.crItem em{font-style:normal;color:var(--rar);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#storeBody .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
+@keyframes crPop{from{transform:scale(.4) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.crItem{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="crateOv" hidden role="dialog" aria-modal="true" aria-label="Opening a crate"><div class="crStage"><canvas id="crateCv" width="420" height="300" aria-label="Crate"></canvas><div id="crateHint">Tap the crate to open it</div><div id="crateItems"></div><button class="btn" id="crateDone" data-act="crateDone" hidden>Collect</button></div></div>
 <div id="menu">
   <div id="panel">
     <div id="result" role="status"></div>
@@ -299,6 +326,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <button class="tile" data-act="openLoadout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h15l2-2h3v3h-4l-1 2H11l-1 4H7l1-4H2z"/><path d="M6 10V8"/></svg><span>Weapons</span></button>
           <button class="tile" data-act="openArmory"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 1-4.9-4.9l2.4 2.4 2-.5.5-2z"/></svg><span>Armory</span></button>
           <button class="tile" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Maps</span></button>
+          <button class="tile" data-act="openStore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M4 9h16v11H4z"/><path d="M10 13h4"/></svg><span>Store</span><b class="badge" id="storeBadge" hidden>0</b></button>
           <button class="tile" data-act="openProfile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.6"/><path d="M5.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/><path d="M14 10h4M14 13h4"/></svg><span>Profile</span></button>
         </nav>
         <div class="hCenter"><div class="pedestal"></div><canvas id="homeSoldier" width="420" height="340" aria-label="Your soldier"></canvas><div class="hTag" id="homeTag"></div></div>
@@ -455,9 +483,15 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="armory" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Upgrade your gear</div><h2>Armory</h2></div><div class="prog">🪙 <b id="armCoins">0</b> coins</div></div>
-      <p class="shopnote">Each upgrade level adds 12% damage, 10% bigger magazine and 6% faster reload. Upgrades work in the story and every offline mode, not online.</p>
+      <p class="shopnote">Each upgrade level adds 12% damage, 10% bigger magazine and 6% faster reload. Gun upgrades need that gun's ⚙ parts, which come out of crates. Upgrades work in the story and every offline mode, not online.</p>
       <div id="armGrid"></div>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+    </div>
+    <div id="store" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Crates, Gold and Jet Squad Plus</div><h2>Store</h2></div><div class="prog">🪙 <b id="storeCoins">0</b> coins</div></div>
+      <div class="mrow shopTabs" id="storeTabs"><button class="btn ghost" data-act="storeTab:crates">Crates</button><button class="btn ghost" data-act="storeTab:gold">Gold</button><button class="btn ghost" data-act="storeTab:plus">Jet Squad Plus</button></div>
+      <div id="storeBody"></div>
+      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button><button class="btn ghost" data-act="openArmory">Armory</button><button class="btn ghost" data-act="openLoadout">Loadout</button></div>
     </div>
     <div id="shop" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Character</div><h2>Soldier</h2></div><div class="prog">🪙 <b id="shopCoins">0</b> coins</div></div>
@@ -724,10 +758,10 @@ function showMenu(kind, text) {
   document.getElementById('armory').style.display = kind === 'armory' ? 'block' : 'none';
   document.getElementById('lobby').style.display = kind === 'lobby' ? 'block' : 'none';
   document.getElementById('loadout').style.display = kind === 'loadout' ? 'block' : 'none';
-  for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
+  for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver', 'store']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
-  if (kind === 'main') syncHome();
+  if (kind === 'main') { syncHome(); syncStoreBadge(); }
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
   if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
@@ -794,12 +828,12 @@ function showVD(kind, sub) {
 function endGame(winner) {
   if (!online && winner === player) { addCoins(25); stat('qwin'); gainXp(XPG.quickWin); }
   sfx(winner === player ? 'win' : 'lose');
-  const won = winner === player;
+  const won = winner === player; if (won) winCrate();
   beginEnding([winner], won ? 'VICTORY' : 'DEFEAT', () => {
     state = 'over';
     showMenu(online ? 'over' : 'offOver', won ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
     if (!online) { const ab = document.getElementById('againBtn'); if (ab && ab.setAttribute) ab.setAttribute('data-act', 'startGame:' + (LAST_DIFF || 'normal')); }
-    showMyStats(); showVD(won ? 'win' : 'lose', won ? 'You won the match' : winner.name + ' wins the match');
+    showMyStats(); showVD(won ? 'win' : 'lose', won ? 'You won the match' : winner.name + ' wins the match'); adBreak();
   });
 }
 function endSurv(waves) {
@@ -812,7 +846,7 @@ function endSurv(waves) {
 }
 function endTeamGame(team) {
   const won = player && player.team === team;
-  sfx(won ? 'win' : 'lose');
+  sfx(won ? 'win' : 'lose'); if (won) winCrate();
   const mates = ents.filter(e => e.team === team).sort((a, b) => b.kills - a.kills);
   beginEnding(mates, won ? 'VICTORY' : 'DEFEAT', () => {
     state = 'over';
@@ -838,6 +872,10 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+Object.assign(ACTIONS, {
+  openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
+  crateDone: () => crateDone(), betaToggle: k => betaToggle(k)
+});
 let hoverEl = null, hoverT = 0;
 if (document.addEventListener) document.addEventListener('pointerover', e => {
   if (e.pointerType !== 'mouse' || state === 'play') return;
@@ -1793,6 +1831,10 @@ function watchFps(dt) {
 
 // ====================== Progress: stars, scores, coins, shop, save codes ======================
 const PROG_DEFAULT = {up: {g: {}, armor: 0, nade: 0}, seen: {}, tut: 0, stars: {}, best: {}, pow: {}, coins: 0, owned: {color_gold: 1, helm_classic: 1, skin_std: 1, trail_fire: 1, hair_short: 1, face_shades: 1, face_calm: 1, outfit_std: 1, pack_std: 1, body_std: 1, body_slim: 1, body_heavy: 1, tone_auto: 1, tone_light: 1, tone_medium: 1, tone_tan: 1, tone_brown: 1, tone_dark: 1, glove_none: 1, boot_std: 1, acc_none: 1}, equip: {glove: 'glove_none', boot: 'boot_std', acc: 'acc_none', hair: 'hair_short', face: 'face_shades', outfit: 'outfit_std', pack: 'pack_std', body: 'body_std', tone: 'tone_auto', color: 'color_gold', helm: 'helm_classic', skin: 'skin_std', trail: 'trail_fire'}, survival: 0, xp: 0, st: {}, medals: {}, daily: null, login: {day: 0, last: '', total: 0}, weekly: null};
+// guns: three starter guns; every other gun comes out of a crate. Upgrades need that gun's parts (also from crates).
+const STARTER_GUNS = [0, 3, 12];   // chakra, AK47, Uzi
+const BETA_FEATURES = [['tracer', 'Glowing tracers', 'Bullets leave a bright glowing trail'], ['xlhit', 'Big hit markers', 'Larger, easier to see hit and kill markers']];
+Object.assign(PROG_DEFAULT, {guns: {0: 1, 3: 1, 12: 1}, parts: {}, crates: {s: 1, e: 0, l: 0}, crateMeta: {pity: 0, day: '', wins: 0, free: '', opened: 0}, beta: {}, plus: 0});
 let PROG = JSON.parse(JSON.stringify(PROG_DEFAULT));
 function loadProg(raw) {
   const p = JSON.parse(JSON.stringify(PROG_DEFAULT));
@@ -1816,6 +1858,18 @@ function loadProg(raw) {
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
     if (raw.login && typeof raw.login === 'object') p.login = {day: clamp(raw.login.day | 0, 0, 7), last: /^\d{4}-\d{2}-\d{2}$/.test(raw.login.last) ? raw.login.last : '', total: clamp(raw.login.total | 0, 0, 1e5)};
     if (raw.weekly && typeof raw.weekly === 'object' && /^\d{4}-W\d{1,2}$/.test(raw.weekly.key)) p.weekly = {key: raw.weekly.key, best: clamp(raw.weekly.best | 0, 0, 1e7)};
+    // guns, gun parts and crates
+    if (raw.guns && typeof raw.guns === 'object') { p.guns = {}; for (const k in raw.guns) { const i = +k; if (i >= 0 && i < WEAPONS.length && raw.guns[k]) p.guns[i] = 1; } for (const i of STARTER_GUNS) p.guns[i] = 1; }
+    else {   // a save from before crates: keep every gun this player already put coins into, and give a welcome crate
+      for (const k in p.up.g) if (WEAPONS[+k]) p.guns[+k] = 1;
+      try { const lo = JSON.parse(localStorage.getItem('js_loadout') || 'null'); if (Array.isArray(lo)) for (const v of lo) if (WEAPONS[v | 0]) p.guns[v | 0] = 1; } catch (e) {}
+      p.crates.e = 1;
+    }
+    if (raw.parts && typeof raw.parts === 'object') for (const k in raw.parts) { const i = +k; if (i >= 0 && i < WEAPONS.length && (raw.parts[k] | 0) > 0) p.parts[i] = clamp(raw.parts[k] | 0, 0, 9999); }
+    if (raw.crates && typeof raw.crates === 'object') for (const k of ['s', 'e', 'l']) p.crates[k] = clamp(raw.crates[k] | 0, 0, 999);
+    if (raw.crateMeta && typeof raw.crateMeta === 'object') p.crateMeta = {pity: clamp(raw.crateMeta.pity | 0, 0, 99), day: /^\d{4}-\d{2}-\d{2}$/.test(raw.crateMeta.day) ? raw.crateMeta.day : '', wins: clamp(raw.crateMeta.wins | 0, 0, 99), free: /^\d{4}-\d{2}-\d{2}$/.test(raw.crateMeta.free) ? raw.crateMeta.free : '', opened: clamp(raw.crateMeta.opened | 0, 0, 1e6)};
+    if (raw.beta && typeof raw.beta === 'object') for (const k of BETA_FEATURES.map(f => f[0])) if (raw.beta[k]) p.beta[k] = 1;
+    p.plus = 0;   // Jet Squad Plus can only be turned on by a real payment, which is not live yet
   }
   return p;
 }
@@ -1914,7 +1968,7 @@ function gainXp(n) {
   for (let l = before + 1; l <= after; l++) {
     const id = LVL_REWARDS[l], it = id && shopItem(id); let sub = 'Keep going for new rewards';
     if (it && !PROG.owned[id]) { PROG.owned[id] = 1; sub = 'Unlocked: ' + it.name + ' (equip it in the Shop)'; }
-    celebrate('LEVEL ' + l + '!', sub);
+    celebrate('LEVEL ' + l + '!', sub); grantCrate(l % 5 === 0 ? 'e' : 's', 'Level ' + l);
   }
   saveProg();
 }
@@ -1948,7 +2002,7 @@ function dailyProgress(key, n) {
   for (const m of D.list) {
     const def = dailyDef(m.id); if (!def || m.done || def.key !== key) continue;
     m.p = Math.min(def.n, m.p + n);
-    if (m.p >= def.n) { m.done = 1; addCoins(def.c); PROG.st.daily = (PROG.st.daily || 0) + 1; gainXp(XPG.daily); celebrate('DAILY MISSION DONE', def.text + ' · +' + def.c + ' coins'); }
+    if (m.p >= def.n) { m.done = 1; addCoins(def.c); PROG.st.daily = (PROG.st.daily || 0) + 1; gainXp(XPG.daily); celebrate('DAILY MISSION DONE', def.text + ' · +' + def.c + ' coins'); if (D.list.every(q => q.done)) grantCrate('e', 'All daily missions done'); }
   }
 }
 // ---- login calendar: 7 rewards; missing a day only pauses it
@@ -1985,11 +2039,180 @@ const MEDALS = [
   ['gunsmith', '🛠️', 'Gunsmith', 'Upgrade a gun to the top level', () => [Math.max(0, ...Object.values(PROG.up.g || {})), 5]], ['lvl10', '🎖️', 'Veteran', 'Reach player level 10', () => [lvlOf(PROG.xp).l, 10]]
 ];
 const starTotal = () => Object.values(PROG.stars).reduce((a, b) => a + b, 0);
+// ====================== Store: crates, Gold (premium, payments not live yet), Jet Squad Plus ======================
+const PLUS_PRICE = '₹99 / month';   // shown only; nothing can be charged until payments are set up
+const GOLD_PACKS = [[100, '₹19'], [550, '₹89'], [1200, '₹179'], [2600, '₹349']];
+const ADS = {enabled: false};        // no ad network is connected yet; Plus members never see ads
+function adBreak() { if (!ADS.enabled || PROG.plus) return; /* an ad network (e.g. AdMob in the Android app) would show an ad here */ }
+function betaOn(k) { return !!(PROG.plus && PROG.beta && PROG.beta[k]); }
+function betaToggle(k) { if (!PROG.plus || !BETA_FEATURES.some(f => f[0] === k)) return; PROG.beta[k] = PROG.beta[k] ? 0 : 1; saveProg(); buildStore(); }
+let storeTab = 'crates';
+function openStore(t) { if (t && /^(crates|gold|plus)$/.test(t)) storeTab = t; buildStore(); showMenu('store', ''); }
+const _cratePics = {};
+function cratePic(k) { if (_cratePics[k]) return _cratePics[k]; try { const c = document.createElement('canvas'); c.width = 300; c.height = 220; drawCrateArt(c.getContext('2d'), k, 150, 128, 78, 0, 0, 0); return (_cratePics[k] = c.toDataURL()); } catch (e) { return ''; } }
+function crateOdds(k) {
+  const C = CRATES[k], tw = Object.values(C.w).reduce((a, b) => a + b, 0), rt = C.rar.reduce((a, b) => a + b, 0), pc = v => Math.round(v * 100) + '%';
+  const li = [C.items + ' items in every crate', 'Each item: new gun ' + pc(C.w.gun / tw) + ' · gun parts ' + pc(C.w.parts / tw) + ' · coins ' + pc(C.w.coins / tw) + ' · soldier item ' + pc(C.w.look / tw),
+    'A new gun is ' + C.rar.map((v, r) => v ? RARITY[r][1] + ' ' + pc(v / rt) : '').filter(Boolean).join(' · '),
+    C.sure ? 'Always has at least one new gun (while you still have locked guns)' : 'No new gun in ' + PITY_AT + ' crates in a row? The next one always has one',
+    'Gun parts ' + C.parts[0] + '–' + C.parts[1] + ' · coins ' + C.coins[0] + '–' + C.coins[1]];
+  return '<ul>' + li.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+}
+function buildStore() {
+  const body = document.getElementById('storeBody'); if (!body) return;
+  const sc = document.getElementById('storeCoins'); if (sc) sc.textContent = PROG.coins.toLocaleString('en-IN');
+  for (const b of document.querySelectorAll('#storeTabs .btn')) b.classList.toggle('on', b.getAttribute('data-act') === 'storeTab:' + storeTab);
+  if (storeTab === 'gold') {
+    body.innerHTML = '<p class="shopnote">Gold is the premium currency for special soldier outfits. <b>Payments are not open yet, so nothing can be bought or charged.</b> Crates and guns are never sold for real money: you earn them by playing.</p><div class="gGrid">' +
+      GOLD_PACKS.map(([n, pr]) => '<div class="gCard"><b>' + n.toLocaleString('en-IN') + ' Gold</b><span>' + pr + '</span><button class="btn ghost" disabled>Coming soon</button></div>').join('') + '</div>';
+  } else if (storeTab === 'plus') {
+    body.innerHTML = '<div class="plusCard"><div class="plusHead"><b>JET SQUAD PLUS</b><span>' + esc(PLUS_PRICE) + '</span></div><ul><li>No ads, ever</li><li>Beta lab: try new features before everyone else</li><li>PLUS badge on your profile</li></ul>' +
+      (PROG.plus ? '<button class="btn" disabled>You are a Plus member</button>' : '<button class="btn" disabled>Subscribe · coming soon</button><p class="shopnote">Payments open soon. Nothing is charged now.</p>') + '</div>' +
+      '<h3>Beta lab</h3>' + BETA_FEATURES.map(([k, n, d]) => '<div class="betaRow"><div><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>' + (PROG.plus ? '<button class="btn' + (PROG.beta[k] ? '' : ' ghost') + '" data-act="betaToggle:' + k + '">' + (PROG.beta[k] ? 'On' : 'Off') + '</button>' : '<button class="btn ghost" disabled>🔒 Plus</button>') + '</div>').join('');
+  } else {
+    const freeOk = PROG.crateMeta.free !== todayKey(), left = lockedGuns().length;
+    body.innerHTML = '<div class="crFree"><div><b>Free daily crate</b><br><span class="shopnote">' + (freeOk ? 'A Supply Crate is waiting for you' : 'Claimed today. Come back tomorrow') + '</span></div>' + (freeOk ? '<button class="btn" data-act="crateFree">Claim</button>' : '<button class="btn ghost" disabled>Claimed</button>') + '</div>' +
+      '<p class="shopnote">' + gunCount() + ' of ' + WEAPONS.length + ' guns unlocked' + (left ? ' · ' + left + ' still to find' : ' · you have them all') + '</p><div class="crGrid">' +
+      ['s', 'e', 'l'].map((k, r) => { const C = CRATES[k], n = PROG.crates[k] | 0;
+        return '<div class="crCard" style="--rar:' + RARITY[r === 2 ? 3 : r === 1 ? 2 : 1][2] + '"><span class="crCount">×' + n + '</span><img alt="" src="' + cratePic(k) + '"><b>' + C.name + '</b><div class="mrow">' +
+          (n ? '<button class="btn" data-act="crateOpen:' + k + '">Open</button>' : '') + (C.price ? '<button class="btn ghost" data-act="crateBuy:' + k + '"' + (PROG.coins < C.price ? ' disabled' : '') + '>Buy · 🪙 ' + C.price + '</button>' : '<span class="shopnote">Earn only</span>') +
+          '</div><details><summary>Drop chances</summary>' + crateOdds(k) + '</details></div>'; }).join('') + '</div>' +
+      '<p class="shopnote"><b>How to earn crates:</b> win a quick battle or online match (up to 3 a day) · clear a story level for the first time (bosses give an Elite Crate) · level up (every 5th level gives an Elite Crate) · finish all 3 daily missions (Elite) · earn a medal · claim the free crate every day. Crates cost coins you earn in game and are never sold for real money. A gun you already have turns into its parts.</p>';
+  }
+}
+function crateBuy(k) { const C = CRATES[k]; if (!C || !C.price || PROG.coins < C.price) return; PROG.coins -= C.price; PROG.crates[k] = (PROG.crates[k] | 0) + 1; saveProg(); sfx('pickup'); buildStore(); syncStoreBadge(); }
+function crateFree() { if (PROG.crateMeta.free === todayKey()) return; PROG.crateMeta.free = todayKey(); PROG.crates.s = (PROG.crates.s | 0) + 1; saveProg(); buildStore(); syncStoreBadge(); crateOpen('s'); }
+
+// ---- crate art: a military box, olive (Supply), steel with hazard stripes (Elite), black and gold (Legendary)
+function drawCrateArt(g, k, cx, cy, s, lid, shake, glow) {
+  const P = k === 'l' ? {b: '#26262e', d: '#16161c', t: '#ffc53d', st: '#ffc53d', txt: 'LEGENDARY'} : k === 'e' ? {b: '#3d5f80', d: '#28425c', t: '#c9d3e0', st: '#ffcf33', txt: 'ELITE'} : {b: '#5f7040', d: '#414e2a', t: '#2c3320', st: '#d7dcc4', txt: 'SUPPLY'};
+  const w = s * 1.7, h = s, x = cx - w / 2, y = cy - h / 2 + s * .12;
+  g.save(); g.translate(shake ? (Math.random() - .5) * shake : 0, shake ? (Math.random() - .5) * shake * .5 : 0);
+  if (glow > 0) { const gr = g.createRadialGradient(cx, cy - s * .2, s * .1, cx, cy - s * .2, s * 1.6), col = k === 'l' ? '255,197,61' : k === 'e' ? '120,190,255' : '230,240,200';
+    gr.addColorStop(0, 'rgba(' + col + ',' + (.75 * glow).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(cx - s * 2, cy - s * 2, s * 4, s * 4); }
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, y + h + s * .06, w * .55, s * .1, 0, 0, Math.PI * 2); g.fill();
+  // body
+  g.lineJoin = 'round'; g.lineWidth = Math.max(2, s * .05); g.strokeStyle = '#111';
+  g.fillStyle = P.b; g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke();
+  g.fillStyle = P.d; for (let i = 1; i < 3; i++) g.fillRect(x, y + h * i / 3 - s * .015, w, s * .03);
+  if (k === 'e') { g.save(); g.beginPath(); g.rect(x, y + h * .72, w, h * .16); g.clip(); g.fillStyle = '#ffcf33'; g.fillRect(x, y + h * .72, w, h * .16); g.fillStyle = '#1b1b1b'; for (let i = -2; i < 14; i++) { g.beginPath(); g.moveTo(x + i * s * .2, y + h * .88); g.lineTo(x + i * s * .2 + s * .1, y + h * .72); g.lineTo(x + i * s * .2 + s * .2, y + h * .72); g.lineTo(x + i * s * .2 + s * .1, y + h * .88); g.fill(); } g.restore(); }
+  g.fillStyle = P.t; for (const [ax, ay] of [[x, y], [x + w - s * .16, y], [x, y + h - s * .16], [x + w - s * .16, y + h - s * .16]]) { g.fillRect(ax, ay, s * .16, s * .16); g.strokeRect(ax, ay, s * .16, s * .16); }
+  g.fillStyle = P.st; g.font = '800 ' + Math.round(s * .2) + 'px Rajdhani, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.txt, cx, y + h * .45);
+  if (k === 'l') { g.strokeStyle = '#ffc53d'; g.lineWidth = Math.max(1.5, s * .03); g.strokeRect(x + s * .08, y + s * .08, w - s * .16, h - s * .16); }
+  // lid, hinged at the back left: it lifts and swings open
+  g.save(); const lh = s * .26; g.translate(x - s * .04, y); g.rotate(-lid * 1.35); g.translate(s * .04, 0);
+  g.fillStyle = P.b; g.strokeStyle = '#111'; g.lineWidth = Math.max(2, s * .05); g.beginPath(); g.rect(-s * .04, -lh, w + s * .08, lh); g.fill(); g.stroke();
+  g.fillStyle = P.d; g.fillRect(-s * .04, -lh * .45, w + s * .08, s * .03); g.fillStyle = P.t; g.fillRect(w / 2 - s * .14, -lh * .2, s * .28, lh * .36); g.strokeRect(w / 2 - s * .14, -lh * .2, s * .28, lh * .36);
+  g.restore(); g.restore();
+}
+// ---- opening a crate: the rewards are saved straight away, then shown with a little ceremony
+let CR = null;
+function crateOpen(k) {
+  if (!CRATES[k] || (PROG.crates[k] | 0) <= 0) return;
+  PROG.crates[k]--; const items = rollCrate(k); for (const o of items) applyCrateItem(o); PROG.crateMeta.opened = (PROG.crateMeta.opened | 0) + 1; saveProg(); syncStoreBadge();
+  CR = {k, items, phase: 'closed', t: 0, shown: 0, last: performance.now()};
+  const ov = document.getElementById('crateOv'); if (!ov) return; ov.hidden = false;
+  document.getElementById('crateItems').innerHTML = ''; document.getElementById('crateDone').hidden = true; document.getElementById('crateHint').textContent = 'Tap the crate to open it';
+  sfx('crate'); requestAnimationFrame(crateFrame);
+}
+function crateTap() {
+  if (!CR) return;
+  if (CR.phase === 'closed') { CR.phase = 'opening'; CR.t = 0; document.getElementById('crateHint').textContent = ''; sfx('swoosh'); }
+  else if (CR.phase === 'open') while (CR.shown < CR.items.length) crateReveal();
+}
+function crateItemHtml(o) {
+  if (o.t === 'gun') { const r = RARITY[gunRar(o.wi)]; return '<div class="crItem" style="--rar:' + r[2] + '"><img alt="" src="' + gunPic(o.wi) + '"><em>New gun · ' + r[1] + '</em><b>' + esc(WEAPONS[o.wi].name) + '</b></div>'; }
+  if (o.t === 'parts') { const r = RARITY[gunRar(o.wi)]; return '<div class="crItem" style="--rar:' + r[2] + '"><img alt="" src="' + gunPic(o.wi) + '"><em>Gun parts</em><b>⚙ +' + o.n + ' ' + esc(WEAPONS[o.wi].name) + '</b></div>'; }
+  if (o.t === 'look') { const it = shopItem(o.id), r = it ? rarityOf(it) : RARITY[0]; let pic = ''; try { pic = lookPic(it); } catch (e) {} return '<div class="crItem" style="--rar:' + r[2] + '">' + (pic ? '<img alt="" src="' + pic + '">' : '<span class="big">🎖</span>') + '<em>Soldier item</em><b>' + esc(it ? it.name : o.id) + '</b></div>'; }
+  return '<div class="crItem" style="--rar:#ffd23f"><span class="big">🪙</span><em>Coins</em><b>+' + o.n + '</b></div>';
+}
+function crateReveal() {
+  const o = CR.items[CR.shown++], box = document.getElementById('crateItems'); if (!o || !box) return;
+  box.insertAdjacentHTML('beforeend', crateItemHtml(o)); sfx(o.t === 'gun' ? 'weapon' : o.t === 'coins' ? 'pickup' : 'toast');
+  if (CR.shown >= CR.items.length) { document.getElementById('crateDone').hidden = false; if (CR.items.some(q => q.t === 'gun')) sfx('win'); }
+}
+function crateFrame() {
+  const ov = document.getElementById('crateOv'), cv = document.getElementById('crateCv'); if (!CR || !ov || ov.hidden || !cv) return;
+  const now = performance.now(), dt = Math.min(.05, (now - CR.last) / 1000); CR.last = now; CR.t += dt;
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2, cy = cv.height * .68, S = 88;
+  let lid = 0, shake = 0, glow = 0;
+  if (CR.phase === 'closed') { shake = (CR.t % 1.6) < .25 ? 5 : 0; glow = .25 + .1 * Math.sin(CR.t * 3); }
+  else if (CR.phase === 'opening') { shake = 3 + CR.t * 22; glow = .3 + CR.t; if (CR.t > .65) { CR.phase = 'open'; CR.t = 0; sfx('boom'); } }
+  else { lid = Math.min(1, CR.t * 4); glow = 1; if (CR.shown < CR.items.length && CR.t > .35 + CR.shown * .35) crateReveal(); }
+  if (CR.phase === 'open') {   // light beams out of the box
+    g.save(); g.translate(cx, cy - S * .35); g.globalCompositeOperation = 'lighter'; const col = CR.k === 'l' ? '255,197,61' : CR.k === 'e' ? '120,190,255' : '240,240,200';
+    const bg = g.createRadialGradient(0, 0, 10, 0, 0, 150); bg.addColorStop(0, 'rgba(' + col + ',' + (.22 * lid).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = bg;
+    for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .22 + Math.sin(CR.t * 1.5 + i) * .04; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - .06) * 150, Math.sin(a - .06) * 150); g.lineTo(Math.cos(a + .06) * 150, Math.sin(a + .06) * 150); g.fill(); }
+    g.restore();
+  }
+  drawCrateArt(g, CR.k, cx, cy, S, lid, shake, glow);
+  requestAnimationFrame(crateFrame);
+}
+function crateDone() {
+  const ov = document.getElementById('crateOv'); if (ov) ov.hidden = true; CR = null;
+  if (menuKind === 'store') buildStore(); else if (menuKind === 'armory') buildArmory();
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => { const ov = document.getElementById('crateOv'); if (ov && !ov.hidden && e.target && (e.target.id === 'crateCv' || e.target === ov || (e.target.closest && e.target.closest('.crStage') && !e.target.closest('button')))) crateTap(); });
+// ====================== Crates (earned only: never sold for real money), guns, parts ======================
+function gunUnlocked(wi) { return !!(PROG.guns && PROG.guns[wi]); }
+function gunCount() { return WEAPONS.filter((w, i) => gunUnlocked(i)).length; }
+function canPickGun(wi) { return gunUnlocked(wi) || (online && onlineMode === 'gg'); }
+function gunRar(wi) { const t = GUN_TIER[WEAPONS[wi].name] || 2; return t <= 2 ? 0 : t === 3 ? 1 : t === 4 ? 2 : 3; }
+const CRATES = {
+  s: {name: 'Supply Crate', items: 3, coins: [40, 90], parts: [3, 6], w: {gun: 12, parts: 58, coins: 25, look: 5}, rar: [55, 30, 12, 3], price: 300},
+  e: {name: 'Elite Crate', items: 4, coins: [100, 200], parts: [6, 10], w: {gun: 25, parts: 50, coins: 15, look: 10}, rar: [25, 38, 27, 10], price: 900},
+  l: {name: 'Legendary Crate', items: 5, coins: [250, 400], parts: [10, 16], w: {gun: 40, parts: 45, coins: 5, look: 10}, rar: [0, 30, 40, 30], price: 0, sure: true}
+};
+const PITY_AT = 5;   // five crates without a new gun: the next one always has one
+const rndI = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function pickW(w) { let t = 0; for (const k in w) t += w[k]; let r = Math.random() * t; for (const k in w) { r -= w[k]; if (r < 0) return k; } return Object.keys(w)[0]; }
+function lockedGuns() { return WEAPONS.map((w, i) => i).filter(i => !gunUnlocked(i)); }
+function rollGun(C) {
+  const L = lockedGuns(); if (!L.length) return null;
+  const w = {}; C.rar.forEach((v, r) => { if (v > 0 && L.some(i => gunRar(i) === r)) w[r] = v; });
+  const r = Object.keys(w).length ? +pickW(w) : gunRar(L[0]), pool = L.filter(i => gunRar(i) === r);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function rollParts(C) {
+  const own = WEAPONS.map((w, i) => i).filter(i => gunUnlocked(i) && (PROG.up.g[i] | 0) < UP_MAX); if (!own.length) return {t: 'coins', n: rndI(C.coins[0], C.coins[1])};
+  const pool = own.concat(own.filter(i => LOADOUT.includes(i)));   // guns in your loadout come up twice as often
+  const wi = pool[Math.floor(Math.random() * pool.length)]; return {t: 'parts', wi, n: rndI(C.parts[0], C.parts[1])};
+}
+function rollCrate(k) {
+  const C = CRATES[k], out = []; let gotGun = false;
+  for (let n = 0; n < C.items; n++) {
+    let t = pickW(C.w);
+    if (n === 0 && (C.sure || (PROG.crateMeta.pity | 0) >= PITY_AT - 1) && lockedGuns().length) t = 'gun';
+    if (t === 'gun') { const wi = rollGun(C); if (wi != null && !out.some(o => o.t === 'gun' && o.wi === wi)) { out.push({t: 'gun', wi}); gotGun = true; continue; } t = 'parts'; }
+    if (t === 'look') { const L = SHOP.filter(it => !PROG.owned[it.id] && !it.unlock && (it.price | 0) > 0 && !out.some(o => o.id === it.id)); if (L.length) { out.push({t: 'look', id: L[Math.floor(Math.random() * L.length)].id}); continue; } t = 'coins'; }
+    if (t === 'parts') { out.push(rollParts(C)); continue; }
+    out.push({t: 'coins', n: rndI(C.coins[0], C.coins[1])});
+  }
+  PROG.crateMeta.pity = gotGun ? 0 : (PROG.crateMeta.pity | 0) + 1;
+  return out;
+}
+function applyCrateItem(o) {
+  if (o.t === 'gun') { PROG.guns[o.wi] = 1; }
+  else if (o.t === 'parts') PROG.parts[o.wi] = Math.min(9999, (PROG.parts[o.wi] | 0) + o.n);
+  else if (o.t === 'look') PROG.owned[o.id] = 1;
+  else PROG.coins = Math.min(1e7, PROG.coins + (o.n | 0));
+}
+function grantCrate(k, why) {
+  if (!CRATES[k]) return; PROG.crates[k] = Math.min(999, (PROG.crates[k] | 0) + 1); saveProg();
+  celebrate((k === 'l' ? 'LEGENDARY' : k === 'e' ? 'ELITE' : 'SUPPLY') + ' CRATE EARNED', (why ? why + ' · ' : '') + 'open it in the Store'); syncStoreBadge();
+}
+function winCrate() {   // a crate for a win, up to three a day
+  const d = todayKey(); if (PROG.crateMeta.day !== d) { PROG.crateMeta.day = d; PROG.crateMeta.wins = 0; }
+  if ((PROG.crateMeta.wins | 0) >= 3) return; PROG.crateMeta.wins++; grantCrate('s', 'You won');
+}
+function crateTotal() { return (PROG.crates.s | 0) + (PROG.crates.e | 0) + (PROG.crates.l | 0); }
+function syncStoreBadge() { const b = document.getElementById ? document.getElementById('storeBadge') : null; if (!b) return; const n = crateTotal() + (PROG.crateMeta.free !== todayKey() ? 1 : 0); b.textContent = n; b.hidden = !n; }
 function checkMedals() {
   for (const [id, , name, desc, f] of MEDALS) {
     if (PROG.medals[id]) continue;
     const [v, n] = f(PROG.st);
-    if ((v | 0) >= n) { PROG.medals[id] = 1; addCoins(50); gainXp(XPG.medal); celebrate('MEDAL: ' + name.toUpperCase(), desc + ' · +50 coins'); grantUnlocks(); }
+    if ((v | 0) >= n) { PROG.medals[id] = 1; addCoins(50); gainXp(XPG.medal); celebrate('MEDAL: ' + name.toUpperCase(), desc + ' · +50 coins'); grantUnlocks(); grantCrate('s', 'Medal earned'); }
   }
 }
 function openMedals() {
@@ -2124,7 +2347,7 @@ function openProfile() { buildProfile(); showMenu('profile', ''); }
 function buildProfile() {
   const st = PROG.st || {}, L = lvlOf(PROG.xp), kd = st.deaths ? (st.kills / st.deaths).toFixed(2) : String(st.kills | 0);
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('profCoins', PROG.coins.toLocaleString('en-IN')); set('profLvl', 'Level ' + L.l); set('profXpTxt', L.into + ' / ' + L.need + ' XP to level ' + (L.l + 1));
+  set('profCoins', PROG.coins.toLocaleString('en-IN')); set('profLvl', 'Level ' + L.l + (PROG.plus ? '  ·  ★ PLUS' : '')); set('profXpTxt', L.into + ' / ' + L.need + ' XP to level ' + (L.l + 1));
   const xb = document.getElementById('profXp'); if (xb) xb.style.width = Math.round(100 * L.into / L.need) + '%';
   const ni = document.getElementById('profNameIn'); if (ni && document.activeElement !== ni) ni.value = nameEl.value || '';
   const rk = document.getElementById('profRank'); if (rk) rk.innerHTML = ME ? 'Online rank: <b>' + esc(rankName(ME.r)) + '</b> · ' + (ME.wins | 0) + ' wins in ' + (ME.matches | 0) + ' matches · ' + (ME.kills | 0) + ' kills' : 'Play online to earn a rank.';
@@ -2774,6 +2997,7 @@ function gunUnder() {
 function pickFx(p) { const cx = p.x + p.w / 2, cy = p.y + p.h / 2; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addPart(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6, Math.cos(a) * 120, Math.sin(a) * 120 - 30, .32, '#ffe08a', 2.2, 0, 'glow'); } }   // a ring of sparks when you grab a gun
 function pickUpGun(g) {
   g = g || gunUnder(); if (!g || !player || player.dead) return false;
+  if (!canPickGun(g.wi)) { if (time - (pickUpGun.warn || -9) > 1.2) { pickUpGun.warn = time; showToast('LOCKED · ' + WEAPONS[g.wi].name.toUpperCase(), 1.8, 'Find this gun in a crate to use it'); sfx('empty'); } return false; }
   if (online && g.net) { g.pending = true; send({t: 'p', id: g.nid}); setTimeout(() => { g.pending = false; }, 1500); return true; }
   equipGun(g.wi, g.ammo); g.dead = true; guns = guns.filter(q => !q.dead);
   if (g.air && !online) stat('air');
@@ -2864,7 +3088,9 @@ function gunLv(e, wi) { return e === player && !online && PROG.up ? (PROG.up.g[w
 function magOf(e, wi) { const m = WEAPONS[wi].mag * (isDual(e, wi) ? 2 : 1), l = gunLv(e, wi); return l ? Math.round(m * (1 + .1 * l)) : m; }
 function reloadOf(e, wi) { return WEAPONS[wi].reload * (1 - .06 * gunLv(e, wi)); }
 function dmgOf(e, wi) { return WEAPONS[wi].dmg * (1 + .12 * gunLv(e, wi)); }
-function gunUpCost(wi, lv) { return Math.round(UP_COST[lv] * (.7 + .15 * (GUN_TIER[WEAPONS[wi].name] || 2)) / 10) * 10; }
+function gunUpCost(wi, lv) { return Math.round(UP_COST[lv] * (.7 + .15 * (GUN_TIER[WEAPONS[wi].name] || 2)) * .5 / 10) * 10; }
+const PARTS_NEED = [3, 6, 10, 15, 22], RAR_MULT = [1, 1.2, 1.5, 2];
+function partsNeed(wi, lv) { return Math.round(PARTS_NEED[lv] * RAR_MULT[gunRar(wi)]); }
 const _gunPics = {};
 function gunPic(wi) {
   if (_gunPics[wi]) return _gunPics[wi];
@@ -2890,37 +3116,47 @@ function buildArmory() {
   const a = PROG.up.armor | 0, n = PROG.up.nade | 0;
   let html = '<div class="acard gear"><div class="apic">🛡️</div><div class="ainfo"><b>Body armor</b>' + upPips(a, UP_MAX) + '<span>Damage taken ' + (a ? '−' + (a * 7) + '%' : 'normal') + (a < UP_MAX ? ' → −' + ((a + 1) * 7) + '%' : '') + '</span></div>' + btn(a < UP_MAX ? ARMOR_COST[a] : null, 'armUp:armor') + '</div>';
   html += '<div class="acard gear"><div class="apic">💣</div><div class="ainfo"><b>Grenade pouch</b>' + upPips(n, 2) + '<span>Start every round with ' + (3 + n) + (n < 2 ? ' → ' + (4 + n) : '') + ' grenades</span></div>' + btn(n < 2 ? NADE_COST[n] : null, 'armUp:nade') + '</div>';
-  html += WEAPONS.map((w, wi) => {
+  const order = WEAPONS.map((w, i) => i).sort((a, b) => (gunUnlocked(b) - gunUnlocked(a)) || a - b);
+  html += order.map(wi => { const w = WEAPONS[wi];
     const lv = PROG.up.g[wi] | 0, nx = Math.min(UP_MAX, lv + 1), f = (l, k) => Math.round(w.dmg * (1 + .12 * l) * (w.pellets > 1 ? w.pellets : 1));
     const dmgTxt = w.rocket ? 'Blast ' + Math.round(w.blast.dmg * (1 + .12 * lv)) + (lv < UP_MAX ? ' → ' + Math.round(w.blast.dmg * (1 + .12 * nx)) : '') : 'Damage ' + f(lv) + (lv < UP_MAX ? ' → ' + f(nx) : '');
     const magTxt = 'Mag ' + Math.round(w.mag * (1 + .1 * lv)) + (lv < UP_MAX ? ' → ' + Math.round(w.mag * (1 + .1 * nx)) : '');
     const relTxt = 'Reload ' + (w.reload * (1 - .06 * lv)).toFixed(1) + 's' + (lv < UP_MAX ? ' → ' + (w.reload * (1 - .06 * nx)).toFixed(1) + 's' : '');
-    return '<div class="acard"><div class="apic"><img alt="" src="' + gunPic(wi) + '"></div><div class="ainfo"><b>' + esc(w.name) + '</b>' + upPips(lv, UP_MAX) + '<span>' + dmgTxt + ' · ' + magTxt + ' · ' + relTxt + '</span></div>' + btn(lv < UP_MAX ? gunUpCost(wi, lv) : null, 'armUp:' + wi) + '</div>';
-  }).join('');
+    const pr = PROG.parts[wi] | 0, rr = RARITY[gunRar(wi)];
+    if (!gunUnlocked(wi)) return '<div class="acard locked" style="--rar:' + rr[2] + '"><div class="apic"><img alt="" src="' + gunPic(wi) + '"></div><div class="ainfo"><b>🔒 ' + esc(w.name) + ' <em class="rarTag">' + rr[1] + '</em></b><span>Locked · find it in a crate' + (pr ? ' · ⚙ ' + pr + ' parts saved' : '') + '</span></div><button class="btn ghost" data-act="openStore">Crates</button></div>';
+    const need = lv < UP_MAX ? partsNeed(wi, lv) : 0, cst = lv < UP_MAX ? gunUpCost(wi, lv) : null;
+    return '<div class="acard" style="--rar:' + rr[2] + '"><div class="apic"><img alt="" src="' + gunPic(wi) + '"></div><div class="ainfo"><b>' + esc(w.name) + ' <em class="rarTag">' + rr[1] + '</em></b>' + upPips(lv, UP_MAX) + '<span>' + dmgTxt + ' · ' + magTxt + ' · ' + relTxt + '</span><span class="parts">⚙ ' + pr + (lv < UP_MAX ? ' / ' + need : '') + ' parts</span></div>' + (cst == null ? '<button class="btn ghost" disabled>Max</button>' : '<button class="btn" data-act="armUp:' + wi + '"' + (PROG.coins < cst || pr < need ? ' disabled' : '') + '>Upgrade · ⚙ ' + need + ' · 🪙 ' + cst + '</button>') + '</div>'; }).join('');
   el.innerHTML = html;
 }
 function armUp(k) {
   let cost;
   if (k === 'armor') { const a = PROG.up.armor | 0; if (a >= UP_MAX) return; cost = ARMOR_COST[a]; if (PROG.coins < cost) return; PROG.up.armor = a + 1; }
   else if (k === 'nade') { const n = PROG.up.nade | 0; if (n >= 2) return; cost = NADE_COST[n]; if (PROG.coins < cost) return; PROG.up.nade = n + 1; }
-  else { const wi = +k; if (!WEAPONS[wi]) return; const lv = PROG.up.g[wi] | 0; if (lv >= UP_MAX) return; cost = gunUpCost(wi, lv); if (PROG.coins < cost) return; PROG.up.g[wi] = lv + 1; }
+  else { const wi = +k; if (!WEAPONS[wi] || !gunUnlocked(wi)) return; const lv = PROG.up.g[wi] | 0; if (lv >= UP_MAX) return; cost = gunUpCost(wi, lv); const need = partsNeed(wi, lv); if (PROG.coins < cost || (PROG.parts[wi] | 0) < need) return; PROG.parts[wi] -= need; PROG.up.g[wi] = lv + 1; }
   PROG.coins -= cost; saveProg(); sfx('weapon'); buildArmory();
   const chip = document.getElementById('coinChip'); if (chip) chip.textContent = PROG.coins.toLocaleString('en-IN');
 }
 // ====================== Loadout, dual wield, proximity mines, online bots, sniper AI ======================
 // ---- loadout: pick two guns for quick battle and online matches
-const LOADOUT_DEFAULT = [3, 11];
+const LOADOUT_DEFAULT = [3, 12];
 let LOADOUT = LOADOUT_DEFAULT.slice();
 try { const l = JSON.parse(localStorage.getItem('js_loadout') || 'null'); if (Array.isArray(l) && l.length === 2 && l.every(v => WEAPONS[v | 0])) LOADOUT = l.map(v => v | 0); } catch (e) {}
-function myLoadout() { return [...new Set([0, LOADOUT[1], LOADOUT[0]])]; }   // the last one is in your hands when you spawn
+function fixLoadout() {   // a loadout can only hold guns you have unlocked
+  let ch = false; for (let k = 0; k < 2; k++) if (!gunUnlocked(LOADOUT[k])) { LOADOUT[k] = LOADOUT_DEFAULT.find(v => v !== LOADOUT[1 - k] && gunUnlocked(v)) || 3; ch = true; }
+  if (LOADOUT[0] === LOADOUT[1]) { LOADOUT[1] = STARTER_GUNS.find(v => v && v !== LOADOUT[0]); ch = true; }
+  if (ch) try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
+}
+function myLoadout() { fixLoadout(); return [...new Set([0, LOADOUT[1], LOADOUT[0]])]; }   // the last one is in your hands when you spawn
 function openLoadout() { buildLoadout(); showMenu('loadout', ''); }
 function buildLoadout() {
   const el = document.getElementById('loGrid'); if (!el) return;
-  el.innerHTML = [0, 1].map(slot => '<h3>' + (slot ? 'Secondary' : 'Primary') + ' · ' + esc(WEAPONS[LOADOUT[slot]].name) + '</h3><div class="loRow">' +
-    WEAPONS.map((w, wi) => wi === 0 ? '' : '<button class="loGun' + (LOADOUT[slot] === wi ? ' on' : '') + '" data-act="loPick:' + slot + '|' + wi + '"><img alt="" src="' + gunPic(wi) + '"><span>' + esc(w.name) + '</span></button>').join('') + '</div>').join('');
+  fixLoadout();
+  el.innerHTML = '<p class="shopnote">' + gunCount() + ' of ' + WEAPONS.length + ' guns unlocked. Locked guns come out of crates in the <button class="linkBtn" data-act="openStore">Store</button>.</p>' + [0, 1].map(slot => '<h3>' + (slot ? 'Secondary' : 'Primary') + ' · ' + esc(WEAPONS[LOADOUT[slot]].name) + '</h3><div class="loRow">' +
+    WEAPONS.map((w, wi) => wi === 0 ? '' : gunUnlocked(wi) ? '<button class="loGun' + (LOADOUT[slot] === wi ? ' on' : '') + '" data-act="loPick:' + slot + '|' + wi + '"><img alt="" src="' + gunPic(wi) + '"><span>' + esc(w.name) + '</span></button>'
+      : '<button class="loGun locked" disabled title="Find it in a crate"><img alt="" src="' + gunPic(wi) + '"><span>🔒 ' + esc(w.name) + '</span></button>').join('') + '</div>').join('');
 }
 function loPick(arg) {
-  const [slot, wi] = String(arg).split('|').map(v => v | 0); if (!WEAPONS[wi] || (slot !== 0 && slot !== 1)) return;
+  const [slot, wi] = String(arg).split('|').map(v => v | 0); if (!WEAPONS[wi] || (slot !== 0 && slot !== 1) || !gunUnlocked(wi)) return;
   LOADOUT[slot] = wi; if (LOADOUT[0] === LOADOUT[1]) LOADOUT[1 - slot] = LOADOUT_DEFAULT.find(v => v !== wi);
   try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
   buildLoadout();
@@ -4520,7 +4756,9 @@ function render() {
   drawDmgNums(0);
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   drawShells();
+  const betaTr = betaOn('tracer');
   for (const b of bullets) {
+    if (betaTr && !b.rocket && !b.flame) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(GLOW.gold, b.x - 7, b.y - 7, 14, 14); }
     if (b.rocket) {
       const a = Math.atan2(b.vy, b.vx); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(GLOW.fire, b.x - Math.cos(a) * 14 - 18, b.y - Math.sin(a) * 14 - 18, 36, 36);
       ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a);
@@ -4602,7 +4840,7 @@ function render() {
     ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy - 5); ctx.moveTo(cx, cy + 5); ctx.lineTo(cx, cy + 14); ctx.stroke();
     ctx.fillStyle = blocked ? 'rgba(255,120,120,.95)' : '#ffffff'; ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
     if (killMark > 0) { const k = 9 + (.35 - killMark) * 30; ctx.strokeStyle = 'rgba(255,210,63,' + (killMark / .35).toFixed(2) + ')'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(cx - k - 7, cy - k - 7); ctx.lineTo(cx - k, cy - k); ctx.moveTo(cx + k + 7, cy - k - 7); ctx.lineTo(cx + k, cy - k); ctx.moveTo(cx - k - 7, cy + k + 7); ctx.lineTo(cx - k, cy + k); ctx.moveTo(cx + k + 7, cy + k + 7); ctx.lineTo(cx + k, cy + k); ctx.stroke(); }
-    if (hitMark > 0) { const k = 6 + (0.16 - hitMark) * 40; ctx.strokeStyle = 'rgba(255,80,80,' + (hitMark / .16) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - k - 5, cy - k - 5); ctx.lineTo(cx - k, cy - k); ctx.moveTo(cx + k + 5, cy - k - 5); ctx.lineTo(cx + k, cy - k); ctx.moveTo(cx - k - 5, cy + k + 5); ctx.lineTo(cx - k, cy + k); ctx.moveTo(cx + k + 5, cy + k + 5); ctx.lineTo(cx + k, cy + k); ctx.stroke(); }
+    if (hitMark > 0) { const k = (6 + (0.16 - hitMark) * 40) * (betaOn('xlhit') ? 1.5 : 1); ctx.strokeStyle = 'rgba(255,80,80,' + (hitMark / .16) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - k - 5, cy - k - 5); ctx.lineTo(cx - k, cy - k); ctx.moveTo(cx + k + 5, cy - k - 5); ctx.lineTo(cx + k, cy - k); ctx.moveTo(cx - k - 5, cy + k + 5); ctx.lineTo(cx - k, cy + k); ctx.moveTo(cx + k + 5, cy + k + 5); ctx.lineTo(cx + k, cy + k); ctx.stroke(); }
   }
 
   drawAtmosphere();
@@ -5163,8 +5401,9 @@ function drawHud() {
     const b = lay.pick, pulse = 1 + .05 * Math.sin(time * 8);
     ctx.save(); ctx.translate(b.x, b.y); ctx.scale(pulse, pulse); ctx.translate(-b.x, -b.y);
     circleBtn(b, '', .5); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+    const lk = !canPickGun(g.wi); if (lk) ctx.globalAlpha = HUD_A * .55;
     ctx.save(); ctx.translate(b.x - (WEAPONS[g.wi].len || 24) * .4, b.y - 6 * u); ctx.scale(.8 * u, .8 * u); drawGun(g.wi); ctx.restore();
-    hudText('PICK UP', b.x, b.y + b.r * .62, 9 * u, '#ffd23f', 'center');
+    ctx.globalAlpha = HUD_A; hudText(lk ? '🔒 LOCKED' : 'PICK UP', b.x, b.y + b.r * .62, 9 * u, lk ? '#ff8a8a' : '#ffd23f', 'center');
     ctx.restore();
   } }
   circleBtn(lay.swap, ''); ctx.save(); ctx.translate(lay.swap.x - 13 * u, lay.swap.y - 3 * u); ctx.scale(.9 * u, .9 * u); drawGun(lo[(lo.indexOf(player.wi) + 1) % lo.length]); ctx.restore();
@@ -7442,6 +7681,7 @@ function levelComplete() {
   completing = true; state = 'results'; sfx('win');
   const i = currentLevel;
   if (WEEKLY) { finishWeekly(i); return; }
+  if (i >= unlocked && !SPECIAL) grantCrate(STORY[i] && STORY[i].boss ? 'e' : 's', 'Level ' + (i + 1) + ' cleared');
   unlocked = Math.max(unlocked, Math.min(STORY.length - 1, i + 1)); saveProgress();
   lastResult = {r: scoreRound(), i};
   stat('lv'); if (lastResult.r.n === 3) stat('perfect');
