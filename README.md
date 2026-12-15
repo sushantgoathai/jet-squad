@@ -301,3 +301,6 @@ The main menu is now a game lobby instead of one long page.
   - **Weekly challenges:** this week's challenge, daily missions and medals.
 
 Back buttons return to the screen you came from. Offline quick battles end on a results screen with **Play again**, **Multiplayer menu** and **Home**.
+
+## Opening screen
+The opening now plays over a night battlefield: searchlights, artillery flashes on the horizon, smoke drifting along the ground, and your squad shooting down a drone. Then the JET SQUAD logo slams in, and **your own soldier**, in your look, flies down and lands on the left. A real loading bar at the bottom prepares every gun picture, every sound and all 9 maps. **TAP TO START** appears when it's full and takes you to the home screen.
