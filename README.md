@@ -247,3 +247,11 @@ Open **🧑‍✈️ Soldier** from the main menu (this used to be the Shop). A 
 - **Skin tone:** chosen by name, or one of five tones.
 
 Headgear, suit colour, jet trails and gun skins are still here too. Every item has a picture card. Tap **👁 Try** to see an item on your soldier before you spend coins on it, or tap **🎲 Random look** for a surprise outfit built from items you already own. Your look is saved with your progress and save code. Your friends see it in online matches, along with your face on the HUD.
+
+## Animations and feel
+- **Jump:** press **Space**, or tap the new **Jump** button on phones (next to the knife), for a quick hop off the ground. Keep holding Space and the jetpack takes over. You can move the Jump button in the HUD layout editor.
+- **Landing:** after a fall, your soldier squashes down, dust flies and you hear a thud. Bigger falls give a bigger squash.
+- **Reload:** the gun dips while you reload, and the empty magazine drops out.
+- **Idle:** soldiers breathe when standing still.
+- **Victory:** the winner raises their gun and hops (shown at the end of a match).
+- **Sound fix:** a second helper with the same name as the sound maker had silently replaced it. Because of that, the background music and many effects (the kill ding, pickups, weapon swaps, win/lose jingles, menu clicks, hurt sounds) were not playing at all. They all play now.

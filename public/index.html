@@ -682,7 +682,7 @@ function resetSettings() { SET = JSON.parse(JSON.stringify(SET_DEFAULT)); LOWGFX
 
 // ---------- Layout editor: drag the touch controls where you want them ----------
 let editPrev = null, editDrag = null;
-const EDIT_KEYS = [['L', 'MOVE'], ['R', 'AIM · FIRE'], ['swap', 'SWAP'], ['mine', 'MINE'], ['scope', 'SCOPE'], ['pick', 'PICK UP'], ['reload', 'RELOAD'], ['nade', 'GRENADE'], ['melee', 'KNIFE'], ['pause', 'PAUSE'], ['full', 'FULL']];
+const EDIT_KEYS = [['L', 'MOVE'], ['R', 'AIM · FIRE'], ['swap', 'SWAP'], ['mine', 'MINE'], ['scope', 'SCOPE'], ['pick', 'PICK UP'], ['reload', 'RELOAD'], ['nade', 'GRENADE'], ['melee', 'KNIFE'], ['jump', 'JUMP'], ['pause', 'PAUSE'], ['full', 'FULL']];
 function startLayoutEdit() { editPrev = {state, cam: {x: cam.x, y: cam.y}}; state = 'hudedit'; menu.style.display = 'none'; menuKind = ''; }
 function endLayoutEdit() { saveSettings(); state = editPrev ? editPrev.state : 'menu'; if (editPrev) { cam.x = editPrev.cam.x; cam.y = editPrev.cam.y; } editPrev = null; syncSettingsUI(); showMenu('settings', ''); }
 function editButtons() { const u = uiScale; return {done: {x: W / 2 + 8 * u, y: inset.t + 52 * u, w: 120 * u, h: 40 * u}, reset: {x: W / 2 - 128 * u, y: inset.t + 52 * u, w: 120 * u, h: 40 * u}}; }
@@ -1157,7 +1157,8 @@ function audioInit() {
 }
 function applyVolumes() { if (!SND.ctx) return; SND.master.gain.value = SET.vm; SND.sfx.gain.value = SET.vs; SND.mus.gain.value = SET.vmu * .55; }
 if (typeof addEventListener === 'function') for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, audioInit, {passive: true});
-function tone(type, f0, f1, dur, vol, when, dest, pan) {
+// (was called tone(), which a colour helper of the same name further down silently replaced: music and many effects never played)
+function synth(type, f0, f1, dur, vol, when, dest, pan) {
   const c = SND.ctx, t = when || c.currentTime, o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
@@ -1280,10 +1281,10 @@ function sfx(name, x, y, extra, mine) {
       splay('g' + k, (own ? .62 : .5) * v * jit(.12), pan, dist, jit(.05), 0, !own);
       break; }
     case 'boom': splay('boom', .95 * v, pan, dist * .6, jit(.06)); break;
-    case 'death': noiseHit(.35, .4 * v, 'lowpass', 900, 120, 1, 0, 0, pan); tone('triangle', 300, 90, .3, .15 * v, 0, 0, pan); break;
+    case 'death': noiseHit(.35, .4 * v, 'lowpass', 900, 120, 1, 0, 0, pan); synth('triangle', 300, 90, .3, .15 * v, 0, 0, pan); break;
     case 'hit': splay(extra === 'head' ? 'head' : 'hit', extra === 'head' ? .42 : .3, 0, 0, jit(.04)); break;
-    case 'hurt': tone('sine', 220, 90, .16, .35); noiseHit(.08, .2, 'lowpass', 800, 300, 1); break;
-    case 'kill': tone('triangle', 880, 880, .09, .22); tone('triangle', 1320, 1320, .14, .2, SND.ctx.currentTime + .08); break;
+    case 'hurt': synth('sine', 220, 90, .16, .35); noiseHit(.08, .2, 'lowpass', 800, 300, 1); break;
+    case 'kill': synth('triangle', 880, 880, .09, .22); synth('triangle', 1320, 1320, .14, .2, SND.ctx.currentTime + .08); break;
     case 'reload': { const T = Math.max(.6, +extra || 1.5); splay('magout', .45, 0, 0, jit(.04)); splay('magin', .55, 0, 0, jit(.04), now + T * .62); splay('bolt', .45, 0, 0, jit(.04), now + T * .88); break; }
     case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
     case 'pin': splay('pin', .35 * v, pan, dist); break;
@@ -1291,16 +1292,18 @@ function sfx(name, x, y, extra, mine) {
     case 'empty': splay('empty', .5, 0, 0, jit(.05)); break;
     case 'throw': splay('pin', .3 * v, pan, dist); splay('whoosh', .4 * v, pan, dist, .8, now + .08); break;
     case 'melee': splay('whoosh', .5 * v, pan, dist, jit(.1)); break;
-    case 'smack': tone('sine', 160, 60, .12, .45 * v, 0, 0, pan); noiseHit(.07, .35 * v, 'lowpass', 1200, 300, 1, 0, 0, pan); break;
-    case 'pickup': tone('sine', 660, 990, .12, .25); tone('sine', 990, 1320, .12, .2, now + .09); break;
-    case 'weapon': tone('triangle', 440, 440, .1, .2); tone('triangle', 660, 660, .1, .2, now + .1); tone('triangle', 880, 880, .18, .22, now + .2); break;
-    case 'toast': tone('triangle', 520, 520, .12, .14); tone('triangle', 780, 780, .2, .12, now + .1); break;
-    case 'streak': tone('sawtooth', 330, 660, .25, .12); tone('triangle', 990, 990, .3, .18, now + .12); break;
-    case 'win': [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, .35, .22, now + i * .13)); break;
-    case 'lose': [392, 330, 262].forEach((f, i) => tone('triangle', f, f, .4, .2, now + i * .16)); break;
-    case 'click': tone('sine', 1200, 900, .04, .12); break;
+    case 'smack': synth('sine', 160, 60, .12, .45 * v, 0, 0, pan); noiseHit(.07, .35 * v, 'lowpass', 1200, 300, 1, 0, 0, pan); break;
+    case 'pickup': synth('sine', 660, 990, .12, .25); synth('sine', 990, 1320, .12, .2, now + .09); break;
+    case 'weapon': synth('triangle', 440, 440, .1, .2); synth('triangle', 660, 660, .1, .2, now + .1); synth('triangle', 880, 880, .18, .22, now + .2); break;
+    case 'toast': synth('triangle', 520, 520, .12, .14); synth('triangle', 780, 780, .2, .12, now + .1); break;
+    case 'streak': synth('sawtooth', 330, 660, .25, .12); synth('triangle', 990, 990, .3, .18, now + .12); break;
+    case 'win': [523, 659, 784, 1046].forEach((f, i) => synth('triangle', f, f, .35, .22, now + i * .13)); break;
+    case 'lose': [392, 330, 262].forEach((f, i) => synth('triangle', f, f, .4, .2, now + i * .16)); break;
+    case 'click': synth('sine', 1200, 900, .04, .12); break;
+    case 'jump': synth('sine', 220, 420, .09, .1 * v); noiseHit(.05, .05 * v, 'lowpass', 900, 600, 1, 0, SND.sfx); break;
+    case 'land': synth('sine', 120, 55, .12, .22 * v * (extra || 1)); noiseHit(.08, .1 * v * (extra || 1), 'lowpass', 700, 300, 1, 0, SND.sfx); break;
     case 'bounce': splay('thud', .3 * v, pan, dist, jit(.12)); splay('tink', .06 * v, pan, dist, .6); break;
-    case 'pad': tone('sine', 300, 900, .25, .3 * v, 0, 0, pan); break;
+    case 'pad': synth('sine', 300, 900, .25, .3 * v, 0, 0, pan); break;
     case 'crate': noiseHit(.25, .45 * v, 'bandpass', 700, 200, 1.5, 0, 0, pan); break;
   }
 }
@@ -1355,17 +1358,17 @@ function musicTick() {
   if (SND.musT < c.currentTime) SND.musT = c.currentTime + .05;
   while (SND.musT < c.currentTime + .3) {
     const t = SND.musT, st = SND.step++, r = M.root, D = SND.mus;
-    if (st % 8 === 0) { tone('sawtooth', r / 2, r / 2, beat * 8, M.drone * .5, t, D); tone('sawtooth', r * .75, r * .75, beat * 8, M.drone * .35, t + beat * 2, D); tone('sine', r, r, beat * 8, M.drone * .6, t + beat * 4, D); }
+    if (st % 8 === 0) { synth('sawtooth', r / 2, r / 2, beat * 8, M.drone * .5, t, D); synth('sawtooth', r * .75, r * .75, beat * 8, M.drone * .35, t + beat * 2, D); synth('sine', r, r, beat * 8, M.drone * .6, t + beat * 4, D); }
     if (M.tabla) {
       const pat = M.tabla === 2 ? [1, 0, 2, 1, 1, 2, 0, 2] : [1, 0, 2, 0, 1, 2, 0, 0];
       const h = pat[st % 8];
-      if (h === 1) { tone('sine', 140, 70, .25, .32, t, D); }
-      if (h === 2) { tone('triangle', 640, 520, .08, .12, t, D); noiseHit(.04, .08, 'bandpass', 3500, 3500, 4, t, D); }
+      if (h === 1) { synth('sine', 140, 70, .25, .32, t, D); }
+      if (h === 2) { synth('triangle', 640, 520, .08, .12, t, D); noiseHit(.04, .08, 'bandpass', 3500, 3500, 4, t, D); }
     }
     if (st % 2 === 0 && Math.random() < (mood === 'menu' ? .45 : .35)) {
       const deg = M.scale[Math.floor(Math.random() * M.scale.length)], oct = Math.random() < .3 ? 2 : 1;
       const f = r * oct * Math.pow(2, deg / 12);
-      tone('triangle', f * 1.01, f, beat * 1.8, .09, t, D); tone('sine', f * 2, f * 2, beat * .9, .025, t, D);
+      synth('triangle', f * 1.01, f, beat * 1.8, .09, t, D); synth('sine', f * 2, f * 2, beat * .9, .025, t, D);
     }
     SND.musT += beat;
   }
@@ -2790,8 +2793,9 @@ function startReload(e) {
     if (e === player && e.ammo[e.wi] <= 0) { const lo = e.loadout || [0]; const nx = lo.find(k => k !== e.wi && !(e.res && e.res[k] !== undefined && e.res[k] <= 0 && e.ammo[k] <= 0)); if (nx !== undefined) { switchWeapon(e, nx); showToast('OUT OF AMMO', 1.4, 'Grab an ammo box to refill ' + WEAPONS[e.reloadW === undefined ? e.wi : e.reloadW].name); } }
     return;
   }
-  e.reload = reloadOf(e, e.wi); e.reloadW = e.wi;
+  e.reload = reloadOf(e, e.wi); e.reloadW = e.wi; e.reloadMax = e.reload;
   if (e === player) sfx('reload', undefined, undefined, e.reload);
+  if (!WEAPONS[e.wi].flame && (e === player || Math.hypot(e.x - player.x, e.y - player.y) < 900)) addPart(e.x + 12 + e.dir * 8, e.y + 18, e.dir * rnd(20, 60), rnd(-90, -40), .9, '#3b3f47', 3.5, 900, 'mag');   // the empty magazine drops out
 }
 // burst rifle: the two follow-up shots of a pull
 function burstTick(e, dt) {
@@ -2971,6 +2975,11 @@ function applyInput(e, inp, dt) {
   e.vx += clamp(target - e.vx, -acc * dt, acc * dt);
   e.vy += 960 * (weeklyMod('lowgrav') ? .55 : 1) * dt;
   e.wantThr = !!inp.thrust;
+  if (inp.jump && e.onGround && !(e.jumpCd > 0)) {   // a quick hop off the ground, then the jetpack takes over if you keep holding
+    e.vy = -430; e.boost = Math.max(e.boost || 0, .22); e.onGround = false; e.jumpCd = .3; e.airT = 0;
+    sfx('jump', e.x, e.y); for (let k = 0; k < 6; k++) addPart(e.x + 12 + rnd(-8, 8), e.y + e.h, rnd(-60, 60), rnd(-40, -10), rnd(.25, .45), 'rgba(180,170,150,.7)', rnd(2, 4), 120, 'dust');
+  }
+  if (e.jumpCd > 0) e.jumpCd -= dt;
   if (inp.thrust && e.fuel > 0) {
     e.vy -= 1500 * dt; e.fuel = Math.max(0, e.fuel - 19 * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true;
     addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
@@ -3050,8 +3059,10 @@ function botInput(b, dt) {
 }
 
 // ---------- Input: keyboard + mouse ----------
+let jumpQ = false;   // a jump asked for (Space, the Jump button); used once, on the ground
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); keys[k] = true;
+  if (k === ' ' && !e.repeat && state === 'play') jumpQ = true;
   if (state === 'intro') { introEnd(); return; }
   if (k === 'escape') {
     if (state === 'cutscene') { cutEnd(); return; }
@@ -3105,6 +3116,7 @@ function layout() {
     reload: {x: right - 38 * u, y: top + 40 * u, r: 27 * u},
     nade: {x: inset.l + sr * 2 + m + 10 * u + 40 * u, y: H - inset.b - 34 * u, r: 26 * u},
     melee: {x: right - sr * 2 - m - 10 * u - 40 * u, y: H - inset.b - 34 * u, r: 26 * u},
+    jump: {x: right - sr * 2 - m - 10 * u - 100 * u, y: H - inset.b - 34 * u, r: 22 * u},
     mine: {x: inset.l + sr * 2 + m + 10 * u + 100 * u, y: H - inset.b - 34 * u, r: 22 * u},
     pause: {x: right - 96 * u, y: top + 28 * u, r: 18 * u},
     full: {x: right - 140 * u, y: top + 28 * u, r: 18 * u}
@@ -3150,6 +3162,7 @@ cv.addEventListener('touchstart', e => {
     if (hitBtn(lay.nade, x, y)) { throwGrenade(player); continue; }
     if (hitBtn(lay.mine, x, y)) { layMine(player); continue; }
     if (hitBtn(lay.melee, x, y)) { doMelee(player); continue; }
+    if (hitBtn(lay.jump, x, y)) { jumpQ = true; buzz(6); continue; }
     if (x < W / 2) { if (!tL) tL = {id: t.identifier, sx: x, sy: y, x, y, sr: lay.sr}; }
     else if (!tR) tR = {id: t.identifier, sx: x, sy: y, x, y, sr: lay.sr};
   }
@@ -3223,7 +3236,8 @@ function playerInput() {
     const s = shoulder(player);
     aim = Math.atan2(mouse.wy - s.y, mouse.wx - s.x);
   }
-  return {mx, thrust, fire, aim};
+  const jump = jumpQ; jumpQ = false;
+  return {mx, thrust, fire, aim, jump};
 }
 
 // ---------- Update ----------
@@ -3251,7 +3265,15 @@ function update(dt) {
     const inp = e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
     applyInput(e, inp, dt);
     if (!e.isBoss) regenHealth(e, dt);
+    const wasG = e.onGround, fallV = e.vy;
     moveEnt(e, dt);
+    if (!e.onGround) e.airT = (e.airT || 0) + dt;
+    if (e.onGround && !wasG && fallV > 230 && (e.airT || 0) > .18 && !e.isBoss) {   // landing: squash, dust and a thud
+      const k = clamp((fallV - 230) / 420, 0, 1); e.landT = .2; e.landK = .08 + .14 * k;
+      if (e === player || Math.hypot(e.x - player.x, e.y - player.y) < 900) { sfx('land', e.x, e.y, .3 + .7 * k); for (let q = 0; q < 4 + 6 * k; q++) addPart(e.x + 12 + rnd(-10, 10), e.y + e.h, rnd(-90, 90) * (q % 2 ? 1 : -1), rnd(-50, -10), rnd(.3, .55), 'rgba(185,175,155,.75)', rnd(2, 4.5), 140, 'dust'); }
+    }
+    if (e.onGround) e.airT = 0;
+    if (e.landT > 0) e.landT -= dt;
     e.x = clamp(e.x, 0, WORLD_W - e.w); e.y = clamp(e.y, 0, WORLD_H - e.h);
     if (!e.isBoss) for (const hz of HAZ) if (overlap(e, hz)) { e.hp -= 45 * dt; if (e.hp <= 0) die(e, null); break; }
   }
@@ -3757,6 +3779,13 @@ function drawFace(id, fx, hy, d, O, e) {
       ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(fx - 3.5 + d, hy - 2.6, 2.2, 1.2);
   }
 }
+// the gun arm: follows the aim, dips while reloading, goes up in the air to celebrate a win
+function armAngle(e) {
+  if (e.victoryT > 0) return e.dir > 0 ? -1.15 + Math.sin(time * 9) * .12 : Math.PI + 1.15 - Math.sin(time * 9) * .12;
+  if (e.reload > 0 && e.reloadMax) { const k = 1 - e.reload / e.reloadMax; return e.aim + e.dir * .65 * Math.sin(Math.PI * clamp(k, 0, 1)); }
+  return e.aim;
+}
+const breathe = e => e.onGround && Math.abs(e.vx) < 30 && !(e.hurt > 0) ? Math.sin(time * 2.6 + e.x * .01) * .7 - .35 : 0;
 function drawSoldierDoodle(e) {
   const d = e.dir, hurt = (e.hurt || 0) > 0, O = '#1b1713';
   const LK = e.look || {}, OF = OUTFITS[LK.outfit];
@@ -3789,6 +3818,7 @@ function drawSoldierDoodle(e) {
     ctx.restore();
   };
   if (air) { leg(-3 * d, d * .75, true); leg(3 * d, d * .25 - (e.thr ? .1 : 0) * d, false); } else { leg(-3 * d, -swing * d, true); leg(3 * d, swing * d, false); }
+  ctx.save(); ctx.translate(0, breathe(e));   // idle breathing: everything above the legs
   // shirt with pockets and belt
   ctx.save(); ctx.scale(BW, 1); ctx.lineWidth = 2 / BW;
   ctx.fillStyle = shirt; rrPath(-8, -9, 16, 18, 4); ctx.fill();
@@ -3819,7 +3849,7 @@ function drawSoldierDoodle(e) {
   }
   if (faceId !== 'face_grin' && faceId !== 'face_beard') { ctx.beginPath(); ctx.moveTo(fx - 2, hy + 5); ctx.quadraticCurveTo(fx + .5, hy + (e.hurt > 0 ? 4 : 6.4), fx + 3, hy + 5); ctx.stroke(); }
   // arms and gun, turned to the aim
-  ctx.save(); ctx.translate(0, -4); ctx.rotate(e.aim); if (d < 0) ctx.scale(1, -1);
+  ctx.save(); ctx.translate(0, -4); ctx.rotate(armAngle(e)); if (d < 0) ctx.scale(1, -1);
   ctx.fillStyle = shirtD; rrPath(0, 1, 14, 5, 2.5); ctx.fill(); ctx.stroke();
   if (isDual(e)) { ctx.save(); ctx.translate(-3, 6); ctx.globalAlpha *= .92; drawGun(e.wi, e.skin); ctx.restore(); }
   drawGun(e.wi, e.skin);
@@ -3832,6 +3862,7 @@ function drawSoldierDoodle(e) {
     for (let k = 0; k < 12; k++) { const rr = (k % 2 ? 3 : (k % 4 ? 6.5 : 9)) * s, an = rot + k * Math.PI / 6; ctx.lineTo(L + 4 * s + Math.cos(an) * rr * (k % 4 === 0 ? 1.35 : 1), Math.sin(an) * rr * .8); }
     ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(L + 4 * s, 0, 2.4 * s, 0, Math.PI * 2); ctx.fill();
   }
+  ctx.restore();
   ctx.restore();
   ctx.lineCap = 'butt';
   if (e.meleeT > 0) drawMeleeSwoosh(e);
@@ -3874,6 +3905,7 @@ function drawSoldier(e) {
     ctx.restore();
   };
   leg(-3 * d, -swing * d, true); leg(3 * d, swing * d, false);
+  ctx.save(); ctx.translate(0, breathe(e));
   // torso (vest)
   ctx.fillStyle = T; rr(-10, -9, 20, 19, 5);
   ctx.fillStyle = Td; ctx.fillRect(d > 0 ? -10 : 5, -5, 5, 13);
@@ -3895,7 +3927,7 @@ function drawSoldier(e) {
     ctx.fillStyle = 'rgba(127,220,255,.75)'; ctx.fillRect(d > 0 ? 2 : -8, -15.5, 5, 1.5);
   }
   // arms + gun (rotated to aim)
-  ctx.save(); ctx.translate(0, -4); ctx.rotate(e.aim); if (d < 0) ctx.scale(1, -1);
+  ctx.save(); ctx.translate(0, -4); ctx.rotate(armAngle(e)); if (d < 0) ctx.scale(1, -1);
   ctx.fillStyle = Td; rr(0, 1, 15, 5, 2.5);
   if (isDual(e)) { ctx.save(); ctx.translate(-3, 6); ctx.globalAlpha *= .92; drawGun(e.wi, e.skin); ctx.restore(); }
   drawGun(e.wi, e.skin);
@@ -3909,6 +3941,7 @@ function drawSoldier(e) {
     ctx.moveTo(L, -4 * s); ctx.lineTo(L + 14 * s, 0); ctx.lineTo(L, 4 * s); ctx.lineTo(L + 4, 0); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
   }
+  ctx.restore();
   ctx.restore();
   if (e.meleeT > 0) drawMeleeSwoosh(e);
 }
@@ -3932,6 +3965,8 @@ function drawEnt(e) {
   if (e.onGround) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, e.y + e.h + 1, 14 * (e.sc || 1), 3.5 * (e.sc || 1), 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.save(); ctx.translate(cx, cy);
   if (e.sc) ctx.scale(e.sc, e.sc);
+  if (e.victoryT > 0) ctx.translate(0, -Math.abs(Math.sin(time * 6)) * 7);
+  if (e.landT > 0 && !e.isBoss) { const q = Math.sin(e.landT / .2 * Math.PI) * (e.landK || .1); ctx.translate(0, 22); ctx.scale(1 + q, 1 - q); ctx.translate(0, -22); }   // squash from the feet
   if (e.isBoss) {
     ctx.save();
     if (e.bossType === 'ravana') {
@@ -4096,6 +4131,8 @@ function render() {
     if (p.kind === 'smoke') { const r = p.size * (1 + (1 - a) * 2.2); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); }
     else if (p.kind === 'puffD') { const r = p.size * (1 + (1 - a) * 1.4); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(27,23,19,' + (a * .85).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.stroke(); }
     else if (p.kind === 'gib') { p.r += (p.vr || 0) * .016; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); rrPath(-p.size / 2, -p.h / 2, p.size, p.h, 2); ctx.fill(); ctx.strokeStyle = '#1b1713'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); }
+    else if (p.kind === 'dust') { const r = p.size * (1 + (1 - a) * 1.6); ctx.globalAlpha = a * .8; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'mag') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((1 - a) * 9 * (p.vx < 0 ? -1 : 1)); ctx.fillRect(-1.6, -3.5, 3.2, 7); ctx.restore(); }
     else ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
   }
   ctx.globalCompositeOperation = 'lighter';
@@ -4600,6 +4637,12 @@ function drawHud() {
     ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(-.7); ctx.scale(u, u);
     ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(-2, -14); ctx.lineTo(3, -14); ctx.lineTo(3, 4); ctx.lineTo(-2, 8); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-3, 4, 7, 10); ctx.fillStyle = '#8a8f9c'; ctx.fillRect(-6, 3, 13, 3); ctx.restore();
+  }
+  {   // jump: an up chevron over a little platform
+    const b = lay.jump; circleBtn(b, '', player.onGround ? .25 : .06);
+    ctx.save(); ctx.translate(b.x, b.y); ctx.scale(u, u); ctx.globalAlpha = HUD_A * (player.onGround ? 1 : .45);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-7, 1); ctx.lineTo(0, -6); ctx.lineTo(7, 1); ctx.moveTo(-7, 8); ctx.lineTo(0, 1); ctx.lineTo(7, 8); ctx.stroke(); ctx.restore(); ctx.globalAlpha = HUD_A;
   }
   circleBtn(lay.pause, '');
   { const b = lay.pause; ctx.fillStyle = '#fff'; ctx.fillRect(b.x - 6 * u, b.y - 7 * u, 4 * u, 14 * u); ctx.fillRect(b.x + 2 * u, b.y - 7 * u, 4 * u, 14 * u); }
