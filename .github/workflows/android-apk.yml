@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare the web game and the Android project
         working-directory: android-app
@@ -33,10 +33,10 @@ jobs:
         working-directory: android-app
         continue-on-error: true
         run: |
-          mkdir -p assets
-          cp ../public/icon-512.png assets/icon-only.png
-          cp ../public/icon-512.png assets/icon-foreground.png
-          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0e1424' --iconBackgroundColorDark '#0e1424' --splashBackgroundColor '#0e1424' --splashBackgroundColorDark '#0e1424'
+          # assets/ holds the icon (full picture as the adaptive background, empty foreground) and the splash screen
+          npx --yes @capacitor/assets@3 generate --android
+          # if the icon step left a broken adaptive icon behind, fall back to Capacitor's default icon
+          if grep -rq "@mipmap/ic_launcher_background" android/app/src/main/res/mipmap-anydpi-v26/ && ! ls android/app/src/main/res/mipmap-*/ic_launcher_background.png >/dev/null 2>&1; then git -C .. status >/dev/null; rm -rf android && npx cap add android && node build.js wss://jet-squad-india.onrender.com && npx cap sync android; fi
       - name: Version number and signing key
         working-directory: android-app
         run: |
