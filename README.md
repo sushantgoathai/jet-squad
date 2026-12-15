@@ -260,3 +260,9 @@ Headgear, suit colour, jet trails and gun skins are still here too. Every item h
 - **Countdown:** quick battles, modes (not practice or training), story levels and every new online round start with **3, 2, 1, GO!** Nobody can move, shoot, throw or knife until GO.
 - **Match timer:** in all-vs-all and Gun Game, a pill under your health shows the match time and the goal (first to N, plus the current best score). Team matches show the time inside the score pill.
 - **Victory / Defeat:** when a match ends, the camera goes to the winner. They raise their gun and hop, with confetti if you won. Then a big **VICTORY** (gold), **DEFEAT** (red) or **GAME OVER** (survival) screen shows your match stats. Offline quick battles also get a **↻ Play again** button.
+
+## Military Base and Industrial Factory maps
+- **Military Base:** a desert outpost with concrete bunkers (you can stand on the roofs), two tall watchtowers, stacked shipping containers for cover, radio masts and hangars behind.
+- **Industrial Factory:** grey ground with factory halls you can walk through under steel roof catwalks, tall chimneys with side ledges, blue containers with high catwalks above them, and cranes and container stacks in the background.
+
+Both maps have fewer rock arches and floating islands than the others, so fights happen around the buildings. They work offline and online, including Capture the Flag. Anyone on an older version of the game is asked to reload before joining a room on one of these maps. There are now 9 maps in total.

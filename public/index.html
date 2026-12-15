@@ -253,7 +253,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option></select>
+          <select id="arenaIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -322,7 +322,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
-          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option></select>
+          <select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           </div>
@@ -1048,7 +1048,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=5'); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=6'); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
@@ -2136,7 +2136,8 @@ const ARENA = {w: 3600, h: 1700, theme: 'peaks', seed: 4242};
 // battle and online arenas: all the same size, so the server's movement checks work on every one
 const ARENAS = {summit: {name: 'Summit Outpost', theme: 'peaks', seed: 4242}, jungle: {name: 'Jungle Ruins', theme: 'forest', seed: 5151},
   desert: {name: 'Desert Fort', theme: 'desert', seed: 6262}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595},
-  storm: {name: 'Thunder Peak', theme: 'storm', seed: 8484}, lava: {name: 'Lava Forge', theme: 'volcano', seed: 3131}};
+  storm: {name: 'Thunder Peak', theme: 'storm', seed: 8484}, lava: {name: 'Lava Forge', theme: 'volcano', seed: 3131},
+  base: {name: 'Military Base', theme: 'outpost', seed: 2727, opts: {base: true, amp: 95}}, factory: {name: 'Industrial Factory', theme: 'urban', seed: 1919, opts: {factory: true, amp: 80}}};
 const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
 let curArena = 'summit';
 function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }
@@ -2144,7 +2145,7 @@ let ARENA_MAP = null, onlineMode = 'ffa', teamScore = {A: 0, B: 0}, SURV = null;
 let TEAM_LIMIT = 25;
 function getArenaMap(id) {
   id = ARENAS[id] ? id : curArena; curArena = id;
-  if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, {online: true}); m.spawns = buildTerrain(m).spawns; m.arena = id; ARENA_CACHE[id] = m; }
+  if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, Object.assign({online: true}, A.opts)); m.spawns = buildTerrain(m).spawns; m.arena = id; ARENA_CACHE[id] = m; }
   return (ARENA_MAP = ARENA_CACHE[id]);
 }
 function arenaPickups() {
@@ -5356,6 +5357,8 @@ const TST = {
   obsidian:{rock:'#2f2a42', stone:'#4f4774', sd:'#1a1628', back:'#19152a', out:'#0d0b16', edge:'crystal', deco:['crystal', 'temple']},
   tech:    {rock:'#4b5463', stone:'#6f7a8b', sd:'#2c323c', back:'#29303a', out:'#151a21', edge:'metal', pool:'acid', deco:[]},
   void:    {rock:'#2f2148', stone:'#4e3876', sd:'#1a1129', back:'#180f27', out:'#0b0614', edge:'crystal', pool:'void', deco:['crystal']},
+  outpost: {rock:'#b48a5a', stone:'#d8bf94', sd:'#7d5f3a', back:'#7a5c38', out:'#3f2e1b', edge:'sand', bg:['#9cb4c7', '#efcb96'], deco:['tower', 'antenna', 'hangar', 'car']},
+  urban:   {rock:'#6d6f73', stone:'#9a9ca1', sd:'#46484c', back:'#3f4146', out:'#202125', edge:'metal', bg:['#5a616b', '#c9a07a'], deco:['crane', 'stack', 'ruin', 'car']},
   lanka:   {rock:'#5a3f3a', stone:'#7d5c52', sd:'#33221e', back:'#33211d', out:'#1a100d', edge:'ash', pool:'lava', bg:['#2d1b2e', '#ff6b35'], deco:['torch', 'banner']}
 };
 const EDGES = {
@@ -5622,7 +5625,7 @@ function genTerrain(themeKey, seed, w, h, opts) {
   }
   // overhanging rock masses rising from the ground (MM-style mushrooms and arches)
   const mesas = [];
-  for (let cx = 700 + r() * 500; cx < w - 700; cx += 1100 + r() * 900) {
+  for (let cx = 700 + r() * 500; cx < w - 700 && !(opts.base || opts.factory); cx += 1100 + r() * 900) {   // (built-up arenas use buildings instead of rock arches)
     if (pitAt.some(([px, pw]) => Math.abs(cx - px) < pw / 2 + 380)) continue;
     const bw = 170 + r() * 140, hh = 240 + r() * 240, tw = bw + 220 + r() * 260, gy = Math.max(gY(cx - bw / 2), gY(cx + bw / 2));
     if (r() < .45) {   // twin legs joined by a cap = an arch with a cave behind
@@ -5641,7 +5644,7 @@ function genTerrain(themeKey, seed, w, h, opts) {
   // floating islands in tiers
   const isl = [];
   const minGround = Math.min(...prof.map(q => q[1]));
-  const density = st.islands || 1;
+  const density = (st.islands || 1) * (opts.base || opts.factory ? .55 : 1);
   for (let ty = minGround - 240; ty > (st.ceiling ? 330 : 230); ty -= 215) {
     let x = 120 + r() * 260;
     while (x < w - 260) {
@@ -5663,6 +5666,22 @@ function genTerrain(themeKey, seed, w, h, opts) {
     const gy = Math.min(gY(cx - 150), gY(cx + 150)), ch = 240 + Math.round(r() * 80);
     plats.push({x: cx - 150, y: Math.round(gy - ch), w: 300, h: ch + 40, c: 'fort'});
     deco.push({t: 'banner', x: cx - 120, y: Math.round(gy - ch), s: 1, c: '#c0392b'}, {t: 'torch', x: cx + 120, y: Math.round(gy - ch), s: 1});
+  }
+  // built-up arenas: a military base (bunkers, watchtowers, containers) and a factory (halls with roof catwalks, chimneys)
+  if (opts.base || opts.factory) {
+    const free = (cx, half) => !hazards.some(z => cx + half > z.x - 60 && cx - half < z.x + z.w + 60) && !mesas.some(m2 => Math.abs(cx - m2[0]) < m2[2] / 2 + half + 40);
+    const flat = (cx, half) => Math.round(Math.min(gY(cx - half), gY(cx), gY(cx + half)));
+    const put = (fx, half, fn) => { const cx = Math.round(w * fx); if (free(cx, half)) fn(cx, flat(cx, half)); };
+    if (opts.base) {
+      for (const fx of [.17, .83]) put(fx, 170, (cx, gy) => { plats.push({x: cx - 150, y: gy - 110, w: 300, h: 150, c: 'concrete'}, {x: cx - 170, y: gy - 126, w: 340, h: 18, c: 'steel'}); deco.push({t: 'antenna', x: cx + 130, y: gy - 126, s: .7}); });
+      for (const fx of [.38, .62]) put(fx, 90, (cx, gy) => { plats.push({x: cx - 12, y: gy - 230, w: 24, h: 270, c: 'steel'}, {x: cx - 85, y: gy - 246, w: 170, h: 16, c: 'wood'}); });
+      for (const fx of [.28, .5, .72]) put(fx, 90, (cx, gy) => { plats.push({x: cx - 75, y: gy - 70, w: 150, h: 110, c: 'contGreen'}); if (r() < .65) plats.push({x: cx - 55, y: gy - 140, w: 150, h: 70, c: 'contRed'}); });
+    }
+    if (opts.factory) {
+      for (const fx of [.25, .75]) put(fx, 240, (cx, gy) => { plats.push({x: cx - 210, y: gy - 200, w: 120, h: 240, c: 'concrete'}, {x: cx + 90, y: gy - 200, w: 120, h: 240, c: 'concrete'}, {x: cx - 235, y: gy - 216, w: 470, h: 18, c: 'steel'}); });
+      for (const fx of [.12, .5, .88]) put(fx, 60, (cx, gy) => { plats.push({x: cx - 28, y: gy - 330, w: 56, h: 370, c: 'concrete'}, {x: cx - 110, y: gy - 190, w: 80, h: 14, c: 'steel'}, {x: cx + 30, y: gy - 190, w: 80, h: 14, c: 'steel'}); });
+      for (const fx of [.37, .63]) put(fx, 90, (cx, gy) => { plats.push({x: cx - 70, y: gy - 60, w: 140, h: 100, c: 'contBlue'}, {x: cx - 140, y: gy - 300, w: 280, h: 16, c: 'steel'}); });
+    }
   }
   // themed props on the ground
   const types = st.deco || [];
