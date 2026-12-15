@@ -101,9 +101,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 @keyframes starpop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.rs.on{animation:none}}
 #shopTabs .btn.on{border-color:var(--saffron);color:var(--saffron)}
+#shopTabs.shopTabs{margin-top:10px;flex-wrap:wrap;gap:6px}#shopTabs.shopTabs .btn{padding:6px 10px;font-size:13px}.soldierTop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}#shopPrev{position:static;display:block;flex:none;width:180px;height:150px;border-radius:14px;background:radial-gradient(circle at 50% 70%,rgba(255,179,71,.18),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1)}.prevSide{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 180px}.prevSide b{font-family:var(--f-display);font-size:20px}.prevSide span{color:var(--muted);font-size:13px}.sitem .sw.look{height:64px;width:100%;object-fit:contain;border:0;background:rgba(255,255,255,.04)}.sitem .row2{display:flex;gap:6px;flex-wrap:wrap}@media (max-height:480px){#shopPrev{width:132px;height:110px}}
 #shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:12px 0;max-height:min(50vh,380px);overflow:auto}
 .sitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
-.sitem.eq{border-color:var(--saffron)}
+.sitem.eq{border-color:var(--saffron)}.sitem.try{border-color:#7cc4ff}
 .sitem b{font-family:var(--f-display);font-size:16px}
 .sitem .sw{display:block;width:100%;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}
 .sitem .sw.helm{height:auto;border:0;font-style:normal;font-size:20px}
@@ -237,7 +238,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <h1>Jet<span>Squad</span></h1>
         <p>Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. Play the campaign offline or squad up online.</p>
         <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>20</b> guns</span><span><b>8</b>-player online</span></div>
-        <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🛒 Shop · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
+        <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🧑‍✈️ Soldier · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
       </header>
       <div class="modes">
         <section class="mode lead" aria-label="Story campaign">
@@ -340,8 +341,9 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
     </div>
     <div id="shop" style="display:none">
-      <div class="lvHead"><div><div class="eyebrow">Armoury</div><h2>Shop</h2></div><div class="prog">🪙 <b id="shopCoins">0</b> coins</div></div>
-      <div class="mrow" id="shopTabs" style="margin-top:10px"><button class="btn ghost" data-act="shopTab:color">Suit colour</button><button class="btn ghost" data-act="shopTab:helm">Headgear</button><button class="btn ghost" data-act="shopTab:skin">Gun skins</button><button class="btn ghost" data-act="shopTab:trail">Jet trails</button></div>
+      <div class="lvHead"><div><div class="eyebrow">Character</div><h2>Soldier</h2></div><div class="prog">🪙 <b id="shopCoins">0</b> coins</div></div>
+      <div class="soldierTop"><canvas id="shopPrev" width="240" height="200" aria-label="Your soldier"></canvas><div class="prevSide"><b id="prevName">You</b><span id="prevNote">Tap an item to try it on. Buy it to keep it.</span><button class="btn ghost" data-act="shopRandom">🎲 Random look</button></div></div>
+      <div class="mrow shopTabs" id="shopTabs"><button class="btn ghost" data-act="shopTab:hair">Hair</button><button class="btn ghost" data-act="shopTab:face">Face</button><button class="btn ghost" data-act="shopTab:outfit">Uniform</button><button class="btn ghost" data-act="shopTab:helm">Headgear</button><button class="btn ghost" data-act="shopTab:pack">Backpack</button><button class="btn ghost" data-act="shopTab:body">Build</button><button class="btn ghost" data-act="shopTab:tone">Skin tone</button><button class="btn ghost" data-act="shopTab:color">Suit colour</button><button class="btn ghost" data-act="shopTab:trail">Jet trails</button><button class="btn ghost" data-act="shopTab:skin">Gun skins</button></div>
       <div id="shopGrid"></div>
       <p class="shopnote">Earn coins by finishing story levels (more for more stars) and by winning quick battles.</p>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
@@ -379,7 +381,7 @@ body.touch:not(.standalone) #installTip{display:block}
 <div id="rotate"><div class="rLogo">JET <b>SQUAD</b></div><div class="rPhone"><i></i></div><div class="rT">Turn your phone sideways</div><div class="rS">Jet Squad plays in landscape. Turn off rotation lock if the game does not turn.</div><button class="btn" data-act="goFS">Play full screen</button></div>
 <div id="story"><div id="storyBox"><canvas id="portrait" width="144" height="144"></canvas><div id="dlgMain"><div id="spk"></div><div id="txt"></div><div id="mission"></div><button id="nextBtn" data-act="advanceDialog">Next ▶</button></div></div></div>
 <script>
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c'); let ctx = cv.getContext('2d');   // let: the soldier preview borrows the drawing code for its own canvas
 const menu = document.getElementById('menu'), resultEl = document.getElementById('result');
 const noop = () => {};
 const nav = typeof navigator !== 'undefined' ? navigator : {};
@@ -651,7 +653,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => startGame(d), startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
   if (!el || el.disabled) return;
@@ -878,7 +880,7 @@ function sendState() {
 }
 function mkRemote(p) {
   const e = mkEnt(p.name, p.color, false);
-  e.remote = true; e.rank = p.r | 0; e.id = p.id; if (p.gg !== undefined) e.gg = p.gg | 0; e.kills = p.kills || 0; e.deaths = p.deaths || 0; e.team = isTeamOnline() && (p.team === 'A' || p.team === 'B') ? p.team : null;
+  e.remote = true; e.rank = p.r | 0; e.id = p.id; if (p.lk) e.look = parseLook(p.lk); if (p.gg !== undefined) e.gg = p.gg | 0; e.kills = p.kills || 0; e.deaths = p.deaths || 0; e.team = isTeamOnline() && (p.team === 'A' || p.team === 'B') ? p.team : null;
   e.dead = true; e.seen = false; e.tx = e.x; e.ty = e.y;
   return e;
 }
@@ -1031,7 +1033,7 @@ function onNet(m) {
       for (const d of m.drops || []) netDrop(d);
       mines = []; for (const mn of m.mines || []) netMine(mn);
       setNetFlags(onlineMode === 'ctf' ? m.flags : null);
-      isHost = !!m.host; D = modeD(.45); if (onlineMode !== 'gg') send({t: 'lo', w: LOADOUT}); else { player.ggWi = undefined; ggSync(); }
+      isHost = !!m.host; D = modeD(.45); send({t: 'look', l: lookStr(myLook())}); if (onlineMode !== 'gg') send({t: 'lo', w: LOADOUT}); else { player.ggWi = undefined; ggSync(); }
       pickups = arenaPickups();
       if (onlineMode === 'team') showToast(player.team === 'A' ? 'YOU ARE ON BLUE' : 'YOU ARE ON RED', 3, 'Team match · first team to ' + TEAM_LIMIT + ' kills');
       else if (onlineMode === 'ctf') showToast(player.team === 'A' ? 'YOU ARE ON BLUE' : 'YOU ARE ON RED', 3, 'Capture the flag · first to ' + CTF_LIMIT + ' captures');
@@ -1046,6 +1048,7 @@ function onNet(m) {
     case 'prof': { const e = byId(m.id); if (e) e.rank = m.r | 0; break; }
     case 'pong': pingMs = Math.max(1, Math.round(performance.now() - (+m.c || 0))); break;
     case 'qc': { const e = byId(m.id), t = QUICK_CHAT[m.i | 0]; if (e && t) { e.chat = {text: t, t: 3.5}; pushFeed(e.name + ': ' + t); sfx('toast'); } break; }
+    case 'look': { const e = byId(m.id); if (e && e.remote) e.look = parseLook(m.l); break; }
     case 'join': if (online && !byId(m.p.id)) { ents.push(mkRemote(m.p)); pushFeed(m.p.name + ' joined'); } break;
     case 'leave': { const i = ents.findIndex(e => e.id === m.id); if (i > 0) { pushFeed(ents[i].name + ' left'); ents.splice(i, 1); } break; }
     case 's': {
@@ -1509,7 +1512,7 @@ function watchFps(dt) {
 }
 
 // ====================== Progress: stars, scores, coins, shop, save codes ======================
-const PROG_DEFAULT = {up: {g: {}, armor: 0, nade: 0}, seen: {}, tut: 0, stars: {}, best: {}, pow: {}, coins: 0, owned: {color_gold: 1, helm_classic: 1, skin_std: 1, trail_fire: 1}, equip: {color: 'color_gold', helm: 'helm_classic', skin: 'skin_std', trail: 'trail_fire'}, survival: 0, xp: 0, st: {}, medals: {}, daily: null, login: {day: 0, last: '', total: 0}, weekly: null};
+const PROG_DEFAULT = {up: {g: {}, armor: 0, nade: 0}, seen: {}, tut: 0, stars: {}, best: {}, pow: {}, coins: 0, owned: {color_gold: 1, helm_classic: 1, skin_std: 1, trail_fire: 1, hair_short: 1, face_shades: 1, face_calm: 1, outfit_std: 1, pack_std: 1, body_std: 1, body_slim: 1, body_heavy: 1, tone_auto: 1, tone_light: 1, tone_medium: 1, tone_tan: 1, tone_brown: 1, tone_dark: 1}, equip: {hair: 'hair_short', face: 'face_shades', outfit: 'outfit_std', pack: 'pack_std', body: 'body_std', tone: 'tone_auto', color: 'color_gold', helm: 'helm_classic', skin: 'skin_std', trail: 'trail_fire'}, survival: 0, xp: 0, st: {}, medals: {}, daily: null, login: {day: 0, last: '', total: 0}, weekly: null};
 let PROG = JSON.parse(JSON.stringify(PROG_DEFAULT));
 function loadProg(raw) {
   const p = JSON.parse(JSON.stringify(PROG_DEFAULT));
@@ -1525,7 +1528,7 @@ function loadProg(raw) {
     }
     p.coins = clamp(+raw.coins || 0, 0, 1e7) | 0; p.survival = clamp(+raw.survival || 0, 0, 1e6) | 0;
     if (raw.owned && typeof raw.owned === 'object') for (const k in raw.owned) if (SHOP.some(it => it.id === k)) p.owned[k] = 1;
-    if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail']) if (p.owned[raw.equip[slot]]) p.equip[slot] = raw.equip[slot];
+    if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail', 'hair', 'face', 'outfit', 'pack', 'body', 'tone']) if (p.owned[raw.equip[slot]] && SHOP.find(it => it.id === raw.equip[slot]).slot === slot) p.equip[slot] = raw.equip[slot];
     p.xp = clamp(+raw.xp || 0, 0, 1e8) | 0;
     if (raw.st && typeof raw.st === 'object') for (const k of ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
     if (raw.medals && typeof raw.medals === 'object') for (const k of Object.keys(raw.medals).slice(0, 80)) if (/^[a-z0-9_]{1,24}$/.test(k)) p.medals[k] = 1;
@@ -1561,12 +1564,40 @@ const SHOP = [
   {id: 'trail_ice', slot: 'trail', name: 'Ice blue', price: 150, pal: ['#4cc9f0', '#e0fbff']},
   {id: 'trail_tricolor', slot: 'trail', name: 'Tiranga', price: 200, pal: ['#ff9933', '#ffffff', '#1f9d3a']},
   {id: 'trail_neon', slot: 'trail', name: 'Neon', price: 250, pal: ['#c77dff', '#7df9ff']},
-  {id: 'trail_gold', slot: 'trail', name: 'Gold', price: 400, pal: ['#d4af37', '#fff3c4']}
+  {id: 'trail_gold', slot: 'trail', name: 'Gold', price: 400, pal: ['#d4af37', '#fff3c4']},
+  // ---- soldier look: hair, face, uniform, backpack, build, skin tone
+  {id: 'hair_short', slot: 'hair', name: 'Short crop', price: 0}, {id: 'hair_buzz', slot: 'hair', name: 'Buzz cut', price: 60},
+  {id: 'hair_spiky', slot: 'hair', name: 'Spiky', price: 90}, {id: 'hair_long', slot: 'hair', name: 'Ponytail', price: 90},
+  {id: 'hair_curly', slot: 'hair', name: 'Curly', price: 110}, {id: 'hair_mohawk', slot: 'hair', name: 'Red mohawk', price: 150},
+  {id: 'hair_bald', slot: 'hair', name: 'Bald', price: 40},
+  {id: 'face_shades', slot: 'face', name: 'Shades', price: 0}, {id: 'face_calm', slot: 'face', name: 'Calm', price: 0},
+  {id: 'face_angry', slot: 'face', name: 'Angry', price: 60}, {id: 'face_grin', slot: 'face', name: 'Big grin', price: 80},
+  {id: 'face_scar', slot: 'face', name: 'Battle scar', price: 100}, {id: 'face_beard', slot: 'face', name: 'Beard', price: 100},
+  {id: 'face_goggles', slot: 'face', name: 'Flight goggles', price: 140},
+  {id: 'outfit_std', slot: 'outfit', name: 'Suit colour', price: 0}, {id: 'outfit_desert', slot: 'outfit', name: 'Desert camo', price: 120},
+  {id: 'outfit_forest', slot: 'outfit', name: 'Forest camo', price: 120}, {id: 'outfit_urban', slot: 'outfit', name: 'Urban grey', price: 140},
+  {id: 'outfit_snow', slot: 'outfit', name: 'Snow camo', price: 160}, {id: 'outfit_navy', slot: 'outfit', name: 'Navy', price: 160},
+  {id: 'outfit_red', slot: 'outfit', name: 'Commander red', price: 200}, {id: 'outfit_black', slot: 'outfit', name: 'Black ops', price: 260},
+  {id: 'pack_std', slot: 'pack', name: 'Steel tank', price: 0}, {id: 'pack_eco', slot: 'pack', name: 'Green tank', price: 80},
+  {id: 'pack_copper', slot: 'pack', name: 'Copper tank', price: 120}, {id: 'pack_twin', slot: 'pack', name: 'Twin tanks', price: 180},
+  {id: 'pack_rocket', slot: 'pack', name: 'Red rocket', price: 220}, {id: 'pack_gold', slot: 'pack', name: 'Gold tank', price: 350},
+  {id: 'body_std', slot: 'body', name: 'Standard', price: 0}, {id: 'body_slim', slot: 'body', name: 'Slim', price: 0}, {id: 'body_heavy', slot: 'body', name: 'Heavy', price: 0},
+  {id: 'tone_auto', slot: 'tone', name: 'By name', price: 0}, {id: 'tone_light', slot: 'tone', name: 'Light', price: 0}, {id: 'tone_medium', slot: 'tone', name: 'Medium', price: 0},
+  {id: 'tone_tan', slot: 'tone', name: 'Tan', price: 0}, {id: 'tone_brown', slot: 'tone', name: 'Brown', price: 0}, {id: 'tone_dark', slot: 'tone', name: 'Dark', price: 0}
 ];
+const LOOK_SLOTS = ['hair', 'face', 'outfit', 'pack', 'body', 'tone'];
+const OUTFITS = {outfit_desert: {s: '#c8a96a', p: '#a88a52', camo: ['#9c7c45', '#e3cf9f']}, outfit_forest: {s: '#5f7a3e', p: '#4a5f30', camo: ['#3b4d26', '#8fa85e']},
+  outfit_urban: {s: '#8c949c', p: '#5d646b', camo: ['#6f777e', '#b9c0c6']}, outfit_snow: {s: '#e6ecf1', p: '#c5ced6', camo: ['#b3bec8', '#ffffff']},
+  outfit_navy: {s: '#2f4e7a', p: '#22385a'}, outfit_red: {s: '#a83232', p: '#3a2f2a', gold: true}, outfit_black: {s: '#2c2f36', p: '#1d1f24', band: '#e5484d'}};
+const PACKS = {pack_std: ['#8f959f', '#c2c8d1'], pack_eco: ['#4f9a4a', '#9fd68f'], pack_copper: ['#b87333', '#e7b07a'], pack_twin: ['#3a3f4a', '#7d8696'], pack_rocket: ['#c0392b', '#f08a7e'], pack_gold: ['#c79a2a', '#f5dc7a']};
+const TONES = {tone_light: '#f3d4b8', tone_medium: '#e2b089', tone_tan: '#c98f5e', tone_brown: '#9b6a42', tone_dark: '#6c4a2f'};
+function myLook() { const o = {}; for (const k of LOOK_SLOTS) o[k] = PROG.equip[k]; return o; }
+function lookStr(l) { return LOOK_SLOTS.map(k => (l && l[k]) || '').join(','); }
+function parseLook(str) { const o = {}; String(str || '').split(',').slice(0, LOOK_SLOTS.length).forEach((id, i) => { const it = shopItem(id); if (it && it.slot === LOOK_SLOTS[i]) o[LOOK_SLOTS[i]] = id; }); return o; }
 try { PROG = loadProg(JSON.parse(localStorage.getItem('js_prog') || 'null')); } catch (e) {}
 const shopItem = id => SHOP.find(it => it.id === id);
 function playerColor() { const it = shopItem(PROG.equip.color); return it ? it.val : '#ffd700'; }
-function dressPlayer(p) { p.mines = MINE.per; if (!online) p.nades = 3 + (PROG.up ? PROG.up.nade | 0 : 0); p.color = playerColor(); p.helm = PROG.equip.helm; const sk = shopItem(PROG.equip.skin); p.skin = sk && sk.pal; const tr = shopItem(PROG.equip.trail); p.trail = tr && tr.pal; return p; }
+function dressPlayer(p) { p.mines = MINE.per; if (!online) p.nades = 3 + (PROG.up ? PROG.up.nade | 0 : 0); p.color = playerColor(); p.helm = PROG.equip.helm; p.look = myLook(); const sk = shopItem(PROG.equip.skin); p.skin = sk && sk.pal; const tr = shopItem(PROG.equip.trail); p.trail = tr && tr.pal; return p; }
 // ====================== Player level, daily missions, login calendar, medals, weekly challenge ======================
 // Fair engagement only: rewards for playing, nothing to buy, and a missed day only pauses the login calendar.
 const LVL_REWARDS = {2: 'color_jade', 3: 'helm_beret', 4: 'trail_ice', 5: 'skin_camo', 6: 'color_royal', 7: 'helm_bandana', 8: 'trail_tricolor', 10: 'skin_tiger', 12: 'trail_neon', 14: 'helm_visor', 16: 'skin_gold', 18: 'color_lotus', 20: 'helm_horns', 25: 'trail_gold'};
@@ -1766,8 +1797,42 @@ function showResults(r, i) {
 }
 
 // ---- shop screen ----
-let shopTab = 'color';
-function openShop() { shopTab = shopTab || 'color'; buildShop(); showMenu('shop', ''); }
+let shopTab = 'hair', shopTry = null;
+function openShop() { shopTab = shopTab || 'hair'; shopTry = null; buildShop(); showMenu('shop', ''); }
+// draw a soldier on any canvas by lending it the game's drawing code for a moment
+function soldierEnt(over) {
+  const eq = Object.assign({}, PROG.equip, over || {}), it = id => shopItem(id), tr = it(eq.trail), sk = it(eq.skin), col = it(eq.color);
+  const look = {}; for (const k of LOOK_SLOTS) look[k] = eq[k];
+  return {name: (nameEl && nameEl.value.trim()) || 'You', color: col ? col.val : '#ffd700', helm: eq.helm, look, trail: tr && tr.pal, skin: sk && sk.pal,
+    x: 0, y: 0, w: 24, h: 44, dir: 1, aim: -.12, wi: LOADOUT[0] || 3, onGround: true, vx: 0, vy: 0, thr: false, hurt: 0, flash: 0, meleeT: 0, dual: {}, ammo: [], isBot: false};
+}
+function renderSoldierTo(canvas, e, scale, cx, cy, headOnly) {
+  const g = canvas.getContext('2d'), keep = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
+  ctx = g; try { ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale); if (headOnly) drawDoodleAvatar(0, 0, 10.5, e); else if (SET.doodle) drawSoldierDoodle(e); else drawSoldier(e); ctx.restore(); } catch (err) {} ctx = keep;
+}
+const _lookPics = {};
+function lookPic(it) {
+  const key = it.id + '|' + lookStr(myLook()) + PROG.equip.helm + PROG.equip.color + (SET.doodle ? 1 : 0);
+  if (_lookPics[key]) return _lookPics[key];
+  try {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 86; const head = it.slot === 'hair' || it.slot === 'face';
+    const e = soldierEnt({[it.slot]: it.id}); if (head) e.helm = 'helm_classic';
+    renderSoldierTo(c, e, head ? 3 : 1.6, 64, head ? 43 : 52, head);
+    return (_lookPics[key] = c.toDataURL());
+  } catch (err) { return ''; }
+}
+function drawShopPreview() {
+  const c = document.getElementById('shopPrev'); if (!c || menuKind !== 'shop') return;
+  const e = soldierEnt(shopTry ? {[shopItem(shopTry).slot]: shopTry} : null), t = performance.now() / 1000;
+  e.dir = Math.sin(t * .6) > -.6 ? 1 : -1; e.aim = e.dir > 0 ? -.15 + Math.sin(t * 1.3) * .12 : Math.PI + .15; e.thr = (t % 4) > 2.6; e.onGround = !e.thr; e.flash = (t % 1.5) < .05 ? 1 : 0;
+  renderSoldierTo(c, e, 3.4, 120, 122 - (e.thr ? Math.sin((t % 4 - 2.6) / 1.4 * Math.PI) * 14 : 0));
+  const pn = document.getElementById('prevName'); if (pn) pn.textContent = e.name;
+}
+function shopRandom() {
+  const pick = slot => { const own = SHOP.filter(it => it.slot === slot && PROG.owned[it.id]); return own[Math.floor(Math.random() * own.length)]; };
+  for (const slot of LOOK_SLOTS.concat(['helm', 'color'])) { const it = pick(slot); if (it) PROG.equip[slot] = it.id; }
+  shopTry = null; saveProg(); sfx('click'); buildShop();
+}
 function buildShop() {
   const el = document.getElementById('shopGrid'); if (!el) return;
   document.getElementById('shopCoins').textContent = PROG.coins.toLocaleString('en-IN');
@@ -1775,13 +1840,15 @@ function buildShop() {
   el.innerHTML = SHOP.filter(it => it.slot === shopTab).map(it => {
     const own = !!PROG.owned[it.id], eq = PROG.equip[it.slot] === it.id;
     const lvR = Object.keys(LVL_REWARDS).find(l => LVL_REWARDS[l] === it.id);
-    const sw = it.slot === 'trail' ? '<i class="sw" style="background:linear-gradient(90deg,' + (it.pal ? it.pal.join(',') : '#ff8a1e,#ffe46b') + ')"></i>' : it.slot === 'color' ? '<i class="sw" style="background:' + it.val + '"></i>' : it.slot === 'skin' ? '<i class="sw" style="background:linear-gradient(90deg,' + (it.pal ? it.pal.join(',') : '#23262e,#3b404b,#9aa1b0') + ')"></i>' : '<i class="sw helm">' + ({helm_classic: '🪖', helm_beret: '🎖️', helm_bandana: '🧣', helm_visor: '🥽', helm_horns: '🐂'}[it.id] || '🪖') + '</i>';
+    const sw = LOOK_SLOTS.includes(it.slot) || it.slot === 'helm' ? '<img class="sw look" alt="" src="' + lookPic(it) + '">' : it.slot === 'trail' ? '<i class="sw" style="background:linear-gradient(90deg,' + (it.pal ? it.pal.join(',') : '#ff8a1e,#ffe46b') + ')"></i>' : it.slot === 'color' ? '<i class="sw" style="background:' + it.val + '"></i>' : it.slot === 'skin' ? '<i class="sw" style="background:linear-gradient(90deg,' + (it.pal ? it.pal.join(',') : '#23262e,#3b404b,#9aa1b0') + ')"></i>' : '<i class="sw helm">' + ({helm_classic: '🪖', helm_beret: '🎖️', helm_bandana: '🧣', helm_visor: '🥽', helm_horns: '🐂'}[it.id] || '🪖') + '</i>';
     const btn = eq ? '<button class="btn ghost" disabled>Equipped</button>' : own ? '<button class="btn ghost" data-act="shopEquip:' + it.id + '">Equip</button>' : '<button class="btn" data-act="shopBuy:' + it.id + '"' + (PROG.coins < it.price ? ' disabled' : '') + '>🪙 ' + it.price + '</button>';
-    return '<div class="sitem' + (eq ? ' eq' : '') + '">' + sw + '<b>' + esc(it.name) + '</b>' + (lvR && !own ? '<small class="lvr">Free at player level ' + lvR + '</small>' : '') + btn + '</div>';
+    const tryB = !own && (LOOK_SLOTS.includes(it.slot) || it.slot === 'helm' || it.slot === 'color') ? '<button class="btn ghost" data-act="shopTry:' + it.id + '">👁 Try</button>' : '';
+    return '<div class="sitem' + (eq ? ' eq' : '') + (shopTry === it.id ? ' try' : '') + '">' + sw + '<b>' + esc(it.name) + '</b>' + (lvR && !own ? '<small class="lvr">Free at player level ' + lvR + '</small>' : '') + '<div class="row2">' + tryB + btn + '</div></div>';
   }).join('');
 }
-function shopBuy(id) { const it = shopItem(id); if (!it || PROG.owned[id] || PROG.coins < it.price) return; PROG.coins -= it.price; PROG.owned[id] = 1; PROG.equip[it.slot] = id; saveProg(); sfx('weapon'); buildShop(); }
-function shopEquip(id) { const it = shopItem(id); if (!it || !PROG.owned[id]) return; PROG.equip[it.slot] = id; saveProg(); buildShop(); }
+function shopBuy(id) { const it = shopItem(id); if (!it || PROG.owned[id] || PROG.coins < it.price) return; PROG.coins -= it.price; PROG.owned[id] = 1; PROG.equip[it.slot] = id; shopTry = null; saveProg(); sfx('weapon'); buildShop(); }
+function shopTryOn(id) { const it = shopItem(id); if (!it) return; shopTry = shopTry === id ? null : id; sfx('click'); buildShop(); }
+function shopEquip(id) { const it = shopItem(id); if (!it || !PROG.owned[id]) return; PROG.equip[it.slot] = id; shopTry = null; saveProg(); sfx('click'); buildShop(); }
 
 // ---- save codes: move progress to another phone or browser ----
 function sumStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 5); }
@@ -3653,14 +3720,49 @@ function drawDoodleBg() {
 }
 const DOODLE_SKINS = ['#f1c7a1', '#d9a47a', '#b9845c', '#8d5b3d'];
 function skinOf(e) {
+  if (e.look && TONES[e.look.tone]) return TONES[e.look.tone];
   if (e._skinC) return e._skinC;
   let h = 7; for (const c of String(e.name || 'x')) h = (h * 31 + c.charCodeAt(0)) | 0;
   return (e._skinC = e === player ? '#c98e64' : DOODLE_SKINS[Math.abs(h) % DOODLE_SKINS.length]);
 }
+// ---- soldier look pieces (doodle style): hair styles and faces
+function drawHair(id, hy, hr, d) {
+  const H = '#2a2019'; ctx.fillStyle = H;
+  switch (id) {
+    case 'hair_bald': ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-d * 3, hy - 6, 3, 1.6, -.4 * d, 0, Math.PI * 2); ctx.fill(); return;
+    case 'hair_buzz': ctx.globalAlpha *= .75; ctx.beginPath(); ctx.arc(0, hy, hr, Math.PI * 1.03, Math.PI * 1.97); ctx.arc(0, hy + 1.6, hr - 1.6, Math.PI * 1.95, Math.PI * 1.05, true); ctx.fill(); ctx.globalAlpha /= .75; return;
+    case 'hair_spiky':
+      ctx.beginPath(); ctx.arc(0, hy, hr, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = Math.PI * (1.1 + k * .2), x = Math.cos(a) * hr, y = hy + Math.sin(a) * hr; ctx.moveTo(x - 2.6, y + 1.5); ctx.lineTo(x + Math.cos(a) * 5 - d * 1.5, y + Math.sin(a) * 5); ctx.lineTo(x + 2.6, y + 1.5); } ctx.fill(); ctx.stroke(); return;
+    case 'hair_curly': for (let k = 0; k < 7; k++) { const a = Math.PI * (1.02 + k * .16); ctx.beginPath(); ctx.arc(Math.cos(a) * (hr - .5), hy + Math.sin(a) * (hr - .5), 4, 0, Math.PI * 2); ctx.fill(); } return;
+    case 'hair_mohawk': ctx.fillStyle = '#d63a2f'; ctx.beginPath(); ctx.moveTo(d * 4, hy - hr + 1); ctx.quadraticCurveTo(d * 2, hy - hr - 8, -d * 4, hy - hr - 6); ctx.quadraticCurveTo(-d * 8, hy - hr - 2, -d * 9, hy - 4); ctx.lineTo(-d * 5, hy - hr + 2); ctx.closePath(); ctx.fill(); ctx.stroke(); return;
+    default:   // short crop (and the top of the ponytail)
+      ctx.beginPath(); ctx.arc(0, hy, hr, Math.PI * (d > 0 ? 1.02 : 1.2), Math.PI * (d > 0 ? 1.8 : 1.98)); ctx.quadraticCurveTo(0, hy - 4, -d * hr, hy - 1); ctx.fill();
+  }
+}
+function drawFace(id, fx, hy, d, O, e) {
+  const eyes = () => {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(fx - 2.4, hy - 1.5, 2.3, 2.7, 0, 0, Math.PI * 2); ctx.ellipse(fx + 2.6, hy - 1.5, 2.3, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = O; ctx.beginPath(); ctx.arc(fx - 2.4 + d * .9, hy - 1.2, 1.15, 0, Math.PI * 2); ctx.arc(fx + 2.6 + d * .9, hy - 1.2, 1.15, 0, Math.PI * 2); ctx.fill();
+  };
+  switch (id) {
+    case 'face_calm': eyes(); return;
+    case 'face_angry': eyes(); ctx.beginPath(); ctx.moveTo(fx - 5, hy - 5.5); ctx.lineTo(fx - .5, hy - 4); ctx.moveTo(fx + 5.5, hy - 5.5); ctx.lineTo(fx + 1, hy - 4); ctx.stroke(); return;
+    case 'face_grin': eyes(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(fx - 3.5, hy + 3.8); ctx.quadraticCurveTo(fx + .5, hy + 9, fx + 4.5, hy + 3.8); ctx.closePath(); ctx.fill(); ctx.stroke(); return;
+    case 'face_scar': eyes(); ctx.save(); ctx.strokeStyle = '#a3423a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(fx + d * 1, hy - 6); ctx.lineTo(fx + d * 5, hy + 3); ctx.moveTo(fx + d * 2, hy - 3); ctx.lineTo(fx + d * 4.4, hy - 3.6); ctx.moveTo(fx + d * 3, hy); ctx.lineTo(fx + d * 5.2, hy - .6); ctx.stroke(); ctx.restore(); return;
+    case 'face_beard': eyes(); ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.moveTo(fx - 6, hy + 1); ctx.quadraticCurveTo(fx - 5, hy + 10, fx + .5, hy + 10.5); ctx.quadraticCurveTo(fx + 6, hy + 10, fx + 6.5, hy + 1); ctx.quadraticCurveTo(fx + .5, hy + 5, fx - 6, hy + 1); ctx.fill(); ctx.stroke(); return;
+    case 'face_goggles': ctx.fillStyle = '#4a3b2e'; ctx.fillRect(-10.5, hy - 3.2, 21, 2.4); for (const ox of [-2.8, 3]) { ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(fx + ox, hy - 2, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(fx + ox - 1.5, hy - 3.8, 1.6, 1); } return;
+    default:   // shades, like the hero in the video
+      ctx.fillStyle = '#15110e'; rrPath(fx - 5.5, hy - 3.5, 11, 4.4, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(fx - 3.5 + d, hy - 2.6, 2.2, 1.2);
+  }
+}
 function drawSoldierDoodle(e) {
   const d = e.dir, hurt = (e.hurt || 0) > 0, O = '#1b1713';
-  const shirt = hurt ? '#ffffff' : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#c9b48a', .42), shirtD = tone(shirt, -.22);
-  const pants = hurt ? '#f4f4f4' : mixHex(e.color.length === 7 ? e.color : '#8a7a5a', '#7d6e52', .68), skin = hurt ? '#ffffff' : skinOf(e);
+  const LK = e.look || {}, OF = OUTFITS[LK.outfit];
+  const shirt = hurt ? '#ffffff' : OF ? OF.s : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#c9b48a', .42), shirtD = tone(shirt, -.22);
+  const pants = hurt ? '#f4f4f4' : OF ? OF.p : mixHex(e.color.length === 7 ? e.color : '#8a7a5a', '#7d6e52', .68), skin = hurt ? '#ffffff' : skinOf(e);
+  const BW = LK.body === 'body_slim' ? .86 : LK.body === 'body_heavy' ? 1.17 : 1, PK = PACKS[LK.pack] || PACKS.pack_std;
   const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02), swing = moving ? ph * .6 : (e.onGround ? 0 : .3);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = O; ctx.lineWidth = 2;
   const bx = -d * 10, air = !e.onGround;
@@ -3672,8 +3774,12 @@ function drawSoldierDoodle(e) {
       ctx.fillStyle = e.trail ? e.trail[1] : '#ffe46b'; ctx.beginPath(); ctx.moveTo(x - 1.7, 11); ctx.quadraticCurveTo(x, 11 + fl * .8, x + 1.7, 11); ctx.fill();
     }
   }
-  ctx.fillStyle = '#8f959f'; rrPath(bx - 6, -12, 12, 21, 4); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#c2c8d1'; ctx.fillRect(bx - 4, -10, 2.4, 15);
+  if (LK.pack === 'pack_twin') { ctx.fillStyle = PK[0]; for (const ox of [-4, 3]) { rrPath(bx + ox - 2.8, -13, 6, 22, 3); ctx.fill(); ctx.stroke(); } ctx.fillStyle = PK[1]; ctx.fillRect(bx - 5.5, -11, 1.8, 15); ctx.fillRect(bx + 1.5, -11, 1.8, 15); }
+  else {
+    ctx.fillStyle = PK[0]; rrPath(bx - 6, -12, 12, 21, 4); ctx.fill(); ctx.stroke();
+    if (LK.pack === 'pack_rocket') { ctx.beginPath(); ctx.moveTo(bx - 6, -8); ctx.lineTo(bx, -19); ctx.lineTo(bx + 6, -8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx - 6, -1, 12, 2.5); }
+    ctx.fillStyle = PK[1]; ctx.fillRect(bx - 4, -10, 2.4, 15);
+  }
   ctx.fillStyle = '#585d66'; rrPath(bx - 5.5, 7, 4.6, 4.6, 1.5); ctx.fill(); ctx.stroke(); rrPath(bx + .9, 7, 4.6, 4.6, 1.5); ctx.fill(); ctx.stroke();
   // legs and boots
   const leg = (x, a, back) => {
@@ -3684,31 +3790,34 @@ function drawSoldierDoodle(e) {
   };
   if (air) { leg(-3 * d, d * .75, true); leg(3 * d, d * .25 - (e.thr ? .1 : 0) * d, false); } else { leg(-3 * d, -swing * d, true); leg(3 * d, swing * d, false); }
   // shirt with pockets and belt
-  ctx.fillStyle = shirt; rrPath(-8, -9, 16, 18, 4); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.scale(BW, 1); ctx.lineWidth = 2 / BW;
+  ctx.fillStyle = shirt; rrPath(-8, -9, 16, 18, 4); ctx.fill();
+  if (OF && OF.camo && !hurt) { ctx.save(); rrPath(-8, -9, 16, 18, 4); ctx.clip(); ctx.fillStyle = OF.camo[0]; ctx.beginPath(); ctx.ellipse(-4, -5, 3.5, 2.2, .5, 0, Math.PI * 2); ctx.ellipse(4, 2, 3.8, 2.4, -.4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = OF.camo[1]; ctx.beginPath(); ctx.ellipse(3, -6, 2.4, 1.6, .2, 0, Math.PI * 2); ctx.ellipse(-4, 3, 2.6, 1.6, -.3, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  rrPath(-8, -9, 16, 18, 4); ctx.stroke();
   ctx.strokeStyle = shirtD; ctx.lineWidth = 1.1; ctx.strokeRect(-5, -5, 4, 4); ctx.strokeRect(1.5, -5, 4, 4);
-  ctx.fillStyle = '#3a2f23'; ctx.fillRect(-7.5, 5.5, 15, 2.6); ctx.strokeStyle = O; ctx.lineWidth = 1.6;
+  if (OF && OF.gold && !hurt) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(-7, -8.5, 4, 2); ctx.fillRect(3, -8.5, 4, 2); }
+  if (OF && OF.band && !hurt) { ctx.fillStyle = OF.band; ctx.fillRect(-8, -3, 2.4, 5); }
+  ctx.fillStyle = '#3a2f23'; ctx.fillRect(-7.5, 5.5, 15, 2.6); ctx.restore(); ctx.strokeStyle = O; ctx.lineWidth = 1.6;
   // big head
-  const hy = -19, hr = 10.5;
+  const hy = -19, hr = BW > 1 ? 11 : BW < 1 ? 10 : 10.5;
+  if (LK.hair === 'hair_long' && !hurt) { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-d * (hr + 1), hy + 3, 3.4, 8, -d * .35, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(-d * 9.5, hy + 2, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, hy, hr, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.4; ctx.stroke(); ctx.lineWidth = 2;
   const helm = e.helm && e.helm !== 'helm_classic';
   if (helm) { ctx.save(); ctx.translate(0, hy); ctx.scale(1.24, 1.24); ctx.translate(0, 16); drawHelm(e, shirt, shirtD, tone(shirt, .3), d); ctx.restore(); }
   else if (e.isBot && e.team !== 'A') {   // enemies: dark beret
     ctx.fillStyle = tone(pants, -.35); ctx.beginPath(); ctx.ellipse(-d * 1.5, hy - 7, hr * 1.05, 5.2, -d * .15, Math.PI, 0); ctx.fill(); ctx.stroke();
-  } else {   // short dark hair
-    ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.arc(0, hy, hr, Math.PI * (d > 0 ? 1.02 : 1.2), Math.PI * (d > 0 ? 1.8 : 1.98)); ctx.quadraticCurveTo(0, hy - 4, -d * hr, hy - 1); ctx.fill();
-  }
+  } else if (!hurt) drawHair(LK.hair, hy, hr, d);
   // face looking the way they aim
   const fx = d * 4.5;
-  if (e === player || (!e.isBot && !e.remote)) {   // sunglasses, like the hero in the video
-    ctx.fillStyle = '#15110e'; rrPath(fx - 5.5, hy - 3.5, 11, 4.4, 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(fx - 3.5 + d, hy - 2.6, 2.2, 1.2);
-  } else {
+  const faceId = e.look && e.look.face ? e.look.face : (e === player || (!e.isBot && !e.remote)) ? 'face_shades' : null;
+  if (faceId) drawFace(faceId, fx, hy, d, O, e);
+  else {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(fx - 2.4, hy - 1.5, 2.3, 2.7, 0, 0, Math.PI * 2); ctx.ellipse(fx + 2.6, hy - 1.5, 2.3, 2.7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = O; ctx.beginPath(); ctx.arc(fx - 2.4 + d * .9, hy - 1.2, 1.15, 0, Math.PI * 2); ctx.arc(fx + 2.6 + d * .9, hy - 1.2, 1.15, 0, Math.PI * 2); ctx.fill();
     if (e.isBot) { ctx.beginPath(); ctx.moveTo(fx - 5, hy - 5.5); ctx.lineTo(fx - .5, hy - 4); ctx.moveTo(fx + 5.5, hy - 5.5); ctx.lineTo(fx + 1, hy - 4); ctx.stroke(); }
   }
-  ctx.beginPath(); ctx.moveTo(fx - 2, hy + 5); ctx.quadraticCurveTo(fx + .5, hy + (e.hurt > 0 ? 4 : 6.4), fx + 3, hy + 5); ctx.stroke();
+  if (faceId !== 'face_grin' && faceId !== 'face_beard') { ctx.beginPath(); ctx.moveTo(fx - 2, hy + 5); ctx.quadraticCurveTo(fx + .5, hy + (e.hurt > 0 ? 4 : 6.4), fx + 3, hy + 5); ctx.stroke(); }
   // arms and gun, turned to the aim
   ctx.save(); ctx.translate(0, -4); ctx.rotate(e.aim); if (d < 0) ctx.scale(1, -1);
   ctx.fillStyle = shirtD; rrPath(0, 1, 14, 5, 2.5); ctx.fill(); ctx.stroke();
@@ -3728,23 +3837,25 @@ function drawSoldierDoodle(e) {
   if (e.meleeT > 0) drawMeleeSwoosh(e);
 }
 // the doodle hero's face, for the HUD
-function drawDoodleAvatar(cx, cy, r) {
-  const O = '#1b1713'; ctx.lineWidth = 2; ctx.strokeStyle = O;
-  ctx.fillStyle = skinOf(player); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 1.02, Math.PI * 1.85); ctx.quadraticCurveTo(cx, cy - r * .4, cx - r, cy - r * .1); ctx.fill();
-  ctx.fillStyle = '#15110e'; rrPath(cx - r * .55, cy - r * .3, r * 1.15, r * .42, r * .18); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx - r * .2, cy + r * .45); ctx.quadraticCurveTo(cx + r * .1, cy + r * .62, cx + r * .4, cy + r * .45); ctx.stroke();
+function drawDoodleAvatar(cx, cy, r, who) {
+  const e = who || player, O = '#1b1713', LK = (e && e.look) || {}, k = r / 10.5;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (LK.hair === 'hair_long') { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-11.5, 3, 3.4, 8, -.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = skinOf(e); ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  drawHair(LK.hair, 0, 10.5, 1); drawFace(LK.face || 'face_shades', 4.5, 0, 1, O, e);
+  if (LK.face !== 'face_grin' && LK.face !== 'face_beard') { ctx.beginPath(); ctx.moveTo(2.5, 5); ctx.quadraticCurveTo(5, 6.4, 7.5, 5); ctx.stroke(); }
+  ctx.restore();
 }
 function drawSoldier(e) {
   if (SET.doodle && !e.isBoss) return drawSoldierDoodle(e);
-  const d = e.dir, hurt = (e.hurt || 0) > 0;
-  const T = hurt ? '#ffffff' : e.color, Td = hurt ? '#f2f2f2' : tone(e.color, -.32), Tl = hurt ? '#ffffff' : tone(e.color, .35);
+  const d = e.dir, hurt = (e.hurt || 0) > 0, OF = e.look && OUTFITS[e.look.outfit], base = OF ? OF.s : e.color, PKc = e.look && PACKS[e.look.pack];
+  const T = hurt ? '#ffffff' : base, Td = hurt ? '#f2f2f2' : tone(base, -.32), Tl = hurt ? '#ffffff' : tone(base, .35);
   const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02);
   const swing = moving ? ph * .55 : (e.onGround ? 0 : .35);
   const bx = -d * 12;
   // jetpack
-  ctx.fillStyle = '#2f3541'; rr(bx - 6, -14, 12, 23, 4);
-  ctx.fillStyle = '#4c5464'; ctx.fillRect(bx - 4, -12, 3, 18);
+  ctx.fillStyle = PKc && e.look.pack !== 'pack_std' ? tone(PKc[0], -.15) : '#2f3541'; rr(bx - 6, -14, 12, 23, 4);
+  ctx.fillStyle = PKc && e.look.pack !== 'pack_std' ? PKc[1] : '#4c5464'; ctx.fillRect(bx - 4, -12, 3, 18);
   ctx.fillStyle = '#c9ced8'; ctx.fillRect(bx - 5, -15, 10, 3);
   ctx.fillStyle = '#1b1f27'; ctx.fillRect(bx - 4, 9, 8, 4);
   if (e.thr) {
@@ -6926,6 +7037,7 @@ function drawMenuBackdrop() {
 // ---------- Loop ----------
 let last = performance.now();
 function loop(t) {
+  if (menuKind === 'shop') drawShopPreview();
   const dt = Math.min(.033, (t - last) / 1000); last = t;
   if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
   jetLoop(state === 'play' && !!player && player.thr && !player.dead, player && player.fuel, state === 'play' && !!player && !player.dead && player.wantThr);

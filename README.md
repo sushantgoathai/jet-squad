@@ -236,3 +236,14 @@ The kill feed is now small and sits in the top right, one line per kill: **kille
 - **Red**: everything else, including when you get killed.
 
 A ⊕ after a name means it was a headshot. Join, leave and chat messages still show in the middle.
+
+## Soldier customization
+Open **🧑‍✈️ Soldier** from the main menu (this used to be the Shop). A live preview at the top shows your soldier standing, aiming and flying.
+- **Hair:** short crop, buzz cut, spiky, ponytail, curly, red mohawk, bald.
+- **Face:** shades, calm, angry, big grin, battle scar, beard, flight goggles.
+- **Uniform:** your suit colour, desert camo, forest camo, urban grey, snow camo, navy, commander red, black ops.
+- **Backpack:** steel, green, copper, twin tanks, red rocket, gold.
+- **Build:** standard, slim, heavy. This only changes the look; the hitbox is the same for everyone.
+- **Skin tone:** chosen by name, or one of five tones.
+
+Headgear, suit colour, jet trails and gun skins are still here too. Every item has a picture card. Tap **👁 Try** to see an item on your soldier before you spend coins on it, or tap **🎲 Random look** for a surprise outfit built from items you already own. Your look is saved with your progress and save code. Your friends see it in online matches, along with your face on the HUD.

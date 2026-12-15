@@ -230,7 +230,7 @@ const wss = new WebSocketServer({
 });
 
 const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : 0; };
-const pub = p => ({ id: p.id, name: p.name, color: p.color, kills: p.kills, deaths: p.deaths, team: p.team, r: p.prof ? rankOf(p.prof.xp) : 0, b: p.bot ? 1 : undefined, gg: p.gg });
+const pub = p => ({ id: p.id, name: p.name, color: p.color, kills: p.kills, deaths: p.deaths, team: p.team, r: p.prof ? rankOf(p.prof.xp) : 0, b: p.bot ? 1 : undefined, gg: p.gg, lk: p.look || undefined });
 const scores = room => [...room.players.values()].map(p => room.mode === 'gg' ? [p.id, p.kills, p.deaths, p.gg | 0] : [p.id, p.kills, p.deaths]);
 // Gun Game: every kill moves you to the next gun on this list; a kill with the last one wins; a knife kill knocks the victim back one gun
 const GG_LADDER = [4, 3, 9, 6, 19, 13, 1, 10, 12, 7, 0];
@@ -314,6 +314,10 @@ wss.on('connection', (ws, req) => {
       if (gk && Date.now() - gk.t < 120000 && !room.over) { room.ghosts.delete(pr); p.kills = gk.kills; p.deaths = gk.deaths; bcast(room, { t: 'sc', s: scores(room) }); }
       ws.send(JSON.stringify({ t: 'me', xp: pr.xp, r: rankOf(pr.xp), kills: pr.kills, deaths: pr.deaths, wins: pr.wins, matches: pr.matches }));
       bcast(room, { t: 'prof', id: p.id, r: rankOf(pr.xp) });
+    } else if (m.t === 'look') {
+      // soldier look (hair, face, uniform, backpack, build, skin tone): cosmetic only, so just keep it tidy and pass it on
+      if (!take(p.rl.ping) || typeof m.l !== 'string' || m.l.length > 120 || !/^[a-z_,]*$/.test(m.l)) return;
+      p.look = m.l; bcast(room, { t: 'look', id: p.id, l: p.look }, p);
     } else if (m.t === 'lo') {
       // loadout: two guns of your choice on top of the starting three, set before you spawn
       if (!take(p.rl.ping) || p.loSet || room.mode === 'gg') return;   // set once: changing it mid-match would hand out every gun (Gun Game: no loadouts)
