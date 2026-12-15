@@ -60,6 +60,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .hubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 @media (max-height:480px){.home{gap:6px 10px}.tile{padding:6px 10px;font-size:13px}.tile i{font-size:17px}.hBrand{font-size:20px}.hCard{padding:6px 10px}.hCard b{font-size:13px}.bCard{min-height:46vh;padding:12px}#homeHead{width:38px;height:38px}}
 @media (max-width:620px){.home{grid-template-columns:1fr 1fr;grid-template-areas:"top top" "center center" "left info" "battle battle";height:auto;max-height:none}.hLeft{flex-direction:row;flex-wrap:wrap}#homeSoldier{height:auto;width:min(80vw,340px)}.bRow{grid-template-columns:1fr}.bCard{min-height:110px}.hBrand{display:none}}
+svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile svg.ic{color:var(--saffron);width:24px;height:24px}.iconBtn svg.ic{width:22px;height:22px;vertical-align:middle}
+.btn svg.ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+svg.bIc{position:absolute;top:14px;right:16px;width:clamp(40px,8vh,64px);height:clamp(40px,8vh,64px);fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.tile,.bCard,.hCard,.hPlayer,.iconBtn{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));border-radius:4px}
+.tile::after,.bCard::after,.battleBtn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);transition:transform .55s ease;pointer-events:none}
+.tile:hover::after,.bCard:hover::after,.battleBtn:hover::after,.tile:focus-visible::after,.bCard:focus-visible::after{transform:translateX(120%)}
+.tile{background:linear-gradient(90deg,rgba(255,179,71,.14),rgba(14,20,38,.82) 40%);border-left:3px solid var(--saffron)}
+.tile:hover,.hCard:hover,.hPlayer:hover{box-shadow:0 0 0 1px var(--saffron),0 0 18px rgba(255,179,71,.25)}
+.tile:active,.bCard:active,.hCard:active{transform:scale(.98)}
+.battleBtn{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));border-radius:4px;animation:battlePulse 2.4s ease-in-out infinite}
+@keyframes battlePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.bCard{border-radius:4px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.quickRow .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.battleBtn{animation:none}.tile::after,.bCard::after,.battleBtn::after{display:none}}
 #vdBanner{display:flex;flex-direction:column;gap:2px}#vdBanner b{font-family:var(--f-display);font-size:clamp(34px,7vw,56px);letter-spacing:.06em;line-height:1}#vdBanner span{color:var(--muted);font-size:14px}#vdBanner.win b{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}#vdBanner.lose b{color:#ff5a5a}#vdBanner.mid b{color:#ffd9a0}@media (max-height:480px){#vdBanner b{font-size:34px}}
 #myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
 #result{align-self:flex-start;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--good);background:rgba(126,224,160,.1);border:1px solid rgba(126,224,160,.35);border-radius:10px;padding:6px 14px}
@@ -275,14 +290,14 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="hTop">
           <button class="hPlayer" data-act="openProfile" aria-label="Your profile"><canvas id="homeHead" width="96" height="96"></canvas><span class="hWho"><b id="homeName">Pilot</b><span class="hLv"><span id="homeLv">LV 1</span><span class="xpbar"><i id="homeXp"></i></span></span></span></button>
           <div class="hBrand">Jet<span>Squad</span></div>
-          <div class="hRight"><span class="hCoins" title="Coins">🪙 <b id="coinChip">0</b></span><button class="iconBtn" data-act="openSettings" aria-label="Settings">⚙</button></div>
+          <div class="hRight"><span class="hCoins" title="Coins">🪙 <b id="coinChip">0</b></span><button class="iconBtn" data-act="openSettings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
         </div>
         <nav class="hLeft" aria-label="Your soldier">
-          <button class="tile" data-act="openShop"><i>🧑‍✈️</i><span>Soldier</span></button>
-          <button class="tile" data-act="openLoadout"><i>🎒</i><span>Loadout</span></button>
-          <button class="tile" data-act="openArmory"><i>🛠</i><span>Armory</span></button>
-          <button class="tile" data-act="openProfile"><i>👤</i><span>Profile</span></button>
-          <button class="tile" data-act="openMedals"><i>🏅</i><span>Medals</span></button>
+          <button class="tile" data-act="openShop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13a7 7 0 0 1 14 0v1H5z"/><path d="M4 14h16"/><circle cx="12" cy="17" r="3.2"/><path d="M8.5 21h7"/></svg><span>Character</span></button>
+          <button class="tile" data-act="openLoadout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h15l2-2h3v3h-4l-1 2H11l-1 4H7l1-4H2z"/><path d="M6 10V8"/></svg><span>Weapons</span></button>
+          <button class="tile" data-act="openArmory"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 1-4.9-4.9l2.4 2.4 2-.5.5-2z"/></svg><span>Armory</span></button>
+          <button class="tile" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Maps</span></button>
+          <button class="tile" data-act="openProfile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.6"/><path d="M5.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/><path d="M14 10h4M14 13h4"/></svg><span>Profile</span></button>
         </nav>
         <div class="hCenter"><div class="pedestal"></div><canvas id="homeSoldier" width="420" height="340" aria-label="Your soldier"></canvas><div class="hTag" id="homeTag"></div></div>
         <aside class="hInfo">
@@ -295,9 +310,9 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="battle" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Choose your fight</div><h2>Battle</h2></div><div class="prog">🪙 <b id="battleCoins">0</b></div></div>
       <div class="bRow">
-        <button class="bCard story" data-act="openStoryHub"><i>📜</i><b>Story mode</b><span id="bStory">20 levels · 2 bosses</span></button>
-        <button class="bCard mp" data-act="openMpHub"><i>🌐</i><b>Multiplayer</b><span>Online rooms, quick battle and modes</span></button>
-        <button class="bCard weekly" data-act="openWeeklyHub"><i>🏆</i><b>Weekly challenges</b><span id="bWeekly">Daily missions and this week's challenge</span></button>
+        <button class="bCard story" data-act="openStoryHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6M9 11h4"/></svg><b>Story mode</b><span id="bStory">20 levels · 2 bosses</span></button>
+        <button class="bCard mp" data-act="openMpHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Multiplayer</b><span>Online rooms, quick battle and modes</span></button>
+        <button class="bCard weekly" data-act="openWeeklyHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg><b>Weekly challenges</b><span id="bWeekly">Daily missions and this week's challenge</span></button>
       </div>
       <div class="mrow"><button class="btn ghost" data-act="goHome">◀ Home</button></div>
     </div>
@@ -320,10 +335,11 @@ body.touch:not(.standalone) #installTip{display:block}
             <input id="srvIn" placeholder="Server, e.g. 192.168.1.5:3000" autocomplete="off" aria-label="Server address" style="display:none">
             <button class="btn" data-act="openLobby">Online lobby ▶</button>
           </div>
+          <div class="mrow quickRow"><button class="btn ghost" data-act="quickMatch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Quick match</button><button class="btn ghost" data-act="privateRoom"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg> Private room</button></div>
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn">🗺 <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
+          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -433,7 +449,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="loadout" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Quick battle and online</div><h2>Loadout</h2></div><div class="prog">You also always carry the chakra</div></div>
       <div id="loGrid"></div>
-      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button><button class="btn ghost" data-act="openArmory"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.6-1.6a4 4 0 0 1-4.9-4.9l2.4 2.4 2-.5.5-2z"/></svg> Upgrade guns in the Armory</button></div>
     </div>
     <div id="armory" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Upgrade your gear</div><h2>Armory</h2></div><div class="prog">🪙 <b id="armCoins">0</b> coins</div></div>
@@ -817,7 +833,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
   if (!el || el.disabled) return;

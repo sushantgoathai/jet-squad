@@ -304,3 +304,6 @@ Back buttons return to the screen you came from. Offline quick battles end on a 
 
 ## Opening screen
 The opening now plays over a night battlefield: searchlights, artillery flashes on the horizon, smoke drifting along the ground, and your squad shooting down a drone. Then the JET SQUAD logo slams in, and **your own soldier**, in your look, flies down and lands on the left. A real loading bar at the bottom prepares every gun picture, every sound and all 9 maps. **TAP TO START** appears when it's full and takes you to the home screen.
+
+## Premium menu
+All menu icons are now drawn line icons made for the game; there are no emoji. Menu tiles and cards have angled military corners, a light sweep when you hover over them, a small press-in when tapped, and a slowly pulsing BATTLE button. The home tiles are **Character, Weapons, Armory, Maps and Profile**. The Multiplayer screen adds two shortcuts: **⚡ Quick match**, which jumps straight into an online all-vs-all room, and **🔒 Private room**, which opens the lobby with Private ticked and a fresh room code. The Weapons screen links to the Armory.
