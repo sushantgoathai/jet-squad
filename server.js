@@ -318,7 +318,7 @@ wss.on('connection', (ws, req) => {
       bcast(room, { t: 'prof', id: p.id, r: rankOf(pr.xp) });
     } else if (m.t === 'look') {
       // soldier look (hair, face, uniform, backpack, build, skin tone): cosmetic only, so just keep it tidy and pass it on
-      if (!take(p.rl.ping) || typeof m.l !== 'string' || m.l.length > 120 || !/^[a-z_,]*$/.test(m.l)) return;
+      if (!take(p.rl.ping) || typeof m.l !== 'string' || m.l.length > 240 || !/^[a-z_,]*$/.test(m.l)) return;
       p.look = m.l; bcast(room, { t: 'look', id: p.id, l: p.look }, p);
     } else if (m.t === 'lo') {
       // loadout: two guns of your choice on top of the starting three, set before you spawn

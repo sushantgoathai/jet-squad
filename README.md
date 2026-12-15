@@ -307,3 +307,10 @@ The opening now plays over a night battlefield: searchlights, artillery flashes 
 
 ## Premium menu
 All menu icons are now drawn line icons made for the game; there are no emoji. Menu tiles and cards have angled military corners, a light sweep when you hover over them, a small press-in when tapped, and a slowly pulsing BATTLE button. The home tiles are **Character, Weapons, Armory, Maps and Profile**. The Multiplayer screen adds two shortcuts: **⚡ Quick match**, which jumps straight into an online all-vs-all room, and **🔒 Private room**, which opens the lobby with Private ticked and a fresh room code. The Weapons screen links to the Armory.
+
+## More soldier gear: gloves, boots, accessories, rarity
+- **Gloves:** bare hands, tactical black, desert tan, red grip, and golden gauntlets (earned with the Headhunter medal).
+- **Boots:** field boots, combat black, desert, red runners, and snow boots (earned with the Star pilot medal).
+- **Accessories:** dog tags (earned with First blood), battle scarf (earned by reaching story level 6), shoulder pads, radio pack, and ammo bandolier (earned with Army of one).
+
+Every item card has a rarity colour: **Common** (grey), **Rare** (blue), **Epic** (purple) or **Legendary** (gold). Earned items say how to get them, and pop up as "NEW ITEM UNLOCKED" when you earn them. Use the **◀ ▶** buttons to turn the preview. When you equip something, your soldier does a happy hop and the card glows. Everything you wear shows in matches, and your friends see it online.
