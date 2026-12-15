@@ -340,7 +340,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
+          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option></select>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -438,7 +438,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
-          <button class="btn ghost" data-act="openMaps:omapIn" aria-label="Choose a map with pictures">🗺</button><select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Summit Outpost</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Fort</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option></select>
+          <button class="btn ghost" data-act="openMaps:omapIn" aria-label="Choose a map with pictures">🗺</button><select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           </div>
@@ -1178,7 +1178,7 @@ function startOnline(opts) {
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
   let sock;
-  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=6'); }
+  try { sock = new WebSocket(base.ws + '/ws?room=' + encodeURIComponent(room) + '&name=' + encodeURIComponent(name) + '&mode=' + omode + (opts.priv ? '&priv=1' : '') + (opts.noBots ? '&bots=0' : '') + '&map=' + encodeURIComponent(opts.map || 'random') + '&len=' + encodeURIComponent(opts.len || 'normal') + '&v=7'); }
   catch (e) { resultEl.textContent = 'Could not connect'; return; }
   ws = sock;
   sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({t: 'hello', tok: devToken()})); };
@@ -2360,10 +2360,11 @@ const MODES = {
 // The online arena: same seed on every device and the server's world size (see server.js WORLD) must match
 const ARENA = {w: 3600, h: 1700, theme: 'peaks', seed: 4242};
 // battle and online arenas: all the same size, so the server's movement checks work on every one
-const ARENAS = {summit: {name: 'Summit Outpost', theme: 'peaks', seed: 4242}, jungle: {name: 'Jungle Ruins', theme: 'forest', seed: 5151},
-  desert: {name: 'Desert Fort', theme: 'desert', seed: 6262}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595},
+const ARENAS = {summit: {name: 'Mountain Base', theme: 'peaks', seed: 4242, opts: {props: ['antenna', 'tower', 'hangar']}}, jungle: {name: 'Jungle Ruins', theme: 'forest', seed: 5151},
+  desert: {name: 'Desert Warzone', theme: 'desert', seed: 6262, opts: {props: ['car', 'ruin', 'tower']}}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595},
   storm: {name: 'Thunder Peak', theme: 'storm', seed: 8484}, lava: {name: 'Lava Forge', theme: 'volcano', seed: 3131},
-  base: {name: 'Military Base', theme: 'outpost', seed: 2727, opts: {base: true, amp: 95}}, factory: {name: 'Industrial Factory', theme: 'urban', seed: 1919, opts: {factory: true, amp: 80}}};
+  base: {name: 'Military Base', theme: 'outpost', seed: 2727, opts: {base: true, amp: 95}}, factory: {name: 'Industrial Factory', theme: 'urban', seed: 1919, opts: {factory: true, amp: 80}},
+  snowbase: {name: 'Snow Base', theme: 'frozen', seed: 4646, opts: {base: true, amp: 90}}, city: {name: 'Abandoned City', theme: 'urban', seed: 5757, opts: {city: true, amp: 60}}, bunker: {name: 'Underground Bunker', theme: 'metro', seed: 6868, opts: {bunker: true, amp: 55}}};
 const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
 let curArena = 'summit';
 function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }
@@ -4504,10 +4505,24 @@ function render() {
   drawCountdown();
   if (FADE > 0) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = clamp(FADE / .35, 0, 1); ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; FADE = Math.max(0, FADE - lastDt); }
 }
+const ATMOS = {   // each map's light: a colour grade, low fog and what floats in the air
+  peaks: {grade: 'rgba(150,180,230,.06)', fog: 'rgba(230,238,250,.28)'}, forest: {grade: 'rgba(90,150,80,.06)', fog: 'rgba(200,230,190,.22)', air: 'spores'},
+  desert: {grade: 'rgba(255,170,80,.07)', fog: 'rgba(240,210,160,.28)'}, cave: {grade: 'rgba(90,60,150,.10)', fog: 'rgba(60,40,90,.35)'},
+  tech: {grade: 'rgba(40,200,220,.06)', fog: 'rgba(40,90,120,.3)'}, storm: {grade: 'rgba(40,60,110,.10)', fog: 'rgba(170,185,210,.25)'},
+  volcano: {grade: 'rgba(255,80,30,.08)', fog: 'rgba(120,40,30,.3)', air: 'ash'}, outpost: {grade: 'rgba(255,190,110,.06)', fog: 'rgba(235,205,160,.25)'},
+  urban: {grade: 'rgba(110,125,150,.08)', fog: 'rgba(150,150,160,.25)', air: 'ash'}, frozen: {grade: 'rgba(170,200,255,.08)', fog: 'rgba(240,246,252,.32)', air: 'snow'},
+  metro: {grade: 'rgba(30,50,80,.12)', fog: 'rgba(25,30,40,.38)'}
+};
 function drawAtmosphere() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // drifting snow on cold maps, faint dust elsewhere
-  const air = (THEMES[THEME] || {}).air, snow = THEME === 'peaks' || THEME === 'storm' || air === 'snow';
+  const AT = ATMOS[THEME];
+  if (AT && !LOWGFX && player) {
+    ctx.fillStyle = AT.grade; ctx.fillRect(0, 0, W, H);
+    const fg = ctx.createLinearGradient(0, H * .58, 0, H); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, AT.fog); ctx.fillStyle = fg; ctx.fillRect(0, H * .58, W, H * .42);
+    if (GFX_HI) { ctx.fillStyle = AT.fog; for (let i = 0; i < 5; i++) { const x = ((i * 337 + time * (8 + i * 3) - cam.x * zoom * .2) % (W + 400) + W + 400) % (W + 400) - 200, y = H * (.62 + (i % 3) * .1); ctx.globalAlpha = .35; ctx.beginPath(); ctx.ellipse(x, y, 220, 34, 0, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+  }
+  const air = (THEMES[THEME] || {}).air || (AT && AT.air), snow = THEME === 'peaks' || THEME === 'storm' || air === 'snow';
   ctx.fillStyle = snow ? 'rgba(255,255,255,.8)' : air === 'ash' ? 'rgba(210,205,200,.45)' : air === 'spores' ? 'rgba(225,255,190,.4)' : 'rgba(255,240,210,.22)';
   for (let i = 0; i < (LOWGFX ? 0 : snow ? 55 : 28); i++) {
     const sp = 18 + (i % 5) * 9, x = ((i * 173.7 + Math.sin(time * .7 + i) * 24 - cam.x * zoom * .35) % W + W) % W, y = ((i * 97.3 + time * sp - cam.y * zoom * .35) % H + H) % H;
@@ -5619,6 +5634,8 @@ const TST = {
   obsidian:{rock:'#2f2a42', stone:'#4f4774', sd:'#1a1628', back:'#19152a', out:'#0d0b16', edge:'crystal', deco:['crystal', 'temple']},
   tech:    {rock:'#4b5463', stone:'#6f7a8b', sd:'#2c323c', back:'#29303a', out:'#151a21', edge:'metal', pool:'acid', deco:[]},
   void:    {rock:'#2f2148', stone:'#4e3876', sd:'#1a1129', back:'#180f27', out:'#0b0614', edge:'crystal', pool:'void', deco:['crystal']},
+  frozen:  {rock:'#8e98a8', stone:'#c6cfdb', sd:'#5c6574', back:'#59616f', out:'#272c35', edge:'snow', bg:['#9db1c6', '#eef3f8'], deco:['pine', 'antenna', 'hangar']},
+  metro:   {rock:'#4a4d55', stone:'#6c707a', sd:'#2a2c32', back:'#1d1f24', out:'#0e0f12', edge:'metal', ceiling:true, bg:['#101217', '#24262c'], deco:['column']},
   outpost: {rock:'#b48a5a', stone:'#d8bf94', sd:'#7d5f3a', back:'#7a5c38', out:'#3f2e1b', edge:'sand', bg:['#9cb4c7', '#efcb96'], deco:['tower', 'antenna', 'hangar', 'car']},
   urban:   {rock:'#6d6f73', stone:'#9a9ca1', sd:'#46484c', back:'#3f4146', out:'#202125', edge:'metal', bg:['#5a616b', '#c9a07a'], deco:['crane', 'stack', 'ruin', 'car']},
   lanka:   {rock:'#5a3f3a', stone:'#7d5c52', sd:'#33221e', back:'#33211d', out:'#1a100d', edge:'ash', pool:'lava', bg:['#2d1b2e', '#ff6b35'], deco:['torch', 'banner']}
@@ -5887,7 +5904,7 @@ function genTerrain(themeKey, seed, w, h, opts) {
   }
   // overhanging rock masses rising from the ground (MM-style mushrooms and arches)
   const mesas = [];
-  for (let cx = 700 + r() * 500; cx < w - 700 && !(opts.base || opts.factory); cx += 1100 + r() * 900) {   // (built-up arenas use buildings instead of rock arches)
+  for (let cx = 700 + r() * 500; cx < w - 700 && !(opts.base || opts.factory || opts.city || opts.bunker); cx += 1100 + r() * 900) {   // (built-up arenas use buildings instead of rock arches)
     if (pitAt.some(([px, pw]) => Math.abs(cx - px) < pw / 2 + 380)) continue;
     const bw = 170 + r() * 140, hh = 240 + r() * 240, tw = bw + 220 + r() * 260, gy = Math.max(gY(cx - bw / 2), gY(cx + bw / 2));
     if (r() < .45) {   // twin legs joined by a cap = an arch with a cave behind
@@ -5906,7 +5923,7 @@ function genTerrain(themeKey, seed, w, h, opts) {
   // floating islands in tiers
   const isl = [];
   const minGround = Math.min(...prof.map(q => q[1]));
-  const density = (st.islands || 1) * (opts.base || opts.factory ? .55 : 1);
+  const density = (st.islands || 1) * (opts.base || opts.factory || opts.city || opts.bunker ? .55 : 1);
   for (let ty = minGround - 240; ty > (st.ceiling ? 330 : 230); ty -= 215) {
     let x = 120 + r() * 260;
     while (x < w - 260) {
@@ -5930,7 +5947,7 @@ function genTerrain(themeKey, seed, w, h, opts) {
     deco.push({t: 'banner', x: cx - 120, y: Math.round(gy - ch), s: 1, c: '#c0392b'}, {t: 'torch', x: cx + 120, y: Math.round(gy - ch), s: 1});
   }
   // built-up arenas: a military base (bunkers, watchtowers, containers) and a factory (halls with roof catwalks, chimneys)
-  if (opts.base || opts.factory) {
+  if (opts.base || opts.factory || opts.city || opts.bunker) {
     const free = (cx, half) => !hazards.some(z => cx + half > z.x - 60 && cx - half < z.x + z.w + 60) && !mesas.some(m2 => Math.abs(cx - m2[0]) < m2[2] / 2 + half + 40);
     const flat = (cx, half) => Math.round(Math.min(gY(cx - half), gY(cx), gY(cx + half)));
     const put = (fx, half, fn) => { const cx = Math.round(w * fx); if (free(cx, half)) fn(cx, flat(cx, half)); };
@@ -5944,7 +5961,21 @@ function genTerrain(themeKey, seed, w, h, opts) {
       for (const fx of [.12, .5, .88]) put(fx, 60, (cx, gy) => { plats.push({x: cx - 28, y: gy - 330, w: 56, h: 370, c: 'concrete'}, {x: cx - 110, y: gy - 190, w: 80, h: 14, c: 'steel'}, {x: cx + 30, y: gy - 190, w: 80, h: 14, c: 'steel'}); });
       for (const fx of [.37, .63]) put(fx, 90, (cx, gy) => { plats.push({x: cx - 70, y: gy - 60, w: 140, h: 100, c: 'contBlue'}, {x: cx - 140, y: gy - 300, w: 280, h: 16, c: 'steel'}); });
     }
+    if (opts.city) {   // ruined blocks: walls you can hide behind, broken floors you can fly into
+      for (const fx of [.1, .27, .45, .62, .8, .93]) put(fx, 130, (cx, gy) => {
+        const hgt = 240 + Math.round(r() * 160), bw = 200 + Math.round(r() * 60), lx = cx - bw / 2, broken = r() < .5;
+        plats.push({x: lx, y: gy - hgt, w: 26, h: hgt + 40, c: 'concrete'}, {x: lx + bw - 26, y: gy - (broken ? hgt * .55 : hgt), w: 26, h: (broken ? hgt * .55 : hgt) + 40, c: 'concrete'});
+        plats.push({x: lx + 26, y: gy - Math.round(hgt * .5), w: bw - 90, h: 16, c: 'concrete'});
+        if (!broken) plats.push({x: lx + 60, y: gy - hgt, w: bw - 60, h: 18, c: 'concrete'});
+        deco.push({t: 'car', x: cx + bw / 2 + 50, y: gy + 6, s: .8});
+      });
+    }
+    if (opts.bunker) {   // concrete rooms, sandbag walls and steel catwalks under the rock ceiling
+      for (const fx of [.16, .5, .84]) put(fx, 200, (cx, gy) => { plats.push({x: cx - 190, y: gy - 170, w: 40, h: 210, c: 'concrete'}, {x: cx + 150, y: gy - 170, w: 40, h: 210, c: 'concrete'}, {x: cx - 210, y: gy - 186, w: 420, h: 18, c: 'concrete'}); });
+      for (const fx of [.33, .67]) put(fx, 80, (cx, gy) => { plats.push({x: cx - 60, y: gy - 36, w: 120, h: 76, c: 'sand'}, {x: cx - 150, y: gy - 290, w: 300, h: 14, c: 'steel'}); });
+    }
   }
+  if (opts.props) { const r2 = rng(seed * 13 + 5); for (let x = 300 + r2() * 300; x < w - 300; x += 700 + r2() * 600) { if (hazards.some(z => x > z.x - 60 && x < z.x + z.w + 60)) continue; deco.push({t: opts.props[Math.floor(r2() * opts.props.length)], x: Math.round(x), y: gY(x) + 6, s: .7 + r2() * .3}); } }
   // themed props on the ground
   const types = st.deco || [];
   for (let x = 160 + r() * 200; x < w - 160; x += 220 + r() * 380) {
@@ -7404,7 +7435,7 @@ function drawIntro() {
     ctx.font = '600 ' + Math.round(Math.max(13, fs * .17)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#dfe6f5'; ctx.globalAlpha = a * clamp((t - 1.55) * 3, 0, 1); ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,8,20,.7)';
     const sub = (txt, y) => { ctx.strokeText(txt, 0, y); ctx.fillText(txt, 0, y); };
     if (portrait) { sub('JETPACK COMBAT  •  20 LEVELS', uy + fs * .48); sub('20 GUNS  •  ONLINE BATTLES', uy + fs * .74); }
-    else sub('JETPACK COMBAT  •  20 LEVELS  •  20 GUNS  •  9 MAPS  •  ONLINE', uy + fs * .45);
+    else sub('JETPACK COMBAT  •  20 LEVELS  •  20 GUNS  •  ' + ARENA_IDS.length + ' MAPS  •  ONLINE', uy + fs * .45);
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     ctx.restore(); ctx.globalAlpha = 1;
   }

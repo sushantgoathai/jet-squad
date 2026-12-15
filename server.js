@@ -34,12 +34,13 @@ const LENGTHS = {short: {k: Math.max(5, Math.round(KILL_LIMIT * .67)), t: Math.m
 const FLAG_HOMES = {summit: {A: {x: 282, y: 1447}, B: {x: 3456, y: 1319}}, jungle: {A: {x: 558, y: 1383}, B: {x: 3042, y: 1271}},
   desert: {A: {x: 558, y: 1263}, B: {x: 3042, y: 1383}}, caves: {A: {x: 604, y: 1359}, B: {x: 3088, y: 1287}}, neon: {A: {x: 190, y: 1407}, B: {x: 3410, y: 1279}},
   storm: {A: {x: 236, y: 1447}, B: {x: 3318, y: 1239}}, lava: {A: {x: 144, y: 1359}, B: {x: 3410, y: 1431}},
-  base: {A: {x: 374, y: 1271}, B: {x: 3180, y: 1351}}, factory: {A: {x: 144, y: 1295}, B: {x: 3042, y: 1383}}};
+  base: {A: {x: 374, y: 1271}, B: {x: 3180, y: 1351}}, factory: {A: {x: 144, y: 1295}, B: {x: 3042, y: 1383}},
+  snowbase: {A: {x: 144, y: 1279}, B: {x: 3180, y: 1359}}, city: {A: {x: 144, y: 1343}, B: {x: 3042, y: 1295}}, bunker: {A: {x: 144, y: 1351}, B: {x: 3456, y: 1351}}};
 const FH = room => FLAG_HOMES[room && room.map] || FLAG_HOMES.summit;
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
-const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon', 'storm', 'lava', 'base', 'factory'];
-const mapsFor = v => ARENA_IDS.slice(0, v >= 6 ? 9 : v >= 5 ? 7 : 5);   // older game versions only know the maps they shipped with
+const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon', 'storm', 'lava', 'base', 'factory', 'snowbase', 'city', 'bunker'];
+const mapsFor = v => ARENA_IDS.slice(0, v >= 7 ? 12 : v >= 6 ? 9 : v >= 5 ? 7 : 5);   // older game versions only know the maps they shipped with
 const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
 const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
 const newFlags = (room) => { const H = FH(room); return { A: { carrier: 0, x: H.A.x, y: H.A.y, dropT: 0 }, B: { carrier: 0, x: H.B.x, y: H.B.y, dropT: 0 } }; };

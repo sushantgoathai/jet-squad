@@ -329,3 +329,10 @@ What's new:
 - **Jetpack:** on High, it trails smoke. When fuel runs low, it sputters with black smoke and sparks.
 
 Gameplay doesn't change at any setting. Damage, physics and online play are the same on Low, Medium and High.
+
+## Maps upgrade (12 maps)
+
+- **New maps:** Snow Military Base (frozen base with bunkers and watchtowers), Abandoned City (ruined buildings with broken floors and burnt-out cars), Underground Bunker (concrete rooms, sandbags and catwalks under a ceiling).
+- **Reworked maps:** Desert is now **Desert Warzone** (wrecked cars, ruins, a watchtower) and Summit is now **Mountain Base** (radio antenna, watchtower, hangar). The ground shapes are unchanged, so players who know them can still find their way.
+- **Atmosphere:** each theme has its own colour grade and haze, with drifting fog patches on the High graphics setting.
+- All 12 maps work offline and online, including Capture the Flag. Players on an older version only get maps their game knows and are asked to reload for the new ones.
