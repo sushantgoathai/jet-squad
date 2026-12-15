@@ -336,3 +336,10 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Reworked maps:** Desert is now **Desert Warzone** (wrecked cars, ruins, a watchtower) and Summit is now **Mountain Base** (radio antenna, watchtower, hangar). The ground shapes are unchanged, so players who know them can still find their way.
 - **Atmosphere:** each theme has its own colour grade and haze, with drifting fog patches on the High graphics setting.
 - All 12 maps work offline and online, including Capture the Flag. Players on an older version only get maps their game knows and are asked to reload for the new ones.
+
+## HUD polish
+
+- **Full scoreboard:** hold **Tab** on a computer, or tap the small score list on a phone (tap the board to close). It shows rank, kills, deaths and K/D for everyone, the gun each player is on in Gun Game, team sections with the team score in team modes, the map, and the player count and ping when online.
+- **Multiplayer status:** a small panel under the pause button shows signal bars with your ping (green, yellow or red) and how many people are in the room.
+- **Icons:** the timer, Capture the Flag flags and coin rewards use drawn icons instead of emoji, so they look the same on every phone.
+- **Transitions:** the HUD slides in when a match starts, the scoreboard fades in and out, and your kill count pops when you score.
