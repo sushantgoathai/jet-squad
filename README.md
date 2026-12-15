@@ -357,3 +357,10 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 
 - Soldiers cast a soft shadow on the ground while flying, bob as they run, flinch away from hits, and bring a new gun up from a low-ready position when they swap or pick one up. Grabbing a gun throws a small ring of sparks.
 - On computers, the soldier on the home screen is now drawn at full screen resolution and stands on the glow under him.
+
+## Android app (APK)
+
+- Every push that changes the game (`public/`) or the app folder (`android-app/`) makes GitHub build a new **JetSquad.apk** and publish it under **Releases**: https://github.com/sushantgoathai/jet-squad/releases/latest
+- You can also start a build by hand: GitHub, then **Actions**, then **Android APK**, then **Run workflow**.
+- The app is the same game, locked to landscape, with online play already pointed at the Jet Squad server.
+- Every build is signed with the same key (`android-app/jetsquad-debug.keystore`, a debug key), so a new APK installs over the old one and keeps your progress. This key is fine for sharing the APK directly, but not for the Play Store: that needs a private release key.
