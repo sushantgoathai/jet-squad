@@ -7646,11 +7646,6 @@ function drawIntro() {
     const sub = (txt, y) => { ctx.strokeText(txt, 0, y); ctx.fillText(txt, 0, y); };
     if (portrait) { sub('JETPACK COMBAT  •  20 LEVELS', uy + fs * .48); sub('20 GUNS  •  ONLINE BATTLES', uy + fs * .74); }
     else sub('JETPACK COMBAT  •  20 LEVELS  •  20 GUNS  •  ' + ARENA_IDS.length + ' MAPS  •  ONLINE', uy + fs * .45);
-    {   // the user's own line on the opening screen, in gold under the subtitle
-      const ny = uy + fs * (portrait ? 1.02 : .73), nf = Math.round(Math.max(15, fs * .2));
-      ctx.font = 'italic 700 ' + nf + 'px Rajdhani, system-ui'; ctx.globalAlpha = a * clamp((t - 1.8) * 3, 0, 1);
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('Snow run di hai', 0, ny); ctx.fillStyle = '#ffd23f'; ctx.fillText('Snow run di hai', 0, ny);
-    }
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     ctx.restore(); ctx.globalAlpha = 1;
   }
