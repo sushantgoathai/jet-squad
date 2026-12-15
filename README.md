@@ -343,3 +343,12 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Multiplayer status:** a small panel under the pause button shows signal bars with your ping (green, yellow or red) and how many people are in the room.
 - **Icons:** the timer, Capture the Flag flags and coin rewards use drawn icons instead of emoji, so they look the same on every phone.
 - **Transitions:** the HUD slides in when a match starts, the scoreboard fades in and out, and your kill count pops when you score.
+
+## Music and sound update
+
+- **A theme for each place:** the main menu has a military theme (strings, low brass, timpani, snare taps). The multiplayer screens have a softer electronic pulse. Online matches and quick battles have a driving battle track. Story levels keep their own raga music, plus the boss theme.
+- **Victory and defeat:** winning plays a brass fanfare, then a bright victory theme; losing plays falling brass, then a slow theme. Pausing keeps the battle music going.
+- **Jetpack ignition:** a click, a whoomp and a rising hiss when the jetpack lights (not on an empty tank).
+- **Lobby sounds:** a search blip for Quick match, a chime when the match is found, and sounds when players join or leave.
+- **Menus:** a soft tick when the mouse moves over a button, a click when you press it, and a swoosh between screens.
+- Everything is still made live in the browser (no audio files), so it works offline.

@@ -706,6 +706,7 @@ window.startGame = startGame;
 
 function showMenu(kind, text) {
   { const ms = document.getElementById('myStats'); if (ms) { ms.style.display = 'none'; ms.innerHTML = ''; } const vd = document.getElementById('vdBanner'); if (vd) vd.style.display = 'none'; }
+  if (kind !== menuKind && state === 'menu' && kind !== 'pause') try { sfx('swoosh'); } catch (e) {}
   menuKind = kind; resultEl.textContent = kind === 'pause' && /^Paused$/.test(text || '') ? '' : (text || '');
   try {
     const lv = Math.min(unlocked, STORY.length - 1);
@@ -836,6 +837,13 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+let hoverEl = null, hoverT = 0;
+if (document.addEventListener) document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse' || state === 'play') return;
+  const el = e.target && e.target.closest ? e.target.closest('[data-act], button, .tile, .bCard, .mapCard, .sitem') : null;
+  if (!el || el === hoverEl || el.disabled) { hoverEl = el; return; }
+  hoverEl = el; const n = performance.now(); if (n - hoverT < 45) return; hoverT = n; sfx('hover');
+});
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
   if (!el || el.disabled) return;
@@ -991,7 +999,7 @@ async function lobRefresh() {
 function randCode(n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function joinRoom(arg) { const [room, mode] = String(arg || '').split('|'); startOnline({room, mode}); }
 async function quickJoin(mode) {
-  mode = ['team', 'ctf', 'surv', 'gg'].includes(mode) ? mode : 'ffa';
+  mode = ['team', 'ctf', 'surv', 'gg'].includes(mode) ? mode : 'ffa'; sfx('search');
   const open = lastRooms.filter(r => r.mode === mode && r.players < r.max && !r.over).sort((a, b) => b.players - a.players)[0];
   startOnline({room: open ? open.name : 'squad-' + randCode(4).toLowerCase(), mode});
 }
@@ -1214,6 +1222,7 @@ function onNet(m) {
     case 'full': netMsg = 'That room is full (8 players max)'; break;
     case 'kick': netMsg = String(m.why || 'Disconnected by the server').slice(0, 80); break;
     case 'welcome': {
+      if (!reTries) sfx('found');
       if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
       KILL_LIMIT = (m.lim && m.lim.k) || 15; TEAM_LIMIT = (m.lim && m.lim.t) || 25; CTF_LIMIT = (m.lim && m.lim.c) || 3;
       online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
@@ -1241,8 +1250,8 @@ function onNet(m) {
     case 'pong': pingMs = Math.max(1, Math.round(performance.now() - (+m.c || 0))); break;
     case 'qc': { const e = byId(m.id), t = QUICK_CHAT[m.i | 0]; if (e && t) { e.chat = {text: t, t: 3.5}; pushFeed(e.name + ': ' + t); sfx('toast'); } break; }
     case 'look': { const e = byId(m.id); if (e && e.remote) e.look = parseLook(m.l); break; }
-    case 'join': if (online && !byId(m.p.id)) { ents.push(mkRemote(m.p)); pushFeed(m.p.name + ' joined'); } break;
-    case 'leave': { const i = ents.findIndex(e => e.id === m.id); if (i > 0) { pushFeed(ents[i].name + ' left'); ents.splice(i, 1); } break; }
+    case 'join': if (online && !byId(m.p.id)) { ents.push(mkRemote(m.p)); pushFeed(m.p.name + ' joined'); sfx('joinp'); } break;
+    case 'leave': { const i = ents.findIndex(e => e.id === m.id); if (i > 0) { pushFeed(ents[i].name + ' left'); ents.splice(i, 1); sfx('leavep'); } break; }
     case 's': {
       const e = byId(m.id); if (!e || !e.remote) break;
       const wasDead = e.dead;
@@ -1489,9 +1498,26 @@ function sfx(name, x, y, extra, mine) {
     case 'weapon': synth('triangle', 440, 440, .1, .2); synth('triangle', 660, 660, .1, .2, now + .1); synth('triangle', 880, 880, .18, .22, now + .2); break;
     case 'toast': synth('triangle', 520, 520, .12, .14); synth('triangle', 780, 780, .2, .12, now + .1); break;
     case 'streak': synth('sawtooth', 330, 660, .25, .12); synth('triangle', 990, 990, .3, .18, now + .12); break;
-    case 'win': [523, 659, 784, 1046].forEach((f, i) => synth('triangle', f, f, .35, .22, now + i * .13)); break;
-    case 'lose': [392, 330, 262].forEach((f, i) => synth('triangle', f, f, .4, .2, now + i * .16)); break;
-    case 'click': synth('sine', 1200, 900, .04, .12); break;
+    case 'win': {   // victory fanfare: brass pickup, held major chord, timpani roll; then the victory theme plays
+      SND.endKind = 'victory'; SND.endAt = performance.now(); SND.step = 0; SND.musT = now + 2.4;
+      const D = SND.sfx; [[392, 0, .12], [392, .14, .12], [392, .28, .12], [523, .44, 1.5]].forEach(([f, t, d]) => brass(f, now + t, d, .16, D));
+      for (const f of [659, 784, 1046]) brass(f, now + .44, 1.5, .09, D);
+      for (let i = 0; i < 6; i++) timpani(98, now + .3 + i * .05, .14 + i * .03, D); timpani(65, now + .44, .55, D);
+      synth('sine', 2093, 2093, 1.2, .05, now + .5, D); break; }
+    case 'lose': {   // defeat: falling minor brass over a low drum
+      SND.endKind = 'defeat'; SND.endAt = performance.now(); SND.step = 0; SND.musT = now + 2.6;
+      const D = SND.sfx; [[392, 0, .4], [349, .42, .4], [311, .84, .5], [294, 1.36, 1.3]].forEach(([f, t, d]) => brass(f, now + t, d, .13, D));
+      for (const f of [196, 233]) brass(f, now + 1.36, 1.3, .08, D); timpani(55, now, .7, D); timpani(49, now + 1.36, .9, D); break; }
+    case 'click': synth('sine', 1200, 900, .04, .12); synth('triangle', 2400, 2400, .02, .03, now + .005); break;
+    case 'hover': synth('sine', 1800, 1700, .025, .035); break;
+    case 'swoosh': noiseHit(.22, .05, 'bandpass', 600, 2600, 1.2); break;
+    case 'ignite': {   // jetpack lighting up: click, a whoomp of gas, a rising hiss
+      noiseHit(.03, .18 * v, 'highpass', 3000, 3000, 1, 0, 0, pan); synth('sine', 90, 45, .16, .3 * v, now + .01, 0, pan);
+      noiseHit(.28, .22 * v, 'bandpass', 400, 2200, .8, now + .01, 0, pan); break; }
+    case 'search': [660, 880].forEach((f, i) => { synth('sine', f, f, .12, .1, now + i * .14); synth('sine', f * 1.5, f * 1.5, .1, .03, now + i * .14); }); break;
+    case 'found': [523, 659, 784, 1046].forEach((f, i) => synth('triangle', f, f, .22, .13, now + i * .07)); noiseHit(.3, .06, 'highpass', 4000, 9000, 1, now + .25); break;
+    case 'joinp': synth('sine', 740, 988, .12, .1); synth('triangle', 1480, 1480, .1, .04, now + .1); break;
+    case 'leavep': synth('sine', 740, 494, .16, .08); break;
     case 'cd': synth('square', 660, 660, .12, .1); break;
     case 'go': synth('square', 990, 990, .28, .12); synth('triangle', 1320, 1320, .3, .08, now + .02); break;
     case 'jump': synth('sine', 220, 420, .09, .1 * v); noiseHit(.05, .05 * v, 'lowpass', 900, 600, 1, 0, SND.sfx); break;
@@ -1519,14 +1545,37 @@ function jetLoop(on, fuel, want) {
     rum.start(); hs.start(); lfo.start(); SND.jet = {g, rl, lfo};
   }
   const f = fuel === undefined ? 100 : fuel, k = .55 + .45 * Math.min(1, f / 30);
+  if (on && !SND.jetOn && f > 1 && t - (SND.ignT || 0) > .22) { SND.ignT = t; sfx('ignite', undefined, undefined, undefined, true); }
+  SND.jetOn = on;
   SND.jet.g.gain.setTargetAtTime(on ? .17 * k : 0, t, on ? .03 : .07);
   SND.jet.rl.frequency.setTargetAtTime(on ? 380 + 160 * k + Math.random() * 60 : 250, t, .08);
   SND.jet.lfo.frequency.setTargetAtTime(on ? 11 + Math.random() * 4 : 8, t, .1);
   if (!on && want && f <= .5 && t - (SND.putT || 0) > .13 + Math.random() * .12) { SND.putT = t; sfx('puff'); }
 }
 // ---------- Music: tanpura drone, tabla-style rhythm and a raga-flavoured melody, changing with the place ----------
+// Story levels keep the raga moods; the menus, multiplayer battles, victory and defeat have their own themes (style).
+function brass(f, t, dur, vol, dest) {   // two detuned saws through a lowpass that opens on the attack
+  const c = SND.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(f * 1.5, t); lp.frequency.linearRampToValueAtTime(f * 5, t + .06); lp.frequency.exponentialRampToValueAtTime(f * 2.2, t + Math.max(.1, dur));
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .035); g.gain.setValueAtTime(vol * .8, t + Math.max(.05, dur - .05)); g.gain.exponentialRampToValueAtTime(.0008, t + dur + .25);
+  for (const d of [-4, 4]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + .3); }
+  lp.connect(g); g.connect(dest || SND.mus);
+}
+function pad(freqs, t, dur, vol, cut, dest) {   // soft string pad: slow attack and release
+  const c = SND.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut || 1100;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .3); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .3);
+  for (const f of freqs) for (const d of [-7, 6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + .35); }
+  lp.connect(g); g.connect(dest || SND.mus);
+}
+function timpani(f, t, dur, dest) { synth('sine', f * 1.5, f, dur, .3, t, dest || SND.mus); noiseHit(Math.min(.12, dur), .08, 'lowpass', 500, 200, 1, t, dest || SND.mus); }
+const note = (root, semi) => root * Math.pow(2, semi / 12);
 const MOODS = {
-  menu:   {bpm: 88, root: 146.8, scale: [0, 2, 3, 7, 9], drone: .07, tabla: 0},
+  menu:    {bpm: 76, root: 110, style: 'anthem', prog: [0, 8, 3, 10], minor: true},
+  lobby:   {bpm: 108, root: 110, style: 'pulse', prog: [0, 0, 8, 10], soft: true},
+  battle:  {bpm: 124, root: 98, style: 'pulse', prog: [0, 0, 8, 10]},
+  victory: {bpm: 96, root: 130.8, style: 'anthem', prog: [0, 5, 7, 0], minor: false},
+  defeat:  {bpm: 60, root: 98, style: 'lament', prog: [0, 8, 5, 7]},
+  story:   {bpm: 88, root: 146.8, scale: [0, 2, 3, 7, 9], drone: .07, tabla: 0},
   peaks:  {bpm: 92, root: 146.8, scale: [0, 2, 4, 7, 9], drone: .08, tabla: 1},
   forest: {bpm: 100, root: 164.8, scale: [0, 2, 4, 7, 9], drone: .07, tabla: 1},
   desert: {bpm: 104, root: 155.6, scale: [0, 1, 4, 5, 7, 8, 11], drone: .07, tabla: 1},
@@ -1535,8 +1584,17 @@ const MOODS = {
   boss:   {bpm: 132, root: 123.5, scale: [0, 1, 3, 6, 7, 8], drone: .1, tabla: 2}
 };
 function currentMood() {
-  if (state === 'cutscene' && CUT) return {prologue: 'peaks', lanka: 'fire', asura: 'boss'}[CUT.id] || 'menu';
-  if (state === 'menu' || state === 'hudedit' || !player) return 'menu';
+  if (state === 'cutscene' && CUT) return {prologue: 'peaks', lanka: 'fire', asura: 'boss'}[CUT.id] || 'story';
+  if (SND.endKind) {   // victory / defeat theme until the next match starts or you leave the result screens
+    const age = performance.now() - (SND.endAt || 0);
+    if ((state === 'play' && age > 4000) || (state === 'menu' && age > 1500 && !['over', 'results', 'pause'].includes(menuKind))) SND.endKind = '';
+    else return SND.endKind;
+  }
+  if (state === 'menu' && menuKind === 'pause' && SND.mood) return SND.mood;   // pausing keeps the battle music
+  if (state === 'menu' && ['lobby', 'mpHub', 'modes'].includes(menuKind)) return 'lobby';
+  if (state === 'menu' && ['storyHub', 'levels'].includes(menuKind)) return 'story';
+  if (state === 'menu' || state === 'hudedit' || state === 'intro' || !player) return 'menu';
+  if (!storyMode) return 'battle';   // online matches and quick battles
   if (ents.some(e => e.isBoss && !e.dead)) return 'boss';
   const t = THEME;
   if (t === 'peaks' || t === 'sky' || t === 'storm') return 'peaks';
@@ -1548,10 +1606,11 @@ function currentMood() {
 function musicTick() {
   const c = SND.ctx; if (!c || c.state !== 'running') return;
   const mood = currentMood(), M = MOODS[mood], beat = 60 / M.bpm / 2;
-  if (mood !== SND.mood) { SND.mood = mood; SND.musT = Math.max(SND.musT, c.currentTime + .05); }
+  if (mood !== SND.mood) { SND.mood = mood; SND.step = 0; SND.musT = Math.max(SND.musT, c.currentTime + .05); }
   if (SND.musT < c.currentTime) SND.musT = c.currentTime + .05;
   while (SND.musT < c.currentTime + .3) {
     const t = SND.musT, st = SND.step++, r = M.root, D = SND.mus;
+    if (M.style) { styleStep(M, mood, st, t, beat, D); SND.musT += beat; continue; }
     if (st % 8 === 0) { synth('sawtooth', r / 2, r / 2, beat * 8, M.drone * .5, t, D); synth('sawtooth', r * .75, r * .75, beat * 8, M.drone * .35, t + beat * 2, D); synth('sine', r, r, beat * 8, M.drone * .6, t + beat * 4, D); }
     if (M.tabla) {
       const pat = M.tabla === 2 ? [1, 0, 2, 1, 1, 2, 0, 2] : [1, 0, 2, 0, 1, 2, 0, 0];
@@ -1565,6 +1624,29 @@ function musicTick() {
       synth('triangle', f * 1.01, f, beat * 1.8, .09, t, D); synth('sine', f * 2, f * 2, beat * .9, .025, t, D);
     }
     SND.musT += beat;
+  }
+}
+function styleStep(M, mood, st, t, beat, D) {
+  const bar = Math.floor(st / 8), pos = st % 8, ch = M.prog[bar % M.prog.length], r = note(M.root, ch);
+  const third = M.minor === false || (mood === 'victory') ? 4 : 3, triad = [r, note(r, third), note(r, 7)];
+  if (M.style === 'anthem') {   // menus and victory: string pad, low brass, timpani, a brass call now and then
+    if (pos === 0) { pad(triad.map(f => f * 2), t, beat * 8, mood === 'victory' ? .035 : .028, mood === 'victory' ? 1600 : 1100, D); synth('sine', r / 2, r / 2, beat * 7, .14, t, D); }
+    if (pos === 0 || (pos === 6 && bar % 2)) timpani(r / 2 < 60 ? r : r / 2, t, .5, D);
+    if (mood === 'menu' && (pos === 2 || pos === 6)) noiseHit(.05, .025, 'bandpass', 2500, 2500, 3, t, D);   // soft military snare taps
+    if (mood === 'menu' && pos === 7 && bar % 4 === 3) for (let i = 0; i < 4; i++) noiseHit(.04, .02 + i * .008, 'bandpass', 2500, 2500, 3, t + i * beat / 4, D);
+    if ((pos === 0 || pos === 3 || pos === 4) && (bar % 2 === 1 || mood === 'victory') && Math.random() < .7) brass(triad[(pos + bar) % 3] * 2, t, beat * (pos === 3 ? 1 : 2.6), .05, D);
+    if (mood === 'victory' && pos % 2 === 0) synth('sine', triad[(pos / 2 + bar) % 3] * 4, triad[(pos / 2 + bar) % 3] * 4, beat * 1.5, .03, t, D);
+  } else if (M.style === 'pulse') {   // multiplayer: driving bass, kick and snare, an arpeggio
+    const soft = !!M.soft;
+    synth('sawtooth', r / 2, r / 2, beat * .9, soft ? .05 : .07, t, D); if (pos % 2) synth('square', r, r, beat * .4, .02, t, D);
+    if (pos === 0 || pos === 4 || (!soft && pos === 7 && bar % 2)) synth('sine', 150, 45, .22, soft ? .22 : .42, t, D);
+    if (!soft && (pos === 2 || pos === 6)) { noiseHit(.12, .12, 'bandpass', 1800, 1200, 1, t, D); synth('triangle', 220, 160, .06, .06, t, D); }
+    noiseHit(.03, pos % 2 ? .035 : .018, 'highpass', 7000, 7000, 1, t, D);
+    if (!soft || pos % 2 === 0) { const f = triad[(pos + (pos > 3 ? 1 : 0)) % 3] * (pos % 4 === 3 ? 4 : 2); synth('triangle', f, f, beat * .8, soft ? .04 : .05, t, D); }
+    if (pos === 0 && bar % 4 === 0) pad(triad.map(f => f * 2), t, beat * 16, soft ? .025 : .02, 900, D);
+  } else {   // defeat: slow minor pad and a few low notes
+    if (pos === 0) { pad([r, note(r, 3), note(r, 7)].map(f => f * 2), t, beat * 8, .03, 800, D); synth('sine', r / 2, r / 2, beat * 8, .12, t, D); }
+    if ((pos === 2 || pos === 5) && Math.random() < .6) { const f = [r, note(r, 3), note(r, 7), note(r, 10)][Math.floor(Math.random() * 4)] * 2; synth('triangle', f, f, beat * 2.5, .06, t, D); }
   }
 }
 
