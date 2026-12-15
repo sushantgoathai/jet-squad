@@ -273,3 +273,18 @@ Both maps have fewer rock arches and floating islands than the others, so fights
 - **Story difficulty:** on the Story card, choose **Easy** (weaker enemies, 75% coins), **Normal**, or **Hard** (tougher enemies, 130% coins).
 - **Transitions:** menus slide in softly, and the game fades in from black when a match starts.
 - **Fix:** headshot, gas and proximity kill counts are now kept when you reload the game. Before, they reset, so those medals could never be earned across sessions.
+
+## Home screen and Battle menu
+The main menu is now a game lobby screen instead of one long page:
+- **Middle:** your own soldier, big, with your look, standing on a glowing pedestal. It breathes, aims, turns around and does a jetpack hop now and then. Your rank tag is underneath.
+- **Top:** your face, name, level and XP bar (tap to open your Profile), the Jet Squad logo, your coins and the ⚙ Settings button.
+- **Left:** Soldier, Loadout, Armory, Profile and Medals.
+- **Right:** small cards for today's daily missions and your story progress.
+- **Bottom right:** one big **BATTLE** button.
+
+**Battle** shows three big cards in a row: **Story mode**, **Multiplayer** and **Weekly challenges**.
+- **Story mode:** Continue, All levels, difficulty and your stars.
+- **Multiplayer:** the online lobby (with your name), quick battle against bots with the map picker and difficulty, and all game modes.
+- **Weekly challenges:** this week's challenge, today's daily missions and medals.
+
+Back buttons go to the right place: levels back to Story, modes back to Multiplayer, and the hubs back to Battle. After an offline quick battle, a results screen shows Victory or Defeat with your stats, plus **Play again**, **Multiplayer menu** and **Home**.

@@ -28,11 +28,43 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0;max-height:min(58vh,420px);overflow:auto}.mapCard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08);color:inherit;cursor:pointer;text-align:left;font:inherit}.mapCard img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;display:block;background:#223}.mapCard b{font-family:var(--f-display);font-size:15px}.mapCard.on{border-color:var(--saffron)}.mapCard:focus-visible{outline:2px solid var(--saffron)}.mapPickBtn{width:100%;justify-content:center}
 .storyDiff{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}#storyDiff button.btn{padding:4px 12px;font-size:12px;min-height:0}#storyDiff button.btn.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
 #menu.fade{animation:menuIn .22s ease-out}@keyframes menuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#fadeVeil{position:fixed;inset:0;background:#05070d;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:50}#fadeVeil.on{opacity:1}@media (prefers-reduced-motion:reduce){#menu.fade{animation:none}#fadeVeil{transition:none}}
+#panel.homeMode{max-width:none;height:100%;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#panel.homeMode #installTip{display:none}
+#panel #main{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+.home{flex:1;min-height:300px;display:grid;grid-template-columns:minmax(120px,190px) 1fr minmax(170px,250px);grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "left center info" "left center battle";gap:10px 16px;height:calc(100dvh - 24px);max-height:760px}
+.hTop{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hPlayer{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:5px 14px 5px 5px;color:inherit;font:inherit;cursor:pointer;min-width:0}
+#homeHead{position:static;display:block;width:44px;height:44px;border-radius:12px;background:rgba(255,179,71,.16);flex:none}
+.hWho{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.hWho b{font-family:var(--f-display);font-size:17px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.hLv{display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-weight:700;font-size:12px;color:var(--saffron)}.hLv .xpbar{width:80px;height:6px;margin:0}
+.hBrand{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:.04em;text-transform:uppercase;color:#fff}.hBrand span{color:var(--saffron);margin-left:4px}
+.hRight{display:flex;align-items:center;gap:8px}.hCoins{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-family:var(--f-display);font-size:16px}
+.iconBtn{width:42px;height:42px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+.hLeft{grid-area:left;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.tile{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 12px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
+.tile i{font-style:normal;font-size:20px;width:26px;text-align:center}.tile:hover,.tile:focus-visible{border-color:var(--saffron);transform:translateX(3px)}
+.hCenter{grid-area:center;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+#homeSoldier{position:static;display:block;width:auto;height:100%;max-height:100%;max-width:100%;aspect-ratio:420/340;z-index:1}
+.pedestal{position:absolute;left:50%;bottom:9%;width:min(58%,300px);aspect-ratio:4/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,179,71,.45),rgba(255,179,71,.08) 55%,transparent 70%)}
+.hTag{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--saffron);background:rgba(5,7,13,.6);border:1px solid var(--line);border-radius:999px;padding:3px 12px;z-index:2;white-space:nowrap}
+.hInfo{grid-area:info;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.hCard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 12px;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.hCard small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--saffron);font-weight:700}.hCard b{font-family:var(--f-display);font-size:15px}.hCard span{font-size:12px;color:var(--muted)}
+.battleBtn{grid-area:battle;align-self:end;display:flex;align-items:center;justify-content:center;gap:12px;height:clamp(58px,17vh,86px);border:0;border-radius:18px;cursor:pointer;background:linear-gradient(180deg,#ffd166,#ff9f1c 60%,#e8780c);color:#1b1205;font-family:var(--f-display);font-weight:800;font-size:clamp(24px,4.4vw,36px);letter-spacing:.12em;box-shadow:0 6px 0 #a4500a,0 10px 24px rgba(255,159,28,.35);transition:transform .1s}
+.battleBtn i{font-style:normal;font-size:.7em}.battleBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #a4500a}
+.bRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+.bCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:clamp(150px,42vh,260px);padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.1);color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s,border-color .12s}
+.bCard i{position:absolute;top:14px;right:16px;font-style:normal;font-size:clamp(34px,7vh,56px);opacity:.9}.bCard b{font-family:var(--f-display);font-size:clamp(20px,3vw,28px);letter-spacing:.04em;text-transform:uppercase}.bCard span{font-size:13px;color:rgba(255,255,255,.78)}
+.bCard.story{background:linear-gradient(160deg,rgba(255,159,28,.55),rgba(14,20,38,.9) 70%)}.bCard.mp{background:linear-gradient(160deg,rgba(59,169,255,.55),rgba(14,20,38,.9) 70%)}.bCard.weekly{background:linear-gradient(160deg,rgba(125,255,154,.45),rgba(14,20,38,.9) 70%)}
+.bCard:hover,.bCard:focus-visible{transform:translateY(-3px);border-color:var(--saffron)}
+.hubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+@media (max-height:480px){.home{gap:6px 10px}.tile{padding:6px 10px;font-size:13px}.tile i{font-size:17px}.hBrand{font-size:20px}.hCard{padding:6px 10px}.hCard b{font-size:13px}.bCard{min-height:46vh;padding:12px}#homeHead{width:38px;height:38px}}
+@media (max-width:620px){.home{grid-template-columns:1fr 1fr;grid-template-areas:"top top" "center center" "left info" "battle battle";height:auto;max-height:none}.hLeft{flex-direction:row;flex-wrap:wrap}#homeSoldier{height:auto;width:min(80vw,340px)}.bRow{grid-template-columns:1fr}.bCard{min-height:110px}.hBrand{display:none}}
 #vdBanner{display:flex;flex-direction:column;gap:2px}#vdBanner b{font-family:var(--f-display);font-size:clamp(34px,7vw,56px);letter-spacing:.06em;line-height:1}#vdBanner span{color:var(--muted);font-size:14px}#vdBanner.win b{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}#vdBanner.lose b{color:#ff5a5a}#vdBanner.mid b{color:#ffd9a0}@media (max-height:480px){#vdBanner b{font-size:34px}}
 #myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
 #result{align-self:flex-start;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--good);background:rgba(126,224,160,.1);border:1px solid rgba(126,224,160,.35);border-radius:10px;padding:6px 14px}
 #result:empty{display:none}
-#main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+
 .brand .eyebrow,.eyebrow{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--saffron)}
 .brand h1{margin:6px 0 10px;font-family:var(--f-display);font-weight:700;font-size:clamp(52px,9vw,110px);line-height:.86;letter-spacing:.02em;color:#fff;text-wrap:balance}
 .brand h1 span{display:block;color:var(--saffron);letter-spacing:.06em}
@@ -197,10 +229,10 @@ body.touch:not(.standalone) #installTip{display:block}
 #rotate .rT{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:.03em;text-transform:uppercase}
 #rotate .rS{font-size:15px;line-height:1.45;color:#c9d3ea;max-width:30ch}
 #rotate .btn{margin-top:8px}
-@media (max-width:760px){#main{grid-template-columns:1fr;gap:16px}}
+@media (max-width:760px){}
 @media (max-height:460px){
   #panel{padding:10px 16px;gap:8px}
-  #main{gap:16px}
+  
   .brand h1{font-size:clamp(40px,11vh,64px);margin:2px 0 6px}
   .brand p{display:none}
   .brand .eyebrow,.eyebrow{font-size:11px}
@@ -239,22 +271,55 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="vdBanner" class="vd" style="display:none"></div>
     <div id="myStats" class="pstats" style="display:none"></div>
     <div id="main">
-      <header class="brand">
-        <div class="eyebrow">Jetpack combat</div>
-        <h1>Jet<span>Squad</span></h1>
-        <p>Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. Play the campaign offline or squad up online.</p>
-        <div class="chips"><span><b>20</b> levels</span><span><b>2</b> bosses</span><span><b>20</b> guns</span><span><b>8</b>-player online</span></div>
-        <div class="mrow" style="margin-top:14px"><button class="btn ghost" data-act="openModes">🎮 Modes</button><button class="btn ghost" data-act="openArmory">🛠 Armory</button><button class="btn ghost" data-act="openLoadout">🎒 Loadout</button><button class="btn ghost" data-act="openShop">🧑‍✈️ Soldier · 🪙 <span id="coinChip">0</span></button><button class="btn ghost" data-act="openProfile">👤 Profile</button><button class="btn ghost" data-act="openSettings">⚙ Settings</button></div>
-      </header>
-      <div class="modes">
-        <section class="mode lead" aria-label="Story campaign">
-          <div><div class="mt">Story campaign</div><div class="ms" id="contLv">Level 1 · The Divine Summit</div></div>
-          <div class="mrow"><button class="btn grow" data-act="continueStory">Continue ▶</button><button class="btn ghost" data-act="showLevels">All levels</button></div>
-          <div class="storyDiff" id="storyDiff"><span>Difficulty</span><button class="btn ghost" data-act="setSDiff:easy">Easy</button><button class="btn ghost" data-act="setSDiff:normal">Normal</button><button class="btn ghost" data-act="setSDiff:hard">Hard</button><span id="sdiffNote"></span></div>
-        </section>
-        <section class="mode today" aria-label="Today">
-          <div><div class="mt">Today <span id="lvlChip" class="lvlChip"></span></div><div class="ms" id="lvlNext"></div><div id="dailyList"></div><div class="ms" id="weeklyTxt"></div></div>
-          <div class="mrow"><button class="btn" data-act="startWeekly">Weekly challenge ▶</button><button class="btn ghost" data-act="openMedals">🏅 Medals</button></div>
+      <div class="home">
+        <div class="hTop">
+          <button class="hPlayer" data-act="openProfile" aria-label="Your profile"><canvas id="homeHead" width="96" height="96"></canvas><span class="hWho"><b id="homeName">Pilot</b><span class="hLv"><span id="homeLv">LV 1</span><span class="xpbar"><i id="homeXp"></i></span></span></span></button>
+          <div class="hBrand">Jet<span>Squad</span></div>
+          <div class="hRight"><span class="hCoins" title="Coins">🪙 <b id="coinChip">0</b></span><button class="iconBtn" data-act="openSettings" aria-label="Settings">⚙</button></div>
+        </div>
+        <nav class="hLeft" aria-label="Your soldier">
+          <button class="tile" data-act="openShop"><i>🧑‍✈️</i><span>Soldier</span></button>
+          <button class="tile" data-act="openLoadout"><i>🎒</i><span>Loadout</span></button>
+          <button class="tile" data-act="openArmory"><i>🛠</i><span>Armory</span></button>
+          <button class="tile" data-act="openProfile"><i>👤</i><span>Profile</span></button>
+          <button class="tile" data-act="openMedals"><i>🏅</i><span>Medals</span></button>
+        </nav>
+        <div class="hCenter"><div class="pedestal"></div><canvas id="homeSoldier" width="420" height="340" aria-label="Your soldier"></canvas><div class="hTag" id="homeTag"></div></div>
+        <aside class="hInfo">
+          <button class="hCard" data-act="openWeeklyHub"><small>Today</small><b id="homeDaily">Daily missions</b><span id="homeWeekly"></span></button>
+          <button class="hCard" data-act="openStoryHub"><small>Story</small><b id="homeStory">Level 1</b><span id="homeStars"></span></button>
+        </aside>
+        <button class="battleBtn" data-act="openBattle"><span>BATTLE</span><i>▶</i></button>
+      </div>
+    </div>
+    <div id="battle" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Choose your fight</div><h2>Battle</h2></div><div class="prog">🪙 <b id="battleCoins">0</b></div></div>
+      <div class="bRow">
+        <button class="bCard story" data-act="openStoryHub"><i>📜</i><b>Story mode</b><span id="bStory">20 levels · 2 bosses</span></button>
+        <button class="bCard mp" data-act="openMpHub"><i>🌐</i><b>Multiplayer</b><span>Online rooms, quick battle and modes</span></button>
+        <button class="bCard weekly" data-act="openWeeklyHub"><i>🏆</i><b>Weekly challenges</b><span id="bWeekly">Daily missions and this week's challenge</span></button>
+      </div>
+      <div class="mrow"><button class="btn ghost" data-act="goHome">◀ Home</button></div>
+    </div>
+    <div id="storyHub" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Story mode</h2></div><div class="prog" id="storyStars"></div></div>
+      <section class="mode lead" aria-label="Story campaign">
+        <div><div class="mt">Campaign</div><div class="ms" id="contLv">Level 1 · The Divine Summit</div><div class="ms">Fly, fight and clear every zone from the Himalayan foothills to Asura Citadel. 20 levels and 2 bosses.</div></div>
+        <div class="mrow"><button class="btn grow" data-act="continueStory">Continue ▶</button><button class="btn ghost" data-act="showLevels">All levels</button></div>
+        <div class="storyDiff" id="storyDiff"><span>Difficulty</span><button class="btn ghost" data-act="setSDiff:easy">Easy</button><button class="btn ghost" data-act="setSDiff:normal">Normal</button><button class="btn ghost" data-act="setSDiff:hard">Hard</button><span id="sdiffNote"></span></div>
+      </section>
+      <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
+    </div>
+    <div id="mpHub" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Multiplayer</h2></div></div>
+      <div class="modes hubGrid">
+        <section class="mode lead" aria-label="Online match">
+          <div><div class="mt">Online match</div><div class="ms">Room list, quick join, private rooms with a code · up to 8 players · ranks and a leaderboard</div></div>
+          <div class="mrow">
+            <input id="nameIn" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
+            <input id="srvIn" placeholder="Server, e.g. 192.168.1.5:3000" autocomplete="off" aria-label="Server address" style="display:none">
+            <button class="btn" data-act="openLobby">Online lobby ▶</button>
+          </div>
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
@@ -265,20 +330,34 @@ body.touch:not(.standalone) #installTip{display:block}
             <button data-act="startGame:hard">Hard<span class="d">Sharp shooters</span></button>
           </div>
         </section>
-        <section class="mode" aria-label="Online match">
-          <div><div class="mt">Online match</div><div class="ms">Room list, quick join, private rooms with a code · up to 8 players · ranks and a leaderboard</div></div>
-          <div class="mrow">
-            <input id="nameIn" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
-            <input id="srvIn" placeholder="Server, e.g. 192.168.1.5:3000" autocomplete="off" aria-label="Server address" style="display:none">
-            <button class="btn" data-act="openLobby">Online lobby ▶</button>
-          </div>
+        <section class="mode" aria-label="Game modes">
+          <div><div class="mt">Game modes</div><div class="ms">Gun Game, Team battle, Capture the flag, Survival, Practice range and Training</div></div>
+          <div class="mrow"><button class="btn" data-act="openModes">🎮 All modes ▶</button></div>
         </section>
       </div>
+      <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
+    </div>
+    <div id="weeklyHub" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Weekly challenges</h2></div></div>
+      <div class="modes hubGrid">
+        <section class="mode lead" aria-label="This week">
+          <div><div class="mt">This week</div><div class="ms" id="weeklyTxt"></div><div class="ms">A story level with a twist that changes every week. Beat your best score.</div></div>
+          <div class="mrow"><button class="btn" data-act="startWeekly">Weekly challenge ▶</button></div>
+        </section>
+        <section class="mode today" aria-label="Today">
+          <div><div class="mt">Daily missions <span id="lvlChip" class="lvlChip"></span></div><div class="ms" id="lvlNext"></div><div id="dailyList"></div></div>
+          <div class="mrow"><button class="btn ghost" data-act="openMedals">🏅 Medals</button></div>
+        </section>
+      </div>
+      <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
+    </div>
+    <div id="offOver" style="display:none" class="pz">
+      <div class="mrow"><button class="btn" id="againBtn" data-act="startGame:normal">↻ Play again</button><button class="btn ghost" data-act="openMpHub">Multiplayer menu</button><button class="btn ghost" data-act="goHome">Home</button></div>
     </div>
     <div id="levels" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Story campaign</div><h2>Choose a level</h2></div><div class="prog" id="lvProg"></div></div>
       <div id="lvGrid"></div>
-      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+      <div class="mrow"><button class="btn ghost" data-act="openStoryHub">◀ Back</button></div>
     </div>
     <div id="overBtns" style="display:none" class="pz">
       <div id="matchBoard"></div>
@@ -326,7 +405,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="modes" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Offline play</div><h2>Game modes</h2></div><div class="prog">Earn coins in every mode</div></div>
       <div id="modeGrid"></div>
-      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+      <div class="mrow"><button class="btn ghost" data-act="openMpHub">◀ Back</button></div>
     </div>
     <div id="lobby" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Online</div><h2>Lobby</h2></div><div class="prog" id="lobMe">Recruit · 0 XP</div></div>
@@ -625,10 +704,15 @@ function showMenu(kind, text) {
   document.getElementById('armory').style.display = kind === 'armory' ? 'block' : 'none';
   document.getElementById('lobby').style.display = kind === 'lobby' ? 'block' : 'none';
   document.getElementById('loadout').style.display = kind === 'loadout' ? 'block' : 'none';
-  for (const id of ['medals', 'login', 'profile', 'maps']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
+  for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
-  if (kind === 'main') { syncSDiff(); syncMapName(); }
+  if (kind === 'main') syncHome();
+  if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
+  if (kind === 'mpHub') { syncMapName(); }
+  if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
+  if (kind === 'battle') { const bc = document.getElementById('battleCoins'); if (bc) bc.textContent = PROG.coins.toLocaleString('en-IN'); const bs = document.getElementById('bStory'); if (bs) bs.textContent = (document.getElementById('contLv') || {}).textContent || ''; const w = weeklyInfo(), bw = document.getElementById('bWeekly'); if (bw) bw.textContent = 'This week: L' + (w.level + 1) + ' ' + STORY[w.level].name + ' · ' + w.mod.name; }
+  { const pn = document.getElementById('panel'); if (pn && pn.classList) pn.classList.toggle('homeMode', kind === 'main'); }
   if (menu.classList) { menu.classList.remove('fade'); void menu.offsetWidth; menu.classList.add('fade'); }
   menu.style.display = 'flex'; cv.style.cursor = 'default';
   tL = tR = null; updTouch(); mouse.down = false;
@@ -685,7 +769,7 @@ function drawEndingBanner() {
 }
 function showVD(kind, sub) {
   const el = document.getElementById('vdBanner'); if (!el) return;
-  el.className = 'vd ' + kind; el.innerHTML = '<b>' + (kind === 'win' ? 'VICTORY' : kind === 'lose' ? 'DEFEAT' : 'GAME OVER') + '</b><span>' + esc(sub || '') + '</span>' + (!online && LAST_DIFF ? '<div class="mrow"><button class="btn" data-act="startGame:' + LAST_DIFF + '">↻ Play again</button></div>' : ''); el.style.display = '';
+  el.className = 'vd ' + kind; el.innerHTML = '<b>' + (kind === 'win' ? 'VICTORY' : kind === 'lose' ? 'DEFEAT' : 'GAME OVER') + '</b><span>' + esc(sub || '') + '</span>'; el.style.display = '';
 }
 function endGame(winner) {
   if (!online && winner === player) { addCoins(25); stat('qwin'); gainXp(XPG.quickWin); }
@@ -693,7 +777,8 @@ function endGame(winner) {
   const won = winner === player;
   beginEnding([winner], won ? 'VICTORY' : 'DEFEAT', () => {
     state = 'over';
-    showMenu(online ? 'over' : 'main', won ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
+    showMenu(online ? 'over' : 'offOver', won ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
+    if (!online) { const ab = document.getElementById('againBtn'); if (ab && ab.setAttribute) ab.setAttribute('data-act', 'startGame:' + (LAST_DIFF || 'normal')); }
     showMyStats(); showVD(won ? 'win' : 'lose', won ? 'You won the match' : winner.name + ' wins the match');
   });
 }
@@ -732,7 +817,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), shopRandom: () => shopRandom(), exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 if (document.addEventListener) document.addEventListener('click', e => {
   const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
   if (!el || el.disabled) return;
@@ -1880,6 +1965,27 @@ function showResults(r, i) {
   showMenu('results', '');
 }
 
+// ---- home: your soldier in the middle, menus around it, one Battle button
+function syncHome() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }, L = lvlOf(PROG.xp);
+  set('homeName', (nameEl.value || '').trim() || 'Pilot'); set('homeLv', 'LV ' + L.l);
+  const xb = document.getElementById('homeXp'); if (xb) xb.style.width = Math.round(100 * L.into / L.need) + '%';
+  let D = null; try { D = ensureDaily(); } catch (e) {}
+  if (D) set('homeDaily', 'Daily missions ' + D.list.filter(m => m.done).length + '/' + D.list.length);
+  try { const w = weeklyInfo(); set('homeWeekly', 'Weekly: L' + (w.level + 1) + ' · ' + w.mod.name); } catch (e) {}
+  const lv = Math.min(unlocked, STORY.length - 1); set('homeStory', 'Level ' + (lv + 1) + ' · ' + STORY[lv].name); set('homeStars', '★ ' + starTotal() + ' / ' + STORY.length * 3);
+  set('homeTag', ME ? rankName(ME.r) : 'Recruit');
+  const hh = document.getElementById('homeHead'); if (hh) renderSoldierTo(hh, soldierEnt(), 3.6, 48, 50, true);
+}
+function drawHomeSoldier() {
+  const c = document.getElementById('homeSoldier'); if (!c || menuKind !== 'main') return;
+  const e = soldierEnt(), t = performance.now() / 1000, cyc = t % 9;
+  e.aim = cyc < 6 ? -.08 + Math.sin(t * .9) * .1 : Math.PI + .1; e.dir = cyc < 6 ? 1 : -1;
+  e.thr = cyc > 7.4 && cyc < 8.4; e.onGround = !e.thr; e.vx = 0; e.flash = cyc > 4.2 && cyc < 4.25 ? 1 : 0;
+  const hop = e.thr ? Math.sin((cyc - 7.4) * Math.PI) * 18 : 0;
+  renderSoldierTo(c, e, 4.5, 200, 200 - hop);
+}
+
 // ---- player profile ----
 function openProfile() { buildProfile(); showMenu('profile', ''); }
 { const ni = typeof document !== 'undefined' && document.getElementById ? document.getElementById('profNameIn') : null; if (ni && ni.addEventListener) ni.addEventListener('input', () => { nameEl.value = ni.value.slice(0, 14); try { localStorage.setItem('js_name', nameEl.value); } catch (e) {} }); }
@@ -1919,7 +2025,7 @@ function mapPic(id) {
   } catch (e) { return ''; }
 }
 function openMaps(target) {
-  mapTarget = target === 'omapIn' ? 'omapIn' : 'arenaIn'; mapFrom = menuKind === 'lobby' ? 'lobby' : 'main';
+  mapTarget = target === 'omapIn' ? 'omapIn' : 'arenaIn'; mapFrom = menuKind === 'lobby' ? 'lobby' : menuKind === 'mpHub' ? 'mpHub' : 'main';
   const cur = (document.getElementById(mapTarget) || {}).value || 'random', el = document.getElementById('mapGrid');
   if (el) el.innerHTML = '<button class="mapCard' + (cur === 'random' ? ' on' : '') + '" data-act="pickMap:random"><img alt="" src="' + mapPic(ARENA_IDS[Math.floor(time) % ARENA_IDS.length]) + '" style="filter:blur(3px) saturate(.6)"><b>🎲 Random map</b></button>' +
     ARENA_IDS.map(id => '<button class="mapCard' + (cur === id ? ' on' : '') + '" data-act="pickMap:' + id + '"><img alt="" src="' + mapPic(id) + '"><b>' + esc(ARENAS[id].name) + '</b></button>').join('');
@@ -1930,7 +2036,7 @@ function pickMap(id) {
   try { localStorage.setItem(mapTarget === 'omapIn' ? 'js_omap' : 'js_arena', sel ? sel.value : id); } catch (e) {}
   sfx('click'); syncMapName(); mapsBack();
 }
-function mapsBack() { if (mapFrom === 'lobby') openLobby(); else showMenu('main', ''); }
+function mapsBack() { if (mapFrom === 'lobby') openLobby(); else showMenu(mapFrom === 'mpHub' ? 'mpHub' : 'main', ''); }
 function syncMapName() { const v = (document.getElementById('arenaIn') || {}).value || 'random', n = document.getElementById('arenaName'); if (n) n.textContent = ARENAS[v] ? ARENAS[v].name : 'Random map'; }
 
 // ---- shop screen ----
@@ -7234,7 +7340,7 @@ function drawMenuBackdrop() {
   mountainLayer(.34, 240, H * .26, '#17142b', false);
   // squad flying across in a loose formation
   const span = W + 600, sc = clamp(Math.min(W, H) / 420, .9, 1.9);
-  MENU_SQUAD.forEach((m, k) => {
+  if (menuKind !== 'main') MENU_SQUAD.forEach((m, k) => {   // (the home screen has your own soldier in the middle instead)
     const x = ((time * 95 + k * 150) % span) - 300 + (k % 2) * 40, y = H * (.24 + k * .08) + Math.sin(time * 1.6 + k * 1.7) * 14;
     const e = {dir:1, aim:-.08 + Math.sin(time + k) * .12, wi:m.wi, color:m.color, thr:true, onGround:false, x:x, vx:0, hurt:0, flash:(time * 3 + k * .37) % 1 < .06 ? .05 : 0};
     const s = sc * (1.15 - k * .12);
@@ -7249,7 +7355,7 @@ function drawMenuBackdrop() {
 // ---------- Loop ----------
 let last = performance.now();
 function loop(t) {
-  if (menuKind === 'shop') drawShopPreview(); else if (menuKind === 'profile') drawProfilePreview();
+  if (menuKind === 'shop') drawShopPreview(); else if (menuKind === 'profile') drawProfilePreview(); else if (menuKind === 'main' && menu.style.display !== 'none') drawHomeSoldier();
   if (state === 'play' && loop.prev !== 'play') FADE = .35; loop.prev = state;
   const dt = Math.min(.033, (t - last) / 1000); last = t;
   if (state === 'play' && !(isTouch && H > W)) { update(dt); watchFps(dt); } else if (state === 'ending') endingUpdate(dt); else if (state === 'menu' || state === 'hudedit' || state === 'cutscene' || state === 'intro') { time += dt; if (CUT) CUT.t += dt; if (INTRO) INTRO.t += dt; }
