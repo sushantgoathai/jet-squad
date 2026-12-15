@@ -1,0 +1,64 @@
+# Builds the Jet Squad Android app (APK) on GitHub and publishes it as a release you can download on your phone.
+# Runs on every push that changes the game or the app folder, or by hand from the Actions tab ("Run workflow").
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'android-app/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Prepare the web game and the Android project
+        working-directory: android-app
+        run: |
+          npm install --no-audit --no-fund
+          node build.js wss://jet-squad-india.onrender.com
+          npx cap add android
+          node build.js wss://jet-squad-india.onrender.com
+          npx cap sync android
+      - name: App icon from the game icon
+        working-directory: android-app
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp ../public/icon-512.png assets/icon-only.png
+          cp ../public/icon-512.png assets/icon-foreground.png
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0e1424' --iconBackgroundColorDark '#0e1424' --splashBackgroundColor '#0e1424' --splashBackgroundColorDark '#0e1424'
+      - name: Version number and signing key
+        working-directory: android-app
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          # the same key every build, so a new APK installs over the old one (keeps your progress)
+          mkdir -p ~/.android && cp jetsquad-debug.keystore ~/.android/debug.keystore
+      - name: Build the APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../JetSquad.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: JetSquad-apk, path: JetSquad.apk }
+      - name: Publish as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Jet Squad Android 1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Jet Squad for Android. Download **JetSquad.apk** on your phone and open it to install.
+            Android may ask you to allow installing apps from your browser or file manager the first time.
+            Online play connects to the Jet Squad server automatically.
+          files: JetSquad.apk
