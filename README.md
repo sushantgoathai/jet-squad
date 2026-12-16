@@ -417,3 +417,5 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Realistic hit reaction:** in realistic style a hit soldier keeps their colours (no white cartoon flash), flinches away from the shot (harder on a headshot) and throws a dark red mist.
 - **Pause screen:** one card with stats in two rows of four and an even row of buttons.
 - **Server:** the game's files are cached in memory for 30 seconds (bounded to 200 files), shorter keep-alive and a header count cap, so floods of page loads cost less.
+- **Near-miss whiz:** an enemy bullet that flies within a body-length of you makes a sharp whiz from its side, so you know you're under fire.
+- **Bullet marks:** shots that hit rock, walls or ground leave small holes that fade after about 10 seconds (up to 90 at once; off in Low graphics).

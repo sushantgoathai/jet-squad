@@ -820,7 +820,7 @@ function spawnEnt(e, at) {
 }
 
 function startGame(diff) {
-  CORPSES.length = 0; markMatch();
+  CORPSES.length = 0; MARKS.length = 0; markMatch();
   const av = (document.getElementById('arenaIn') || {}).value || 'random'; try { localStorage.setItem('js_arena', av); } catch (e) {}
   storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -1655,6 +1655,7 @@ function sfx(name, x, y, extra, mine) {
     case 'kill': synth('triangle', 880, 880, .09, .22); synth('triangle', 1320, 1320, .14, .2, SND.ctx.currentTime + .08); break;
     case 'reload': { const T = Math.max(.6, +extra || 1.5); splay('magout', .45, 0, 0, jit(.04)); splay('magin', .55, 0, 0, jit(.04), now + T * .62); splay('bolt', .45, 0, 0, jit(.04), now + T * .88); break; }
     case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
+    case 'whiz': noiseHit(.13, .2, 'bandpass', 5600 * jit(.15), 1700, 4, 0, 0, pan); break;
     case 'pin': splay('pin', .35 * v, pan, dist); break;
     case 'puff': splay('puff', .35, 0, 0, jit(.15)); break;
     case 'empty': splay('empty', .5, 0, 0, jit(.05)); break;
@@ -3701,6 +3702,19 @@ function updateCorpses(dt) {
     if (k.y > WORLD_H + 200) CORPSES.splice(i, 1);
   }
 }
+// bullet marks on walls and rock: small dark holes that fade after ~10 s
+const MARKS = [];
+function addMark(x, y) { if (LOWGFX) return; MARKS.push({x, y, t: time, r: 1.2 + Math.random() * .9}); if (MARKS.length > 90) MARKS.shift(); }
+function drawMarks() {
+  if (!MARKS.length) return;
+  while (MARKS.length && time - MARKS[0].t > 10) MARKS.shift();
+  for (const m of MARKS) {
+    const a = 1 - (time - m.t) / 10; if (a <= 0) continue;
+    ctx.globalAlpha = .55 * Math.min(1, a * 2); ctx.fillStyle = '#1a1612'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = .25 * Math.min(1, a * 2); ctx.fillStyle = '#d8cbb0'; ctx.beginPath(); ctx.arc(m.x - .6, m.y - .7, m.r * .55, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
 function drawCorpses() {
   for (const k of CORPSES) {
     const f = clamp(k.t / .42, 0, 1), ang = k.side * (Math.PI / 2 - .12) * (1 - Math.pow(1 - f, 3)), a = k.t > 2.3 ? clamp(1 - (k.t - 2.3) / .7, 0, 1) : 1;
@@ -4162,7 +4176,11 @@ function update(dt) {
         if (b.lag && e.hist) { const h = histAt(e, time - b.lag); if (h && b.x > h.x && b.x < h.x + e.w && b.y > h.y + (e.crouch ? CROUCH_H : 0) && b.y < h.y + e.h) { hit(e, b.dmg * headK(b, e, h.y + (e.crouch ? CROUCH_H : 0)), b.owner, b); gone = true; break; } }
       }
     }
-    if (gone) bullets.splice(i, 1);
+    if (!gone && !b.wz && !b.flame && !b.saw && player && !player.dead && b.owner !== player && !(b.owner && sameTeam(b.owner, player) && (storyMode || online))) {
+      const pcx = player.x + player.w / 2, pcy = player.y + player.h / 2, ddx = b.x - pcx, ddy = b.y - pcy;
+      if (ddx * ddx + ddy * ddy < 48 * 48) { b.wz = 1; sfx('whiz', b.x, b.y); }
+    }
+    if (gone) { if (!b.flame && !b.saw && solidAt(b.x, b.y) && !crateAt(b.x, b.y)) addMark(b.x, b.y); bullets.splice(i, 1); }
   }
 
   // particles
@@ -5123,6 +5141,7 @@ function render() {
   drawGuns();
   drawGrenades();
   drawFlags();
+  drawMarks();
   drawCorpses();
   for (const e of ents) drawEnt(e);
   drawGunPrompt();
@@ -8031,7 +8050,7 @@ function syncStoryHub() {   // progress tiles and the next few levels on the Sto
 function continueStory() { startStory(unlocked); }
 
 function startLevel(i, skipCut, retry) {
-  CORPSES.length = 0; markMatch();
+  CORPSES.length = 0; MARKS.length = 0; markMatch();
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   WEEKLY = weeklyNext ? weeklyInfo() : retry ? WEEKLY : null; weeklyNext = false;
   if (!skipCut) { const cid = i === 0 ? 'prologue' : i === 9 ? 'lanka' : i === 19 ? 'asura' : null; if (cid && !PROG.seen[cid]) { PROG.seen[cid] = 1; saveProg(); playCutscene(cid, () => startLevel(i, true)); return; } }
