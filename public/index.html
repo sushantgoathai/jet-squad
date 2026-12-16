@@ -460,6 +460,7 @@ body.touch:not(.standalone) #installTip{display:block}
 .pkeys kbd{font-family:var(--f-display);font-size:12px;font-weight:700;color:#ffd66b;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .pkeys span{font-size:11px;color:#c9d3ea;text-align:center;line-height:1.2}
 @media (max-width:620px){.pkeys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#cloudNote{margin:6px 0 0;font-size:12px;color:#9fe3b8}
 </style>
 </head>
 <body>
@@ -704,7 +705,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </div></section>
       </div>
       <div class="savebox"><span>Save code</span><textarea id="saveCode" rows="2" placeholder="Press Copy save code, or paste a code here and press Load" spellcheck="false"></textarea>
-        <div class="mrow"><button class="btn ghost" data-act="exportSave">Copy save code</button><button class="btn ghost" data-act="importSave">Load code</button><em id="saveMsg"></em></div></div>
+        <div class="mrow"><button class="btn ghost" data-act="exportSave">Copy save code</button><button class="btn ghost" data-act="importSave">Load code</button><em id="saveMsg"></em></div><p id="cloudNote" hidden></p></div>
       <div class="mrow"><button class="btn" data-act="editLayout">✥ Move touch buttons</button><button class="btn ghost" data-act="resetSettings">Reset all</button><button class="btn ghost" data-act="closeSettings">◀ Back</button></div>
     </div>
     <p id="installTip">Tip: add this page to your Home Screen for true full-screen play. <button class="btn" id="installBtn" data-act="installApp" style="display:none">📲 Install the app</button></p>
@@ -796,7 +797,7 @@ try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if 
 SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
 SET.hud = clamp(+SET.hud || 1, .7, 1.4); SET.alpha = clamp(+SET.alpha || 1, .3, 1); SET.ctrl = clamp(+SET.ctrl || 1, .7, 1.4);
 if (SET.low) SET.gfx = 'low'; LOWGFX = SET.gfx === 'low'; GFX_HI = SET.gfx === 'high'; if (LOWGFX) try { resize(); } catch (e) {}
-function saveSettings() { try { localStorage.setItem('js_settings', JSON.stringify(SET)); } catch (e) {} }
+function saveSettings() { try { localStorage.setItem('js_settings', JSON.stringify(SET)); } catch (e) {} try { cloudDirty(); } catch (e) {} }
 let HUD_A = 1;
 const buzz = p => { if (SET.vib && isTouch && nav.vibrate) { try { nav.vibrate(p); } catch (e) {} } };
 try {
@@ -962,7 +963,7 @@ function showMenu(kind, text) {
   for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver', 'store']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
-  if (kind === 'main') { syncHome(); syncStoreBadge(); maybeNews(); }
+  if (kind === 'main') { if (CLOUD.pending) { const d = CLOUD.pending; CLOUD.pending = null; cloudApply(d); } syncHome(); syncStoreBadge(); maybeNews(); }
   if (kind === 'storyHub') syncStoryHub();
   if (kind === 'mpHub') syncQB();
   syncCrateWon(kind); syncRewards(kind);
@@ -2105,7 +2106,7 @@ function loadProg(raw) {
   }
   return p;
 }
-function saveProg() { try { localStorage.setItem('js_prog', JSON.stringify(PROG)); } catch (e) {} }
+function saveProg() { try { localStorage.setItem('js_prog', JSON.stringify(PROG)); } catch (e) {} try { cloudDirty(); } catch (e) {} }
 
 // ---- the shop: suit colours, helmets and gun skins (all cosmetic) ----
 const SHOP = [
@@ -2755,6 +2756,69 @@ function importSave() {
   unlocked = r.u; saveProgress(); PROG = r.p; saveProg();
   msg.textContent = 'Progress loaded: ' + (unlocked + 1) + ' levels, ' + PROG.coins + ' coins.';
 }
+
+// ====================== Cloud save (when played on claude.ai) ======================
+// The claude.ai page can lose its browser storage, so there progress is also kept in the player's own
+// private record on their Claude account. Elsewhere (the app, a normal browser) window.claude is absent and this does nothing.
+var CLOUD = {doc: null, ok: false, busy: false, again: false, last: '', timer: 0, at: 0, pending: null};
+function cloudPack() {
+  let name = '', tok = '';
+  try { name = localStorage.getItem('js_name') || ''; tok = localStorage.getItem('js_tok') || ''; } catch (e) {}
+  if (!name && typeof nameEl !== 'undefined' && nameEl) name = nameEl.value || '';
+  return {v: 1, xp: PROG.xp | 0, u: unlocked | 0, p: JSON.stringify(PROG), lo: JSON.stringify(LOADOUT), set: JSON.stringify(SET), name: String(name).slice(0, 14), tok: /^[0-9a-f]{16,64}$/.test(tok) ? tok : '', me: JSON.stringify(ME || null)};
+}
+function cloudBetter(d) { return !!d && d.v === 1 && typeof d.p === 'string' && ((d.xp | 0) > (PROG.xp | 0) || ((d.xp | 0) === (PROG.xp | 0) && (d.u | 0) > (unlocked | 0))); }
+function cloudApply(d) {
+  let p; try { p = loadProg(JSON.parse(d.p)); } catch (e) { return false; }
+  PROG = p; unlocked = clamp(d.u | 0, 0, STORY.length - 1);
+  try { const l = JSON.parse(d.lo); if (Array.isArray(l) && l.length === 2 && l.every(v => WEAPONS[v | 0])) LOADOUT = l.map(v => v | 0); } catch (e) {}
+  try { const raw = JSON.parse(d.set); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
+  try { const me = JSON.parse(d.me); if (me && typeof me === 'object') ME = me; } catch (e) {}
+  const nm = String(d.name || '').replace(/[<>]/g, '').slice(0, 14);
+  try { if (nm) localStorage.setItem('js_name', nm); if (/^[0-9a-f]{16,64}$/.test(d.tok || '')) localStorage.setItem('js_tok', d.tok); localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); localStorage.setItem('js_settings', JSON.stringify(SET)); localStorage.setItem('js_prog', JSON.stringify(PROG)); localStorage.setItem('js_unlocked', String(unlocked)); } catch (e) {}
+  if (nm && typeof nameEl !== 'undefined' && nameEl && !nameEl.value) nameEl.value = nm;
+  CLOUD.last = JSON.stringify(cloudPack());
+  try { syncSettingsUI(); applyVolumes(); } catch (e) {}
+  if (state === 'menu' && menuKind === 'main') { try { syncHome(); syncStoreBadge(); renderMeta(); } catch (e) {} }
+  celebrate('PROGRESS RESTORED', 'Level ' + lvlOf(PROG.xp).l + ' · ' + (unlocked + 1) + ' story levels · ' + PROG.coins.toLocaleString('en-IN') + ' coins');
+  return true;
+}
+function syncCloudNote() {
+  const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('cloudNote') : null; if (!el) return;
+  if (!CLOUD.ok) { el.hidden = true; return; }
+  el.hidden = false; el.textContent = '☁ Your progress is backed up to your Claude account' + (CLOUD.at ? ' · last saved ' + new Date(CLOUD.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '') + '.';
+}
+function cloudDirty() { if (!CLOUD.ok) return; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(() => cloudPush(), 3000); }
+async function cloudPush(force) {
+  if (!CLOUD.ok || !CLOUD.doc) return;
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  const pk = cloudPack(), key = JSON.stringify(pk); if (!force && key === CLOUD.last) return;
+  CLOUD.busy = true;
+  try { await CLOUD.doc.set(Object.assign({t: Date.now()}, pk)); CLOUD.last = key; CLOUD.at = Date.now(); syncCloudNote(); } catch (e) {}
+  CLOUD.busy = false; if (CLOUD.again) { CLOUD.again = false; cloudDirty(); }
+}
+async function cloudInit() {
+  try {
+    if (typeof window === 'undefined' || !window.claude || typeof window.claude.use !== 'function') return;
+    const db = await window.claude.use('db'), user = await window.claude.use('user'); if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    CLOUD.doc = db.doc('data/users/' + id + '/save');
+    let snap = null;
+    for (let k = 0; k < 4 && !snap; k++) {
+      try { const sn = await CLOUD.doc.get(); if (sn.exists || !(sn.metadata && sn.metadata.fromCache)) snap = sn; else await new Promise(r => setTimeout(r, 2000)); }
+      catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+    }
+    if (!snap) return;   // could not read the backup: never overwrite it blindly
+    CLOUD.ok = true;
+    const d = snap.exists ? snap.data() : null;
+    if (d && d.t) CLOUD.at = d.t;
+    if (cloudBetter(d)) { if (state === 'play') CLOUD.pending = d; else cloudApply(d); }
+    else cloudPush(true);
+    syncCloudNote();
+    try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(); }); } catch (e) {}
+  } catch (e) {}
+}
+setTimeout(() => { cloudInit(); }, 0);
 
 // ====================== Game modes beyond the story ======================
 let SPECIAL = null, SPECIAL_KEY = '';
@@ -3456,7 +3520,7 @@ try { const l = JSON.parse(localStorage.getItem('js_loadout') || 'null'); if (Ar
 function fixLoadout() {   // a loadout can only hold guns you have unlocked
   let ch = false; for (let k = 0; k < 2; k++) if (!gunUnlocked(LOADOUT[k])) { LOADOUT[k] = LOADOUT_DEFAULT.find(v => v !== LOADOUT[1 - k] && gunUnlocked(v)) || 3; ch = true; }
   if (LOADOUT[0] === LOADOUT[1]) { LOADOUT[1] = STARTER_GUNS.find(v => v && v !== LOADOUT[0]); ch = true; }
-  if (ch) try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
+  if (ch) try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {} try { cloudDirty(); } catch (e) {}
 }
 function myLoadout() { fixLoadout(); return [...new Set([0, LOADOUT[1], LOADOUT[0]])]; }   // the last one is in your hands when you spawn
 function openLoadout() { buildLoadout(); showMenu('loadout', ''); }
@@ -3478,7 +3542,7 @@ function buildLoadout() {
 function loPick(arg) {
   const [slot, wi] = String(arg).split('|').map(v => v | 0); if (!WEAPONS[wi] || (slot !== 0 && slot !== 1) || !gunUnlocked(wi)) return;
   const prev = LOADOUT[slot]; LOADOUT[slot] = wi; if (LOADOUT[0] === LOADOUT[1]) LOADOUT[1 - slot] = prev !== wi && gunUnlocked(prev) ? prev : LOADOUT_DEFAULT.find(v => v !== wi);
-  try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
+  try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {} try { cloudDirty(); } catch (e) {}
   buildLoadout();
 }
 
@@ -7197,7 +7261,7 @@ function getLevelMap(L) {
   return L._map;
 }
 try { unlocked = Math.max(0, Math.min(STORY.length - 1, parseInt(localStorage.getItem('js_unlocked'), 10) || 0)); } catch (e) {}
-function saveProgress() { try { localStorage.setItem('js_unlocked', String(unlocked)); } catch (e) {} }
+function saveProgress() { try { localStorage.setItem('js_unlocked', String(unlocked)); } catch (e) {} try { cloudDirty(); } catch (e) {} }
 
 function applyMap(m) {
   P = m.zones ? m.plats.slice() : m.dynamic ? m.plats.map(p => (p.crate || p.mover) ? Object.assign({}, p, p.mover ? {mover: Object.assign({}, p.mover)} : {}) : p) : m.plats; PADS = m.pads || []; ZONES = m.zones || null; TERR = m.terrain ? buildTerrain(m) : null; BGSTOPS = m.bgStops || null; WORLD_W = m.w; WORLD_H = m.h; spawns = m.spawns; HAZ = m.hazards; BG = m.bg; PAL = m.pal;

@@ -460,3 +460,9 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
 - **Controls on the pause card:** on a computer the pause card shows a 2 × 6 grid of keys (move, jet, crouch, aim, reload, switch, knife, grenade, mine, pick up, scope, scores). Phones don't show it; they use the on-screen buttons.
 - **Step dust and training tip:** running soldiers kick up a little dust with each step on natural ground (off in Low graphics), and the Training knife step now says that a stab from behind is a silent takedown.
+
+## Cloud save on claude.ai (16 Dec evening)
+
+- On the claude.ai page the browser storage can be wiped, so progress was being lost there. The page now also keeps your progress (coins, XP, crates, guns, upgrades, story levels, loadout, settings, name) in a private record on your own Claude account. Only you can read it.
+- When the page opens it compares the backup with what the device has: the one with more XP wins and you see "PROGRESS RESTORED". After that, every save is copied to the backup a few seconds later (and when you leave the page). Settings → Save code shows "☁ Your progress is backed up to your Claude account" with the last save time.
+- If the backup can't be read, nothing is overwritten. The app and normal browsers don't use this (they keep progress on the device as before).
