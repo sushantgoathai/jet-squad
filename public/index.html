@@ -2933,6 +2933,7 @@ function startMode(key) {
   SPECIAL.setup();
   const pkStride = Math.max(2, Math.floor(spawns.length / (WORLD_W / 450)));
   pickups = spawns.filter((_, j) => j % pkStride === 0).map((s, j) => ({x: s.x + 12, y: s.y + 28, type: j % 2 ? 'ammo' : 'health', cd: 0})).concat((map.extraPickups || []).map(p => Object.assign({}, p)));
+  if (P.some(q => q.barrel)) P = P.filter(q => !(q.barrel && Math.hypot(q.x - player.x, q.y - player.y) < 320));   // no fuel drum right where you start
   cam.x = player.x - 400; cam.y = player.y - 300;
   menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
   if (isTouch) { enterFS(); keepAwake(); }
@@ -7485,6 +7486,7 @@ function guardSpots(e) {
   const p = player, dx = (p.x + p.w / 2) - (e.x + e.w / 2), dy = p.y - e.y, d = Math.hypot(dx, dy), cr = p.crouch && p.onGround;
   if (d > 1000) return false;
   if (p.firedT !== undefined && time - p.firedT < .25 && d < 750) return true;          // gunfire
+  if (p.firedT !== undefined && time - p.firedT < .25 && d < 1000) { e.aim = dx >= 0 ? .55 : Math.PI - .55; e.lookT = rnd(3, 5); }   // distant shots: turn to look, still unaware
   if (!cr && d < 130 && (p.onGround ? Math.abs(p.vx) > 30 : p.thr)) return true;          // footsteps or the jetpack right next to them
   const front = Math.sign(dx) === (e.dir || 1) || Math.abs(dx) < 6;
   return front && d < (cr ? 300 : 620) && los(e.x + 12, e.y + 16, p.x + 12, p.y + (cr ? 26 : 16));
@@ -8187,6 +8189,7 @@ function startLevel(i, skipCut, retry) {
   } else ents.forEach(e => spawnEnt(e));
   const pkStride = Math.max(2, Math.floor(spawns.length / (WORLD_W / 450)));
   pickups = map.pickups ? map.pickups.map(p => Object.assign({}, p)) : spawns.filter((_, j) => j % pkStride === 0).map((s, j) => ({x:s.x + 12, y:s.y + 28, type:j % 2 ? 'ammo' : 'health', cd:0})).concat((map.extraPickups || []).map(p => Object.assign({}, p)));
+  if (P.some(q => q.barrel)) P = P.filter(q => !(q.barrel && Math.hypot(q.x - player.x, q.y - player.y) < 320));   // no fuel drum right where you start
   cam.x = player.x - 400; cam.y = player.y - 300;
   menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
   if (isTouch) { enterFS(); keepAwake(); }
