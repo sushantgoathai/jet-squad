@@ -1961,7 +1961,7 @@ function loadProg(raw) {
     if (raw.owned && typeof raw.owned === 'object') for (const k in raw.owned) if (SHOP.some(it => it.id === k)) p.owned[k] = 1;
     if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail', 'hair', 'face', 'outfit', 'pack', 'body', 'tone', 'glove', 'boot', 'acc']) if (p.owned[raw.equip[slot]] && SHOP.find(it => it.id === raw.equip[slot]).slot === slot) p.equip[slot] = raw.equip[slot];
     p.xp = clamp(+raw.xp || 0, 0, 1e8) | 0;
-    if (raw.st && typeof raw.st === 'object') for (const k of ['kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
+    if (raw.st && typeof raw.st === 'object') for (const k of ['crouch', 'crate', 'kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
     if (raw.medals && typeof raw.medals === 'object') for (const k of Object.keys(raw.medals).slice(0, 80)) if (/^[a-z0-9_]{1,24}$/.test(k)) p.medals[k] = 1;
     if (raw.daily && typeof raw.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.date) && Array.isArray(raw.daily.list) && raw.daily.list.length === 3)
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
@@ -2092,7 +2092,7 @@ const DAILY_POOL = [
   {id: 'nd3', key: 'nade', n: 3, text: 'Get 3 explosive kills', c: 80}, {id: 'kn2', key: 'knife', n: 2, text: 'Get 2 knife kills', c: 80},
   {id: 'sh5', key: 'shot', n: 5, text: 'Get 5 shotgun kills', c: 80}, {id: 'sn3', key: 'snipe', n: 3, text: 'Get 3 sniper kills', c: 80},
   {id: 'ad2', key: 'air', n: 2, text: 'Pick up 2 airdrop guns', c: 60}, {id: 'qw1', key: 'qwin', n: 1, text: 'Win a quick battle', c: 80},
-  {id: 'hd5', key: 'head', n: 5, text: 'Get 5 headshot kills', c: 80},
+  {id: 'hd5', key: 'head', n: 5, text: 'Get 5 headshot kills', c: 80}, {id: 'cr3', key: 'crouch', n: 3, text: 'Get 3 kills while crouching', c: 80}, {id: 'cb1', key: 'crate', n: 1, text: 'Open a crate', c: 60},
   {id: 'pl10', key: 'play', n: 600, text: 'Play for 10 minutes', c: 60, min: true}, {id: 'st3', key: 'streak3', n: 1, text: 'Get a triple kill', c: 100}
 ];
 function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -2131,6 +2131,7 @@ function showLoginCal(got) {
 }
 // ---- medals
 const MEDALS = [
+  ['silent25', '🤫', 'Silent hunter', 'Get 25 kills while crouching', s => [s.crouch, 25]], ['crate10', '📦', 'Quartermaster', 'Open 10 crates', s => [s.crate, 10]], ['crate50', '🎁', 'Arms dealer', 'Open 50 crates', s => [s.crate, 50]],
   ['first_blood', '🩸', 'First blood', 'Defeat your first enemy', s => [s.kills, 1]], ['k100', '🎯', 'Sharpshooter', 'Defeat 100 enemies', s => [s.kills, 100]],
   ['k500', '💀', 'Army of one', 'Defeat 500 enemies', s => [s.kills, 500]], ['k2000', '☠️', 'Legend', 'Defeat 2,000 enemies', s => [s.kills, 2000]],
   ['lv1', '🚩', 'First mission', 'Win a story level', s => [s.lv, 1]], ['lv10', '🏯', 'Gates of Lanka', 'Unlock level 10', () => [unlocked + 1, 10]],
@@ -2218,7 +2219,7 @@ function drawCrateArt(g, k, cx, cy, s, lid, shake, glow) {
 let CR = null;
 function crateOpen(k) {
   if (!CRATES[k] || (PROG.crates[k] | 0) <= 0) return;
-  PROG.crates[k]--; const items = rollCrate(k); for (const o of items) applyCrateItem(o); PROG.crateMeta.opened = (PROG.crateMeta.opened | 0) + 1; saveProg(); syncStoreBadge();
+  PROG.crates[k]--; const items = rollCrate(k); for (const o of items) applyCrateItem(o); PROG.crateMeta.opened = (PROG.crateMeta.opened | 0) + 1; saveProg(); syncStoreBadge(); stat('crate');
   CR = {k, items, phase: 'closed', t: 0, shown: 0, last: performance.now()};
   const ov = document.getElementById('crateOv'); if (!ov) return; ov.hidden = false;
   document.getElementById('crateItems').innerHTML = ''; document.getElementById('crateDone').hidden = true; document.getElementById('crateHint').textContent = 'Tap the crate to open it';
@@ -2378,7 +2379,7 @@ function nextGoalText(i) {
 function metaKill(e) {
   if (!e || e.obj || storyMode === undefined || online) return;
   const w = WEAPONS[player.wi] || {}, knife = e.knifedT != null && time - e.knifedT < .15, gun = e.lastHitGun;
-  stat('kills'); gainXp(XPG.kill);
+  stat('kills'); gainXp(XPG.kill); if (player && player.crouch) stat('crouch');
   if (e.isBoss) { stat('boss'); gainXp(XPG.boss); }
   if (e.lastHead && gun) stat('head'); if (e.lastCause === 'gas') stat('gas'); if (e.lastCause === 'prox') stat('prox');
   if (knife) stat('knife');

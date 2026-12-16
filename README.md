@@ -411,3 +411,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Low ammo:** the weapon card flashes LOW AMMO when your magazine is nearly empty, and RELOAD when it is empty.
 - **Spawn protection** now ends the moment you start shooting (outside the story), so freshly spawned players can't fire back while untouchable.
 - Online: players also see the host's bots crouch (and fall when killed).
+- **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
