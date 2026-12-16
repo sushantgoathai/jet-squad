@@ -423,3 +423,5 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Stealth in story levels:** zone guards stand watch and look left and right every few seconds. They wake (a red "!" pops up) when they see you in front of them (600px standing, 300px crouched), hear your gunfire within 750px, hear you walk or jet right next to them, or get hit. Knife them from behind while they look away for a silent backstab. A woken guard still wakes the others close by.
 - **APK build:** the workflow now caches Gradle downloads and retries twice when Maven Central answers "429 Too Many Requests".
 - **Suppression:** a shot that snaps past a bot (within ~50px) makes it duck, slow down and aim worse for up to 2 seconds. Keep firing at a bot behind cover to pin it down.
+- **Settings in sections:** Look & display, Touch controls and Sound are now separate titled cards, each with its own grid (two columns side by side on wide screens, stacked on phones), then the save code.
+- **Guards at ease:** unaware story guards hold their rifles low, pointed at the ground; when they notice you they raise them.

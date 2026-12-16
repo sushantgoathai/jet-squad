@@ -391,6 +391,18 @@ body.touch:not(.standalone) #installTip{display:block}
 #pauseBtns .mrow{display:grid;grid-template-columns:1.2fr 1fr 1fr;width:100%}
 #pauseBtns .mrow .btn{width:100%;white-space:nowrap;padding-inline:10px;min-width:0}
 @media (max-width:520px){#pauseStats{grid-template-columns:repeat(2,minmax(0,1fr))}#pauseBtns .mrow{grid-template-columns:1fr}}
+/* settings: grouped sections, each its own grid */
+#settings .setCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#settings .setGrp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;min-width:0}
+#settings .setGrp h3{margin:0 0 8px;font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb347}
+#settings .setGrp .setgrid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#settings .gDisp{grid-row:span 2}
+#settings .setGrp .setgrid > *{min-width:0}
+#settings .setGrp #charRow,#settings .setGrp #gfxRow,#settings .setGrp label.tg[for=setDoodle],#settings .setGrp .sensi{grid-column:1/-1}
+#settings .gSound .setgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#settings .gSound label.sl{flex-direction:column;align-items:stretch;gap:4px}
+@media (max-width:1000px){#settings .setCols{grid-template-columns:1fr}#settings .gDisp{grid-row:auto}}
+@media (max-width:560px){#settings .setGrp .setgrid,#settings .gSound .setgrid{grid-template-columns:1fr}#settings .gSound label.sl{flex-direction:row;align-items:center}}
 </style>
 </head>
 <body>
@@ -597,27 +609,33 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="settings" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Your setup</div><h2>Settings</h2></div><div class="prog">Saved on this device</div></div>
-      <div class="setgrid">
-        <label class="sl" for="setHud"><span>HUD size</span><input type="range" id="setHud" min="70" max="140" step="5"><b id="setHudV"></b></label>
-        <label class="sl" for="setAlpha"><span>HUD opacity</span><input type="range" id="setAlpha" min="30" max="100" step="5"><b id="setAlphaV"></b></label>
-        <label class="sl" for="setCtrl"><span>Touch button size</span><input type="range" id="setCtrl" min="70" max="140" step="5"><b id="setCtrlV"></b></label>
-        <label class="sl" for="setVm"><span>Master volume</span><input type="range" id="setVm" min="0" max="100" step="5"><b id="setVmV"></b></label>
-        <label class="sl" for="setVmu"><span>Music</span><input type="range" id="setVmu" min="0" max="100" step="5"><b id="setVmuV"></b></label>
-        <label class="sl" for="setVs"><span>Sound effects</span><input type="range" id="setVs" min="0" max="100" step="5"><b id="setVsV"></b></label>
-        <div class="sensi"><span>Sensi (touch aim)</span><div class="mrow"><button class="btn ghost" data-act="setSensi:classic" id="sensi_classic">Classic · like Mini Militia</button><button class="btn ghost" data-act="setSensi:smooth" id="sensi_smooth">Smooth</button><button class="btn ghost" data-act="setSensi:pro" id="sensi_pro">Pro</button></div></div>
-        <label class="sl" for="setSAim"><span>Aim speed</span><input type="range" id="setSAim" min="30" max="100" step="5"><b id="setSAimV"></b></label>
-        <label class="sl" for="setSFire"><span>Fire point</span><input type="range" id="setSFire" min="40" max="95" step="5"><b id="setSFireV"></b></label>
-        <label class="sl" for="setSStick"><span>Stick size</span><input type="range" id="setSStick" min="70" max="140" step="5"><b id="setSStickV"></b></label>
-        <label class="sl" for="setSDead"><span>Dead zone</span><input type="range" id="setSDead" min="5" max="35" step="5"><b id="setSDeadV"></b></label>
-        <label class="tg" for="setDoodle"><input type="checkbox" id="setDoodle"><span>Classic cartoon look (Mini Militia style)</span></label>
-        <div class="gfxRow" id="charRow"><span>Soldier style</span><button class="btn ghost" data-act="setChar:real">Realistic</button><button class="btn ghost" data-act="setChar:cartoon">Cartoon</button></div>
-        <div class="gfxRow" id="gfxRow"><span>Graphics quality</span><button class="btn ghost" data-act="setGfx:low">Low</button><button class="btn ghost" data-act="setGfx:medium">Medium</button><button class="btn ghost" data-act="setGfx:high">High</button></div>
-        <label class="tg" for="setLow" hidden><input type="checkbox" id="setLow"><span>Low graphics (faster)</span></label>
-        <label class="tg" for="setMini"><input type="checkbox" id="setMini"><span>Minimap</span></label>
-        <label class="tg" for="setDmg"><input type="checkbox" id="setDmg"><span>Damage numbers</span></label>
-        <label class="tg" for="setAim"><input type="checkbox" id="setAim"><span>Aim line</span></label>
-        <label class="tg" for="setShake"><input type="checkbox" id="setShake"><span>Screen shake</span></label>
-        <label class="tg" for="setVib"><input type="checkbox" id="setVib"><span>Vibration</span></label>
+      <div class="setCols">
+        <section class="setGrp gDisp"><h3>Look &amp; display</h3><div class="setgrid">
+          <label class="tg" for="setDoodle"><input type="checkbox" id="setDoodle"><span>Classic cartoon look (Mini Militia style)</span></label>
+          <div class="gfxRow" id="charRow"><span>Soldier style</span><button class="btn ghost" data-act="setChar:real">Realistic</button><button class="btn ghost" data-act="setChar:cartoon">Cartoon</button></div>
+          <div class="gfxRow" id="gfxRow"><span>Graphics quality</span><button class="btn ghost" data-act="setGfx:low">Low</button><button class="btn ghost" data-act="setGfx:medium">Medium</button><button class="btn ghost" data-act="setGfx:high">High</button></div>
+          <label class="tg" for="setLow" hidden><input type="checkbox" id="setLow"><span>Low graphics (faster)</span></label>
+          <label class="sl" for="setHud"><span>HUD size</span><input type="range" id="setHud" min="70" max="140" step="5"><b id="setHudV"></b></label>
+          <label class="sl" for="setAlpha"><span>HUD opacity</span><input type="range" id="setAlpha" min="30" max="100" step="5"><b id="setAlphaV"></b></label>
+          <label class="tg" for="setMini"><input type="checkbox" id="setMini"><span>Minimap</span></label>
+          <label class="tg" for="setDmg"><input type="checkbox" id="setDmg"><span>Damage numbers</span></label>
+          <label class="tg" for="setAim"><input type="checkbox" id="setAim"><span>Aim line</span></label>
+          <label class="tg" for="setShake"><input type="checkbox" id="setShake"><span>Screen shake</span></label>
+        </div></section>
+        <section class="setGrp gTouch"><h3>Touch controls</h3><div class="setgrid">
+          <div class="sensi"><span>Sensi (touch aim)</span><div class="mrow"><button class="btn ghost" data-act="setSensi:classic" id="sensi_classic">Classic · like Mini Militia</button><button class="btn ghost" data-act="setSensi:smooth" id="sensi_smooth">Smooth</button><button class="btn ghost" data-act="setSensi:pro" id="sensi_pro">Pro</button></div></div>
+          <label class="sl" for="setSAim"><span>Aim speed</span><input type="range" id="setSAim" min="30" max="100" step="5"><b id="setSAimV"></b></label>
+          <label class="sl" for="setSFire"><span>Fire point</span><input type="range" id="setSFire" min="40" max="95" step="5"><b id="setSFireV"></b></label>
+          <label class="sl" for="setSStick"><span>Stick size</span><input type="range" id="setSStick" min="70" max="140" step="5"><b id="setSStickV"></b></label>
+          <label class="sl" for="setSDead"><span>Dead zone</span><input type="range" id="setSDead" min="5" max="35" step="5"><b id="setSDeadV"></b></label>
+          <label class="sl" for="setCtrl"><span>Touch button size</span><input type="range" id="setCtrl" min="70" max="140" step="5"><b id="setCtrlV"></b></label>
+          <label class="tg" for="setVib"><input type="checkbox" id="setVib"><span>Vibration</span></label>
+        </div></section>
+        <section class="setGrp gSound"><h3>Sound</h3><div class="setgrid">
+          <label class="sl" for="setVm"><span>Master volume</span><input type="range" id="setVm" min="0" max="100" step="5"><b id="setVmV"></b></label>
+          <label class="sl" for="setVmu"><span>Music</span><input type="range" id="setVmu" min="0" max="100" step="5"><b id="setVmuV"></b></label>
+          <label class="sl" for="setVs"><span>Sound effects</span><input type="range" id="setVs" min="0" max="100" step="5"><b id="setVsV"></b></label>
+        </div></section>
       </div>
       <div class="savebox"><span>Save code</span><textarea id="saveCode" rows="2" placeholder="Press Copy save code, or paste a code here and press Load" spellcheck="false"></textarea>
         <div class="mrow"><button class="btn ghost" data-act="exportSave">Copy save code</button><button class="btn ghost" data-act="importSave">Load code</button><em id="saveMsg"></em></div></div>
@@ -7403,7 +7421,7 @@ function bossInput(b, dt) {
 // (closer when you crouch), hear your footsteps or gunfire, or get hit. A knife from behind stays silent.
 function guardIdle(e, dt) {
   e.lookT = (e.lookT === undefined ? rnd(1.5, 4) : e.lookT) - dt;
-  if (e.lookT <= 0) { e.lookT = rnd(2.5, 5.5); e.aim = Math.cos(e.aim || 0) >= 0 ? Math.PI - .08 : .08; }
+  if (e.lookT <= 0) { e.lookT = rnd(2.5, 5.5); e.aim = Math.cos(e.aim || 0) >= 0 ? Math.PI - .55 : .55; }   // rifle held low, pointed at the ground ahead
   return {mx: 0, thrust: false, fire: false, aim: e.aim || 0};
 }
 function guardSpots(e) {
