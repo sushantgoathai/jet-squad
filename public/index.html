@@ -3914,6 +3914,8 @@ function botInput(b, dt) {
   if (ai.cd > 0 || (b.onGround && b.fuel < 40)) inp.thrust = false;
   if (b.ammo[b.wi] <= 0) startReload(b);
   if (!inp.mx && !b.isBoss) for (const o of ents) if (o !== b && o.isBot && !o.dead && !o.isBoss && Math.abs(o.x - b.x) < 30 && Math.abs(o.y - b.y) < 40) { inp.mx = Math.sign(b.x - o.x) || (b.id % 2 ? 1 : -1); break; }   // spread out instead of standing in one spot
+  // suppressed: shots snapping past make a soldier duck, slow down and aim worse for a moment
+  if (b.supp > 0) { b.supp = Math.max(0, b.supp - dt); if (!b.ally && !b.isBoss) { if (b.onGround && !inp.thrust) inp.crouch = true; if (b.supp > .6) inp.mx *= .35; inp.aim += (Math.random() - .5) * .3 * Math.min(1, b.supp); } }
   return inp;
 }
 
@@ -4181,6 +4183,11 @@ function update(dt) {
     if (!gone && !b.wz && !b.flame && !b.saw && player && !player.dead && b.owner !== player && !(b.owner && sameTeam(b.owner, player) && (storyMode || online))) {
       const pcx = player.x + player.w / 2, pcy = player.y + player.h / 2, ddx = b.x - pcx, ddy = b.y - pcy;
       if (ddx * ddx + ddy * ddy < 48 * 48) { b.wz = 1; sfx('whiz', b.x, b.y); }
+    }
+    if (!gone && !b.sz && !b.flame && b.owner) for (const o of ents) {   // near misses suppress bots too
+      if (!o.isBot || o.dead || o === b.owner || o.isBoss || o.dormant || sameTeam(b.owner, o)) continue;
+      const ox = b.x - (o.x + o.w / 2), oy = b.y - (o.y + o.h / 2);
+      if (ox * ox + oy * oy < 52 * 52) { b.sz = 1; o.supp = Math.min(2, (o.supp || 0) + .7); break; }
     }
     if (gone) { if (!b.flame && !b.saw && solidAt(b.x, b.y) && !crateAt(b.x, b.y)) addMark(b.x, b.y); bullets.splice(i, 1); }
   }
