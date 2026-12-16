@@ -3820,7 +3820,7 @@ function spawnCorpse(e, killer) {
   e._corpseAt = time;
   const c = Object.assign({}, e); Object.assign(c, {dead: false, thr: false, flash: 0, hurt: 0, reload: 0, meleeT: 0, noGun: true, onGround: true, vx: 0, victoryT: 0, crouch: false, kick: 0, landT: 0, shield: 0});
   const away = killer && killer !== e ? (killer.x < e.x ? 1 : -1) : -e.dir;
-  const blast = !e.lastHitGun && !(e.knifedT != null && time - e.knifedT < .15) && !!killer;   // explosions throw the body
+  const blast = e.lastHitGun === false && !(e.knifedT != null && time - e.knifedT < .15) && !!killer;   // explosions throw the body
   CORPSES.push({c, x: e.x, y: e.y, vy: blast ? -rnd(260, 380) : Math.min(0, e.vy || 0) * .3, vx: blast ? away * rnd(160, 280) : 0, side: away, t: 0});
   if (CORPSES.length > 10) CORPSES.shift();
 }
@@ -3882,7 +3882,7 @@ function die(e, killer) {
   } else {
     e.deaths++;
     if (killer && killer !== e) killer.kills++;
-    const kcause = e.knifedT != null && time - e.knifedT < .15 ? 'knife' : !e.lastHitGun ? 'boom' : null;
+    const kcause = e.knifedT != null && time - e.knifedT < .15 ? 'knife' : e.lastHitGun === false ? 'boom' : null;
     pushKill(killer, e, killer && killer !== e ? (kcause || killer.wi) : null, e.lastHead && killer && killer !== e && !kcause);
     if (e.lastHead && killer === player && e !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
   }
@@ -4383,7 +4383,7 @@ function update(dt) {
   // camera
   const vw = W / zoom, vh = H / zoom;
   const cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : clamp(v, lo, hi);
-  const lean = player.dead ? 0 : clamp((scopeK - 1) / 1.3, 0, 1) * .3;
+  const lean = player.dead ? 0 : Math.max(state === 'play' ? .06 : 0, clamp((scopeK - 1) / 1.3, 0, 1) * .3);   // a little look-ahead where you aim; much more when scoped
   const kc = !spectateTarget() && killCamTarget(), fo = spectateTarget() || kc || player;   // survival: watch a squad mate; otherwise the kill cam shows your killer
   const tx = cl(fo.x + 12 + Math.cos(player.aim) * vw * lean - vw / 2, -40, WORLD_W + 40 - vw), ty = cl(fo.y + 22 + Math.sin(player.aim) * vh * lean * .8 - vh / 2 + (kc ? vh * .2 : 0), -40, WORLD_H + 40 - vh);
   cam.x += (tx - cam.x) * .12; cam.y += (ty - cam.y) * .12;

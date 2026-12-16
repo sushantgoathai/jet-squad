@@ -442,3 +442,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Heartbeat:** under 30 HP you hear your heartbeat, faster the lower you go (on top of the red edge glow). Get to cover and let health come back.
 - **Blast throws:** in realistic style a soldier killed by a grenade, rocket, mine or fuel drum is thrown up and away from the blast and slides to a stop, instead of dropping on the spot.
 - **What's new card:** returning players see a one-time card on the home screen with six tiles about today's update (stealth, fuel drums, gunfights, realistic soldiers, cleaner screens, new goals). Brand-new players skip it.
+- **Look-ahead camera:** the view now leans a little toward where you aim (6% of the screen), and much further when scoped as before, so you see more of what you're shooting at.
