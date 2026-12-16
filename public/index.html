@@ -433,6 +433,7 @@ body.touch:not(.standalone) #installTip{display:block}
   #results .rwT{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 6px}
   #results .rwT small{width:100%}
 }
+@media (max-height:480px){#profStats{gap:6px}#profStats div{padding:5px 9px}#profStats span{font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#profStats b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -2573,9 +2574,9 @@ function buildProfile() {
   const ni = document.getElementById('profNameIn'); if (ni && document.activeElement !== ni) ni.value = nameEl.value || '';
   const rk = document.getElementById('profRank'); if (rk) rk.innerHTML = ME ? 'Online rank: <b>' + esc(rankName(ME.r)) + '</b> · ' + (ME.wins | 0) + ' wins in ' + (ME.matches | 0) + ' matches · ' + (ME.kills | 0) + ' kills' : 'Play online to earn a rank.';
   const hrs = Math.floor((st.play | 0) / 3600), mins = Math.floor(((st.play | 0) % 3600) / 60), medals = MEDALS.filter(m => PROG.medals[m[0]]).length;
-  const cells = [['Kills', st.kills | 0], ['Deaths', st.deaths | 0], ['K/D', kd], ['Headshot kills', st.head | 0], ['Knife kills', st.knife | 0], ['Explosive kills', st.nade | 0],
-    ['Sniper kills', st.snipe | 0], ['Bosses beaten', st.boss | 0], ['Story stars', starTotal() + ' / ' + STORY.length * 3], ['Levels unlocked', (unlocked + 1) + ' / ' + STORY.length],
-    ['Quick battle wins', st.qwin | 0], ['Best survival', (PROG.survival | 0).toLocaleString('en-IN')], ['Medals', medals + ' / ' + MEDALS.length], ['Time played', hrs ? hrs + 'h ' + mins + 'm' : mins + 'm']];
+  const cells = [['Kills', st.kills | 0], ['Deaths', st.deaths | 0], ['K/D', kd], ['Headshot kills', st.head | 0], ['Knife kills', st.knife | 0], ['Backstabs', st.backstab | 0], ['Ghost zones', st.ghost | 0], ['Explosive kills', st.nade | 0],
+    ['Sniper kills', st.snipe | 0], ['Bosses beaten', st.boss | 0], ['Story stars', starTotal() + ' / ' + STORY.length * 3], ['Levels open', (unlocked + 1) + ' / ' + STORY.length],
+    ['Battle wins', st.qwin | 0], ['Best survival', (PROG.survival | 0).toLocaleString('en-IN')], ['Medals', medals + ' / ' + MEDALS.length], ['Time played', hrs ? hrs + 'h ' + mins + 'm' : mins + 'm']];
   const el = document.getElementById('profStats'); if (el) el.innerHTML = cells.map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
 }
 function drawProfilePreview() {

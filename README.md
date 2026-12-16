@@ -435,3 +435,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Ghost bonus:** clear a whole story zone without any guard noticing you and you get "GHOST" plus 20 coins + 5 per guard. New medal "Ghost" for 5 ghosted zones.
 - **Hidden / Spotted:** under the story banner a small pill shows whether the guards of your current zone have noticed you (green "HIDDEN" or red "SPOTTED"). Guards now start on watch facing away from where you enter their zone, so every zone can be ghosted.
 - **Kill feed icons:** offline knife kills show a knife and explosion kills (grenades, rockets, mines, fuel drums) show a blast instead of the gun you happened to hold.
+- **Profile:** 16 stat tiles in a clean 4×4 grid (adds Backstabs and Ghost zones); on landscape phones labels stay on one line.
