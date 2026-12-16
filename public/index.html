@@ -778,6 +778,7 @@ function spawnEnt(e, at) {
 }
 
 function startGame(diff) {
+  CORPSES.length = 0;
   const av = (document.getElementById('arenaIn') || {}).value || 'random'; try { localStorage.setItem('js_arena', av); } catch (e) {}
   storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -1382,6 +1383,7 @@ function onNet(m) {
       netArrive(e, m);
       e.tx = m.x; e.ty = m.y; e.netT = time; e.vx = m.vx; e.vy = m.vy; e.aim = m.a; e.wi = m.w; e.hp = m.hp;
       e.dead = !!m.d; e.thr = !!m.th; e.onGround = !!m.g; e.crouch = !!m.cr && !!m.g; e.dir = Math.cos(m.a) >= 0 ? 1 : -1;
+      if (e.dead && !wasDead) spawnCorpse(e, null);
       break;
     }
     case 'b': {
@@ -3564,7 +3566,7 @@ function shoot(e) {
   else if (online && e.netBot) send({t: 'bb', id: e.id, w: e.wi, b: sent});
   e.vx -= Math.cos(e.aim) * w.recoil; e.vy -= Math.sin(e.aim) * w.recoil * .6;
   for (let i = 0; i < 4; i++) addPart(s.x + Math.cos(e.aim) * 28, s.y + Math.sin(e.aim) * 28, Math.cos(e.aim) * 200 + rnd(-80, 80), Math.sin(e.aim) * 200 + rnd(-80, 80), .12, '#ffe9a8', 2.5, 0, 'glow');
-  e.flash = .055;
+  e.flash = .055; e.kick = 1;
   if (!LOWGFX && !w.flame && !w.beam) { const mx = s.x + Math.cos(e.aim) * ((w.len || 24) + 12), my = s.y + Math.sin(e.aim) * ((w.len || 24) + 12); addPart(mx, my, Math.cos(e.aim) * 40 + rnd(-15, 15), Math.sin(e.aim) * 40 - rnd(10, 30), rnd(.3, .55), 'rgba(200,200,205,.35)', rnd(3, 5) * (w.pellets > 1 || w.rocket ? 1.6 : 1), -40, 'smoke'); if (GFX_HI) addPart(mx, my, 0, 0, .08, 'rgba(255,210,120,.9)', 14 + (w.dmg > 40 ? 8 : 0), 0, 'flashGlow'); }
   if (e.wi > 2 && !w.rocket && !w.flame && !w.beam && !w.saw) ejectShell(s.x + Math.cos(e.aim) * 8, s.y + Math.sin(e.aim) * 8 - 2, e.dir, w.pellets > 1);
   if (e === player) shake = Math.min(8, shake + w.recoil / 90);
@@ -3620,7 +3622,32 @@ function hit(e, dmg, owner, b) {
   if (e === player) buzz(15);
   if (e.hp <= 0) die(e, owner);
 }
+const CORPSES = [];
+function spawnCorpse(e, killer) {
+  if (SET.char === 'cartoon' || !SET.doodle || e.isBoss || e.mini || e.obj || e.dummy || (e._corpseAt && time - e._corpseAt < 1)) return;
+  e._corpseAt = time;
+  const c = Object.assign({}, e); Object.assign(c, {dead: false, thr: false, flash: 0, hurt: 0, reload: 0, meleeT: 0, noGun: true, onGround: true, vx: 0, victoryT: 0, crouch: false, kick: 0, landT: 0, shield: 0});
+  const away = killer && killer !== e ? (killer.x < e.x ? 1 : -1) : -e.dir;
+  CORPSES.push({c, x: e.x, y: e.y, vy: Math.min(0, e.vy || 0) * .3, side: away, t: 0});
+  if (CORPSES.length > 10) CORPSES.shift();
+}
+function updateCorpses(dt) {
+  for (let i = CORPSES.length - 1; i >= 0; i--) {
+    const k = CORPSES[i]; k.t += dt; if (k.t > 3) { CORPSES.splice(i, 1); continue; }
+    if (!solidAt(k.x + 12, k.y + 44 + 1)) { k.vy = Math.min(900, k.vy + 960 * dt); const ny = k.y + k.vy * dt; let hitG = false; for (let yy = k.y; yy <= ny; yy += 4) if (solidAt(k.x + 12, yy + 44 + 1)) { k.y = yy; k.vy = 0; hitG = true; break; } if (!hitG) k.y = ny; }
+    if (k.y > WORLD_H + 200) CORPSES.splice(i, 1);
+  }
+}
+function drawCorpses() {
+  for (const k of CORPSES) {
+    const f = clamp(k.t / .42, 0, 1), ang = k.side * (Math.PI / 2 - .12) * (1 - Math.pow(1 - f, 3)), a = k.t > 2.3 ? clamp(1 - (k.t - 2.3) / .7, 0, 1) : 1;
+    ctx.save(); ctx.globalAlpha *= a; ctx.translate(k.x + 12, k.y + 44); ctx.rotate(ang); ctx.translate(0, -22 + f * 3);
+    try { drawSoldierReal(k.c); } catch (er) {}
+    ctx.restore();
+  }
+}
 function die(e, killer) {
+  spawnCorpse(e, killer);
   if (e.obj) { if (!e.dead) objDie(e, killer); return; }
   e.dead = true; e.respawn = 3; e.thr = false;
   if (online && onlineMode === 'surv' && e === player) e.respawn = 1e9;   // survival: back when the squad clears the wave
@@ -4001,7 +4028,7 @@ function playerInput() {
 // ---------- Update ----------
 let lastDt = .016;
 function update(dt) {
-  lastDt = dt; hudTick(dt);
+  lastDt = dt; hudTick(dt); updateCorpses(dt);
   if (!online && state === 'play') { metaPlayAcc += dt; if (metaPlayAcc >= 5) { metaPlayAcc -= 5; stat('play', 5); } }
   time += dt; roundT += dt; streakBanner.t = Math.max(0, streakBanner.t - dt); shake = Math.max(0, shake - dt * 28); hitMark = Math.max(0, hitMark - dt);
   for (let i = dmgNums.length - 1; i >= 0; i--) { const d = dmgNums[i]; d.t -= dt; d.y -= 46 * dt; if (d.t <= 0) dmgNums.splice(i, 1); }
@@ -4018,7 +4045,7 @@ function update(dt) {
     if (online && (e === player || e.netBot)) { (e.hist = e.hist || []).push({t: time, x: e.x, y: e.y}); while (e.hist.length > 2 && e.hist[0].t < time - .4) e.hist.shift(); }
     if (e.obj) continue;
     if (e.dead) { if (!e.isBoss) { e.respawn -= dt; if (e.respawn <= 0) { if (storyMode && e !== player && !e.ally && !(SPECIAL && SPECIAL.respawn)) e.gone = true; else if (e.ally) { spawnEnt(e, spawns.slice().sort((p, q) => Math.abs(p.x - player.x) - Math.abs(q.x - player.x))[1] || spawns[0]); e.hp = e.maxhp; } else spawnEnt(e, SPECIAL && SPECIAL.spawnFor ? SPECIAL.spawnFor(e) : e === player && ZONES ? ZONES[Math.min(zoneIdx, ZONES.length - 1)].start : e === player ? missionRespawn() : undefined); } } continue; }
-    e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
+    e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.kick) e.kick = Math.max(0, e.kick - dt * 9); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
     if (e.reload > 0) { e.reload -= dt; if (e.reload <= 0) { e.reload = 0; const W2 = e.reloadW, need = magOf(e, W2) - (e.ammo[W2] | 0); if (e.res && e.res[W2] !== undefined) { const t2 = Math.min(need, e.res[W2]); e.res[W2] -= t2; e.ammo[W2] = (e.ammo[W2] | 0) + t2; } else e.ammo[W2] = magOf(e, W2); } }
     if (e.bossType === 'vimana') { vimanaUpdate(e, dt); continue; }
     const inp = cdFrozen() ? {mx: 0, thrust: false, fire: false, aim: e === player ? playerInput().aim : e.aim} : e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
@@ -4744,6 +4771,8 @@ function drawSoldierReal(e) {
   } else if (!hurt) { ctx.save(); ctx.translate(hx, hy); ctx.scale(hr / 10.5 * 1.02, hr / 10.5 * 1.02); drawHair(LK.hair || 'hair_short', 0, 10.5, d); ctx.restore(); }
   // arms and gun, from the shoulder (same point the bullets come from)
   ctx.save(); ctx.translate(0, -4); ctx.rotate(armAngle(e)); if (d < 0) ctx.scale(1, -1);
+  if (e.kick > 0) { ctx.translate(-2.4 * e.kick, 0); ctx.rotate(-.07 * e.kick); }   // recoil kick
+  const RK = e.reload > 0 && e.reloadMax ? clamp(1 - e.reload / e.reloadMax, 0, 1) : -1;   // reload progress
   ctx.fillStyle = shirtD; rrPath(-1, .8, 12, 3.8, 1.9); ctx.fill(); ctx.stroke();   // far arm
   const GS = .86;   // guns a little smaller than on the cartoon soldier, to match the body
   if (isDual(e)) { ctx.save(); ctx.translate(-3, 6); ctx.scale(GS, GS); ctx.globalAlpha *= .92; drawGun(e.wi, e.skin); ctx.restore(); }
@@ -4752,7 +4781,13 @@ function drawSoldierReal(e) {
   ctx.fillStyle = tone(shirt, -.08); rrPath(3.8, -1.6, 5.6, 3.8, 1.8); ctx.fill(); ctx.stroke();   // forearm
   ctx.fillStyle = hurt ? '#ddd' : '#2a2c30'; rrPath(3, -2.2, 2.4, 4.8, 1); ctx.fill();   // elbow pad
   ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(9.4, .9, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  { const L0 = WEAPONS[e.wi].len || 24; if (L0 > 20 && !isDual(e)) { ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(Math.min(17, L0 * .62 * GS), 1.1, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } }
+  { const L0 = WEAPONS[e.wi].len || 24; if (L0 > 20 && !isDual(e)) {
+      let hx2 = Math.min(17, L0 * .62 * GS), hy2 = 1.1;
+      if (RK >= 0) {   // support hand drops to the magazine well, pulls the old mag, pushes a new one in
+        const sk = Math.sin(Math.PI * RK); hx2 += (L0 * .3 * GS - hx2) * sk; hy2 += 6 * sk;
+        if (RK > .3 && RK < .78) { ctx.fillStyle = '#2b2d31'; rrPath(hx2 - 1.6, hy2 - 1, 3.2, 6, .8); ctx.fill(); ctx.stroke(); }
+      }
+      ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(hx2, hy2, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } }
   if ((e.flash || 0) > 0) {
     const L = ((WEAPONS[e.wi].len || 24) + 4) * GS, sc = .85 + Math.random() * .4, rot = Math.random() * .6;
     ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#b36b00'; ctx.lineWidth = .8; ctx.beginPath();
@@ -4993,6 +5028,7 @@ function render() {
   drawGuns();
   drawGrenades();
   drawFlags();
+  drawCorpses();
   for (const e of ents) drawEnt(e);
   drawGunPrompt();
   drawDmgNums(0);
@@ -7882,6 +7918,7 @@ function syncStoryHub() {   // progress tiles and the next few levels on the Sto
 function continueStory() { startStory(unlocked); }
 
 function startLevel(i, skipCut, retry) {
+  CORPSES.length = 0;
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   WEEKLY = weeklyNext ? weeklyInfo() : retry ? WEEKLY : null; weeklyNext = false;
   if (!skipCut) { const cid = i === 0 ? 'prologue' : i === 9 ? 'lanka' : i === 19 ? 'asura' : null; if (cid && !PROG.seen[cid]) { PROG.seen[cid] = 1; saveProg(); playCutscene(cid, () => startLevel(i, true)); return; } }

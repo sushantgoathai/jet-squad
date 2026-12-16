@@ -399,3 +399,4 @@ Added today:
 - `npm audit`: 0 known vulnerabilities (ws 8.23.2).
 
 Known limits: unlocked guns, coins and crates are kept on the device, so a modified game could use locked guns online (the server checks that a gun is in your loadout, not that you unlocked it). The Android app allows plain `ws://` so LAN servers keep working.
+- **Soldier animation (realistic style):** a soldier who is killed falls to the ground away from the shooter, lies there for a moment and fades (cartoon style keeps the old puff). Arms kick back with every shot. When reloading, the support hand drops to the magazine well and swaps the magazine.
