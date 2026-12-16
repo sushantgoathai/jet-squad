@@ -426,3 +426,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Settings in sections:** Look & display, Touch controls and Sound are now separate titled cards, each with its own grid (two columns side by side on wide screens, stacked on phones), then the save code.
 - **Guards at ease:** unaware story guards hold their rifles low, pointed at the ground; when they notice you they raise them.
 - **Stealth hint:** the first time you get near a guard who hasn't seen you, a one-time tip explains crouch + knife from behind (shown once per device, never over another message).
+- **Store layout:** the Gold tab has a row of four fair-play tiles under the packs (Gold buys looks only, guns come from earned crates, crates are earned, coins every match). The Plus tab shows the Plus card next to a Free vs Plus table (ads are marked "none yet; planned").
