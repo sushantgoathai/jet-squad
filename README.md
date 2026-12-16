@@ -459,3 +459,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
 - **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
 - **Controls on the pause card:** on a computer the pause card shows a 2 × 6 grid of keys (move, jet, crouch, aim, reload, switch, knife, grenade, mine, pick up, scope, scores). Phones don't show it; they use the on-screen buttons.
+- **Step dust and training tip:** running soldiers kick up a little dust with each step on natural ground (off in Low graphics), and the Training knife step now says that a stab from behind is a silent takedown.

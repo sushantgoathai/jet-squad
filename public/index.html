@@ -2918,7 +2918,7 @@ const MODES = {
       ['Reload your gun.', T ? 'Tap the reload button' : 'Press R', s => player.reload > 0],
       ['Swap weapons.', T ? 'Tap the swap button' : 'Press Q or use the mouse wheel', s => player.wi !== s.w0],
       ['Throw a grenade.', T ? 'Tap the grenade button at the bottom' : 'Press G or right-click', s => s.booms >= 1],
-      ['Knife a dummy up close.', T ? 'Get close and tap the knife button' : 'Get close and press F', s => s.meleeHit],
+      ['Knife a dummy up close.', T ? 'Get close and tap the knife button. From behind, one stab is a silent takedown' : 'Get close and press F. From behind, one stab is a silent takedown', s => s.meleeHit],
       ['Crouch for a steady shot.', T ? 'Tap the crouch button next to Jump' : 'Hold S', s => player.crouch],
       ['You are hurt. Grab the health pack.', 'Walk over the red cross', s => player.hp > 60]
     ]; },
@@ -4307,7 +4307,7 @@ function update(dt) {
     if (e.landT > 0) e.landT -= dt;
     if (e.onGround && Math.abs(e.vx) > 60 && !e.crouch && !e.isBoss && !e.obj) {   // footsteps: soft, only for soldiers near you; crouch-walking is silent
       e.stepT = (e.stepT || 0) - dt;
-      if (e.stepT <= 0) { e.stepT = .29; if (e === player || (player && Math.hypot(e.x - player.x, e.y - player.y) < 650)) sfx('step', e.x, e.y); }
+      if (e.stepT <= 0) { e.stepT = .29; if (e === player || (player && Math.hypot(e.x - player.x, e.y - player.y) < 650)) { sfx('step', e.x, e.y); if (!LOWGFX && TERR) addPart(e.x + 12 - Math.sign(e.vx) * 6, e.y + 43, -Math.sign(e.vx) * rnd(20, 50), rnd(-40, -15), rnd(.3, .5), 'rgba(170,155,130,.35)', rnd(3, 5), -10, 'dust'); } }   // a little dust kicked up by each step
     } else e.stepT = .08;
     e.x = clamp(e.x, 0, WORLD_W - e.w); e.y = clamp(e.y, 0, WORLD_H - e.h);
     if (!e.isBoss) for (const hz of HAZ) if (overlap(e, hz)) { e.hp -= 45 * dt; if (e.hp <= 0) die(e, null); break; }
