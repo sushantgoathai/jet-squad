@@ -367,6 +367,8 @@ body.touch:not(.standalone) #installTip{display:block}
 .home{grid-template-columns:minmax(200px,270px) 1fr minmax(170px,250px)}
 @media (max-width:620px){.home{grid-template-columns:1fr 1fr}.home .hLeft{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1100px) and (min-height:640px){.home .hLeft .tile{min-height:84px;font-size:14px}.home .hLeft .tile svg.ic{width:32px;height:32px}}
+.qbOpts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.qbOpts span{min-width:54px;font-weight:600}
+.qbOpts button{appearance:none;cursor:pointer;min-width:30px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--text);font:700 12px var(--f-display,system-ui)}.qbOpts button.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
 </style>
 </head>
 <body>
@@ -434,6 +436,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
           <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option></select>
+          <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -609,6 +612,12 @@ const nav = typeof navigator !== 'undefined' ? navigator : {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 let WORLD_W = 2400, WORLD_H = 1300;
+// quick battle options: how many bots, and the kill target
+const QB_BOTS = [['arjun', '#ff5b5b'], ['karan', '#7ed957'], ['bheem', '#c77dff'], ['ekalivya', '#ffd23f'], ['nakul', '#4dc9ff'], ['sahdev', '#ff9a3d'], ['abhimanyu', '#e8e8e8']];
+const QB_COUNTS = [2, 3, 4, 6, 7], QB_KILLS = [10, 15, 25];
+function setQB(kind, v) { v = +v; if (kind === 'bots' && QB_COUNTS.includes(v)) SET.qbBots = v; if (kind === 'kills' && QB_KILLS.includes(v)) SET.qbKills = v; saveSettings(); syncQB(); sfx('click'); }
+function syncQB() {
+  { const q = document.querySelector && document.querySelector('[aria-label="Quick battle"] .ms'); if (q) q.textContent = 'Offline against ' + (SET.qbBots || 4) + ' bots · first to ' + (SET.qbKills || 15) + ' kills'; } for (const b of document.querySelectorAll ? document.querySelectorAll('.qbOpts button') : []) { const [k, v] = b.getAttribute('data-act').split(':')[1].split('|'); b.classList.toggle('on', +v === (k === 'bots' ? (SET.qbBots || 4) : (SET.qbKills || 15))); } }
 let KILL_LIMIT = 15;   // online rooms can change these (match length)
 
 // ---------- Device / layout ----------
@@ -794,11 +803,9 @@ function startGame(diff) {
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
-  roundT = 0; streakBanner.t = 0; modeName = 'Quick battle · ' + ARENAS[curArena].name; KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
+  roundT = 0; streakBanner.t = 0; modeName = 'Quick battle · ' + ARENAS[curArena].name; KILL_LIMIT = QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
-  ents = [player,
-    mkEnt('arjun', '#ff5b5b', true), mkEnt('karan', '#7ed957', true),
-    mkEnt('bheem', '#c77dff', true), mkEnt('ekalivya', '#ffd23f', true)];
+  ents = [player].concat(QB_BOTS.slice(0, QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
   player.loadout = myLoadout();
   ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
   pickups = arenaPickups();
@@ -847,6 +854,7 @@ function showMenu(kind, text) {
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
   if (kind === 'main') { syncHome(); syncStoreBadge(); }
   if (kind === 'storyHub') syncStoryHub();
+  if (kind === 'mpHub') syncQB();
   syncCrateWon(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
@@ -958,7 +966,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
   crateDone: () => crateDone(), betaToggle: k => betaToggle(k), loSlot: k => { LO_SLOT = (k | 0) ? 1 : 0; buildLoadout(); },

@@ -406,3 +406,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - The small portraits (HUD, home screen, profile chip) now show the realistic soldier too.
 - **Footsteps:** soldiers walking near you make soft footsteps; crouch-walking is silent, so you can sneak up on someone.
 - **Home menu** is now a 2 × 3 grid of square tiles (Character, Weapons, Armory, Maps, Store, Profile) instead of one long line; 3 × 2 on narrow screens.
+- **Quick battle options:** on the Multiplayer screen, choose how many bots (2, 3, 4, 6 or 7) and the kill target (10, 15 or 25). Your choice is remembered.
