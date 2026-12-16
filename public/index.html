@@ -863,6 +863,7 @@ function startGame(diff) {
   ents = [player].concat(QB_BOTS.slice(0, QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
   player.loadout = myLoadout();
   ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
+  if (!online) placeDrums();
   pickups = arenaPickups();
   cam.x = player.x - 400; cam.y = player.y - 300;
   state = 'play'; menuKind = ''; menu.style.display = 'none'; cv.style.cursor = isTouch ? 'default' : 'none';
@@ -2892,6 +2893,22 @@ function getArenaMap(id) {
   if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, Object.assign({online: true}, A.opts)); m.spawns = buildTerrain(m).spawns; m.arena = id; ARENA_CACHE[id] = m; }
   return (ARENA_MAP = ARENA_CACHE[id]);
 }
+// offline arenas: three or four red fuel drums on open ground between spawn points (never online, where the map must match for everyone)
+function placeDrums() {
+  if (!spawns || spawns.length < 4 || P.some(q => q.barrel)) return;
+  const sp = spawns.slice().sort((a, b) => a.x - b.x), want = Math.min(4, Math.max(3, Math.round(WORLD_W / 2200)));
+  const free = (x, y, w, h) => { for (let k = 0; k <= 4; k++) for (let j = 0; j <= 4; j++) if (solidAt(x + w * k / 4, y + h * j / 4)) return false; return true; };
+  let made = 0;
+  for (let k = 0; k < want * 3 && made < want; k++) {
+    const x = Math.round(WORLD_W * ((k % want) + .5 + (k >= want ? (k >= 2 * want ? -.22 : .22) : 0)) / want);
+    if (P.some(q => q.barrel && Math.abs(q.x - x) < 500)) continue;
+    const near = sp.reduce((best, q) => Math.abs(q.x - x) < Math.abs(best.x - x) ? q : best, sp[0]); if (Math.abs(near.x - x) > 160) continue;
+    let gy = -1;
+    for (let y = near.y; y < near.y + 260; y += 2) if (solidAt(x + 13, y)) { gy = y; break; }
+    if (gy < 0 || !free(x, gy - 37, 26, 35) || !solidAt(x + 3, gy + 3) || !solidAt(x + 23, gy + 3)) continue;
+    P.push({x, y: gy - 36, w: 26, h: 36, c: 'steel', crate: true, barrel: true, hp: 30}); made++;
+  }
+}
 function arenaPickups() {
   const st = Math.max(2, Math.floor(spawns.length / (WORLD_W / 420)));
   return spawns.filter((_, j) => j % st === 0).map((s, j) => ({x: s.x + 12, y: s.y + 28, type: j % 2 ? 'ammo' : 'health', cd: 0})).concat((ARENA_MAP && ARENA_MAP.extraPickups || []).map(p => Object.assign({}, p)));
@@ -2958,10 +2975,12 @@ function drawFlags() {
 // ====================== Map features: jump pads, breakable crates, moving platforms ======================
 let PADS = [];
 function crateAt(x, y) { for (const p of P) if (p.crate && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) return p; return null; }
-function hitCrate(c, dmg) {
-  c.hp -= dmg; sparks(c.x + c.w / 2, c.y + c.h / 2, '#c9942b', 4);
+function hitCrate(c, dmg, owner) {
+  c.hp -= dmg; sparks(c.x + c.w / 2, c.y + c.h / 2, c.barrel ? '#ffcf6b' : '#c9942b', 4);
+  if (c.barrel && c.hp > 0 && c.hp < 20) c.leak = 1;   // a hurt drum starts to burn
   if (c.hp > 0) return;
   const i = P.indexOf(c); if (i >= 0) P.splice(i, 1);
+  if (c.barrel) { explode({x: c.x + c.w / 2, y: c.y + c.h * .55, owner: owner || null, radius: 110, dmg: 90}); return; }
   sfx('crate', c.x, c.y);
   for (let k = 0; k < 14; k++) addPart(c.x + c.w / 2, c.y + c.h / 2, rnd(-260, 260), rnd(-320, 60), rnd(.5, .9), k % 2 ? '#8a6a3e' : '#c9942b', rnd(3, 6), 900);
   const r = Math.random(), type = r < .4 ? 'health' : r < .75 ? 'ammo' : 'nade';
@@ -3001,6 +3020,18 @@ function updatePads() {
   }
 }
 function drawCrate(p) {
+  if (p.barrel) {   // red fuel drum with hazard band and rims
+    const x = p.x, y = p.y, w = p.w, h = p.h;
+    ctx.fillStyle = '#a8231c'; ctx.fillRect(x, y + 2, w, h - 4);
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x + 4, y + 3, 4, h - 6);
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(x + w - 6, y + 3, 5, h - 6);
+    ctx.fillStyle = '#5c120e'; for (const ry of [y, y + h * .34, y + h * .66 - 2, y + h - 3]) ctx.fillRect(x - 1, ry, w + 2, 3);
+    ctx.fillStyle = '#f2c230'; ctx.fillRect(x + 2, y + h * .42, w - 4, 7);
+    ctx.fillStyle = '#1b1b1b'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + 3 + k * 6, y + h * .42 + 7); ctx.lineTo(x + 6 + k * 6, y + h * .42); ctx.lineTo(x + 8 + k * 6, y + h * .42); ctx.lineTo(x + 5 + k * 6, y + h * .42 + 7); ctx.fill(); }
+    ctx.strokeStyle = '#2a0907'; ctx.lineWidth = 1.5; ctx.strokeRect(x + .75, y + 2, w - 1.5, h - 4);
+    if (p.leak && !LOWGFX && Math.random() < .25) addPart(x + w / 2 + rnd(-4, 4), y, rnd(-12, 12), rnd(-90, -50), rnd(.4, .8), Math.random() < .5 ? '#ff9a3c' : 'rgba(70,68,74,.4)', rnd(3, 6), -30, Math.random() < .5 ? 'glow' : 'smoke');
+    return;
+  }
   ctx.fillStyle = '#8a6a3e'; ctx.fillRect(p.x, p.y, p.w, p.h);
   ctx.strokeStyle = '#4e3a1f'; ctx.lineWidth = 3; ctx.strokeRect(p.x + 1.5, p.y + 1.5, p.w - 3, p.h - 3);
   ctx.beginPath(); ctx.moveTo(p.x + 3, p.y + 3); ctx.lineTo(p.x + p.w - 3, p.y + p.h - 3); ctx.moveTo(p.x + p.w - 3, p.y + 3); ctx.lineTo(p.x + 3, p.y + p.h - 3); ctx.stroke();
@@ -3567,7 +3598,7 @@ function explode(g) {
   if (g.type === 'prox') { g.radius = 120; g.dmg = 85; }
   const R = g.radius || NADE.radius, DMG = g.dmg || NADE.dmg; sfx('boom', g.x, g.y);
   if (SPECIAL && g.owner === player) SPECIAL.booms = (SPECIAL.booms || 0) + 1;
-  for (const p of P.slice()) if (p.crate && Math.hypot(p.x + p.w / 2 - g.x, p.y + p.h / 2 - g.y) < R + 30) hitCrate(p, 80);
+  for (const p of P.slice()) if (p.crate && Math.hypot(p.x + p.w / 2 - g.x, p.y + p.h / 2 - g.y) < R + 30) hitCrate(p, p.barrel ? 99 : 80, g.owner);
   for (const e of ents) {
     if (e.dead || e.remote) continue;
     if (e.isBoss && g.owner !== player) continue;
@@ -4197,7 +4228,7 @@ function update(dt) {
       if (b.rocket && ents.some(e => e !== b.owner && !e.dead && !((storyMode || online) && sameTeam(b.owner, e)) && !(e.isBoss && b.owner !== player) && b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h)) { rocketBoom(b); gone = true; break; }
       if (solidAt(b.x, b.y)) { if (b.rocket) { rocketBoom(b); gone = true; break; }
         if (b.saw && b.bounces > 0) { b.bounces--; const sx = solidAt(b.x - b.vx * dt / n, b.y), sy = solidAt(b.x, b.y - b.vy * dt / n); b.x -= b.vx * dt / n; b.y -= b.vy * dt / n; if (sy || !sx) b.vy = -b.vy * .85; if (sx || !sy) b.vx = -b.vx * .85; sfx('tink', b.x, b.y); sparks(b.x, b.y, '#e6ebf5', 6); continue; }
-        if (b.flame) { gone = true; break; } const cr = crateAt(b.x, b.y); if (cr) hitCrate(cr, b.dmg); gone = true; sparks(b.x, b.y, '#ffd27a', 5); if (TERR && !LOWGFX) { addPart(b.x, b.y, -b.vx * .02, -b.vy * .02 - 20, .45, 'rgba(190,175,150,.5)', 3, -10, 'dust'); if (GFX_HI) for (let k = 0; k < 3; k++) addPart(b.x, b.y, -b.vx * .08 + rnd(-90, 90), -b.vy * .08 - rnd(60, 160), rnd(.4, .7), '#6b5a46', rnd(1.5, 2.5), 900, 'chip'); } if (TERR) for (let k = 0; k < 2; k++) addPart(b.x, b.y, -b.vx * .04 + rnd(-40, 40), -b.vy * .04 - rnd(20, 60), rnd(.35, .6), 'rgba(170,150,125,.55)', rnd(3, 5), -30, 'smoke'); break; }
+        if (b.flame) { gone = true; break; } const cr = crateAt(b.x, b.y); if (cr) hitCrate(cr, b.dmg, b.owner); gone = true; sparks(b.x, b.y, '#ffd27a', 5); if (TERR && !LOWGFX) { addPart(b.x, b.y, -b.vx * .02, -b.vy * .02 - 20, .45, 'rgba(190,175,150,.5)', 3, -10, 'dust'); if (GFX_HI) for (let k = 0; k < 3; k++) addPart(b.x, b.y, -b.vx * .08 + rnd(-90, 90), -b.vy * .08 - rnd(60, 160), rnd(.4, .7), '#6b5a46', rnd(1.5, 2.5), 900, 'chip'); } if (TERR) for (let k = 0; k < 2; k++) addPart(b.x, b.y, -b.vx * .04 + rnd(-40, 40), -b.vy * .04 - rnd(20, 60), rnd(.35, .6), 'rgba(170,150,125,.55)', rnd(3, 5), -30, 'smoke'); break; }
       for (const e of ents) {
         if (e === b.owner || e.dead) continue;
         if (online && e !== player && !e.netBot) continue; // online: each device detects hits on what it runs (you, and the host's bots)
@@ -6904,9 +6935,12 @@ function genTerrain(themeKey, seed, w, h, opts) {
     if (hazards.some(z => x > z.x - 80 && x < z.x + z.w + 80) || mesas.some(m2 => Math.abs(x - m2[0]) < m2[2] / 2 + 60) || pads.some(p => x - p.x < 950)) continue;
     pads.push({x: Math.round(x), y: Math.round(gY(x))}); deco.push({t: 'jumppad', x: Math.round(x), y: Math.round(gY(x)), s: 1, front: true});
   }
+  let nCrate = 0;
   if (!opts.online) for (let x = 400 + r() * 300; x < w - 300; x += 600 + r() * 600) {
     if (hazards.some(z => x > z.x - 60 && x < z.x + z.w + 60) || pads.some(p => Math.abs(p.x - x) < 120) || mesas.some(m2 => Math.abs(x - m2[0]) < m2[2] / 2 + 40)) continue;
-    const gy0 = Math.min(gY(x - 22), gY(x + 22)); plats.push({x: Math.round(x - 22), y: Math.round(gy0 - 44), w: 44, h: 44, c: 'wood', crate: true, hp: 60});
+    const gy0 = Math.min(gY(x - 22), gY(x + 22));
+    if ((++nCrate) % 3 === 2) { const gb = Math.min(gY(x - 13), gY(x + 13)); plats.push({x: Math.round(x - 13), y: Math.round(gb - 36), w: 26, h: 36, c: 'steel', crate: true, barrel: true, hp: 30}); }   // red fuel drum: shoot it and it explodes
+    else plats.push({x: Math.round(x - 22), y: Math.round(gy0 - 44), w: 44, h: 44, c: 'wood', crate: true, hp: 60});
   }
   if (!opts.online) for (let k = 0; k < 10; k++) {   // candidate spots for floating movers; buildTerrain keeps the clear ones
     const bx = w * (.12 + .76 * r()), y = Math.round(minGround - 280 - r() * 260);
