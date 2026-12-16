@@ -95,15 +95,7 @@ svg.bIc{position:absolute;top:14px;right:16px;width:clamp(40px,8vh,64px);height:
 .mt{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .ms{color:var(--muted);font-size:13px;margin-top:4px}
 .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mrow > *{min-width:0}
-#menu .btn,#rotate .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}
-#menu .btn:hover{filter:brightness(1.06)}
-#rotate .btn:focus-visible,#menu .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#menu .btn:active{transform:translateY(1px) scale(.99)}
-#menu .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.22);box-shadow:none}
-#menu .btn.ghost:hover{border-color:var(--saffron);color:var(--saffron)}
-#menu .btn.grow{flex:1}
-#menu .btn:focus-visible,#menu input:focus-visible,.seg button:focus-visible,.lv:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+.mrow > *{min-width:0}#menu .btn,#rotate .btn,#crateOv .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}#menu .btn:hover,#crateOv .btn:hover{filter:brightness(1.06)}#rotate .btn:focus-visible,#menu .btn:focus-visible,#crateOv .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}#menu .btn:active,#crateOv .btn:active{transform:translateY(1px) scale(.99)}#menu .btn.ghost,#crateOv .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.22);box-shadow:none}#menu .btn.ghost:hover,#crateOv .btn.ghost:hover{border-color:var(--saffron);color:var(--saffron)}#menu .btn.grow,#crateOv .btn.grow{flex:1}#menu .btn:focus-visible,#menu input:focus-visible,.seg button:focus-visible,.lv:focus-visible,#crateOv .btn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
 .seg button{appearance:none;border:0;cursor:pointer;border-radius:9px;min-height:40px;font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--steel)}
 .seg button:hover{background:#34416a}
@@ -256,8 +248,7 @@ body.touch:not(.standalone) #installTip{display:block}
   .chips span{font-size:12px;padding:2px 9px}
   .modes{gap:7px}
   .mode{padding:8px 12px;gap:6px;border-radius:12px}
-  .mt{font-size:17px}.ms{font-size:11px;margin-top:2px}
-  #menu .btn{min-height:38px;padding:6px 14px;font-size:15px}
+  .mt{font-size:17px}.ms{font-size:11px;margin-top:2px}#menu .btn,#crateOv .btn{min-height:38px;padding:6px 14px;font-size:15px}
   .seg button{min-height:34px;font-size:14px}.seg button .d{display:none}
   #menu input,#menu select{min-height:38px;padding:6px 10px;font-size:14px}
   #lvGrid{max-height:52vh;margin:8px 0}
@@ -279,6 +270,9 @@ body.touch:not(.standalone) #installTip{display:block}
 #txt{font-size:17px;line-height:1.4;min-height:2.8em}
 #nextBtn{display:block;margin:8px 0 0 auto;background:#ffb347;color:#1b1f2b;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer;min-height:40px}
 /* store, crates, Plus */
+.crWon{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px auto;padding:8px 14px;border-radius:12px;background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.45);font-weight:700}.crWon img{width:56px;height:auto}.crWon[hidden]{display:none}
+#crateOv .crItem .btn{padding:4px 10px;font-size:12px;min-height:0;letter-spacing:.04em}
+
 .tile .badge{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--saffron);color:#1b1206;font:800 12px/20px var(--f-display,system-ui);text-align:center;padding:0 6px}
 .linkBtn{appearance:none;background:none;border:0;padding:0;color:var(--saffron);font:inherit;text-decoration:underline;cursor:pointer}
 .loGun.locked{opacity:.45;filter:grayscale(.85);cursor:not-allowed}
@@ -304,6 +298,7 @@ body.touch:not(.standalone) #installTip{display:block}
 #storeBody .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
 @keyframes crPop{from{transform:scale(.4) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.crItem{animation:none}}
+@media (max-height:480px){#crateCv{height:30vh;width:auto;max-height:none}.crItem{width:112px;padding:6px;gap:2px}.crItem img{width:84px;height:32px}.crItem .big{font-size:22px;line-height:32px}.crStage{gap:4px}#crateHint{font-size:13px}#crateOv .btn#crateDone{min-height:36px;padding:6px 18px}}
 </style>
 </head>
 <body>
@@ -398,6 +393,7 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
     </div>
     <div id="offOver" style="display:none" class="pz">
+      <div class="crWon" hidden></div>
       <div class="mrow"><button class="btn" id="againBtn" data-act="startGame:normal">↻ Play again</button><button class="btn ghost" data-act="openMpHub">Multiplayer menu</button><button class="btn ghost" data-act="goHome">Home</button></div>
     </div>
     <div id="levels" style="display:none">
@@ -406,6 +402,7 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="mrow"><button class="btn ghost" data-act="openStoryHub">◀ Back</button></div>
     </div>
     <div id="overBtns" style="display:none" class="pz">
+      <div class="crWon" hidden></div>
       <div id="matchBoard"></div>
       <p>Next round starts in a few seconds…</p>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">Leave match</button></div>
@@ -443,6 +440,7 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="results" style="display:none" class="pz rpanel">
       <div><div class="eyebrow">Mission report</div><h2 id="rTitle">Level</h2></div>
+      <div class="crWon" hidden></div>
       <div class="rstars" id="rStars"></div>
       <div class="pstats rstats" id="rStats"></div>
       <p class="rnext" id="rNext"></p>
@@ -762,6 +760,7 @@ function showMenu(kind, text) {
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
   if (kind === 'main') { syncHome(); syncStoreBadge(); }
+  syncCrateWon(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
   if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
@@ -874,7 +873,8 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
-  crateDone: () => crateDone(), betaToggle: k => betaToggle(k)
+  crateDone: () => crateDone(), betaToggle: k => betaToggle(k),
+  crateEquip: w => { const wi = w | 0; if (!gunUnlocked(wi)) return; loPick('0|' + wi); sfx('weapon'); const b = document.querySelector('[data-act="crateEquip:' + wi + '"]'); if (b) { b.textContent = 'Equipped ✓'; b.disabled = true; b.classList.add('ghost'); } }
 });
 let hoverEl = null, hoverT = 0;
 if (document.addEventListener) document.addEventListener('pointerover', e => {
@@ -2121,7 +2121,7 @@ function crateTap() {
   else if (CR.phase === 'open') while (CR.shown < CR.items.length) crateReveal();
 }
 function crateItemHtml(o) {
-  if (o.t === 'gun') { const r = RARITY[gunRar(o.wi)]; return '<div class="crItem" style="--rar:' + r[2] + '"><img alt="" src="' + gunPic(o.wi) + '"><em>New gun · ' + r[1] + '</em><b>' + esc(WEAPONS[o.wi].name) + '</b></div>'; }
+  if (o.t === 'gun') { const r = RARITY[gunRar(o.wi)], on = LOADOUT.includes(o.wi); return '<div class="crItem" style="--rar:' + r[2] + '"><img alt="" src="' + gunPic(o.wi) + '"><em>New gun · ' + r[1] + '</em><b>' + esc(WEAPONS[o.wi].name) + '</b><button class="btn' + (on ? ' ghost" disabled>Equipped ✓' : '" data-act="crateEquip:' + o.wi + '">Equip') + '</button></div>'; }
   if (o.t === 'parts') { const r = RARITY[gunRar(o.wi)]; return '<div class="crItem" style="--rar:' + r[2] + '"><img alt="" src="' + gunPic(o.wi) + '"><em>Gun parts</em><b>⚙ +' + o.n + ' ' + esc(WEAPONS[o.wi].name) + '</b></div>'; }
   if (o.t === 'look') { const it = shopItem(o.id), r = it ? rarityOf(it) : RARITY[0]; let pic = ''; try { pic = lookPic(it); } catch (e) {} return '<div class="crItem" style="--rar:' + r[2] + '">' + (pic ? '<img alt="" src="' + pic + '">' : '<span class="big">🎖</span>') + '<em>Soldier item</em><b>' + esc(it ? it.name : o.id) + '</b></div>'; }
   return '<div class="crItem" style="--rar:#ffd23f"><span class="big">🪙</span><em>Coins</em><b>+' + o.n + '</b></div>';
@@ -2152,6 +2152,7 @@ function crateFrame() {
 function crateDone() {
   const ov = document.getElementById('crateOv'); if (ov) ov.hidden = true; CR = null;
   if (menuKind === 'store') buildStore(); else if (menuKind === 'armory') buildArmory();
+  if (menuKind !== 'store') { RECENT_CRATES.length = 0; syncCrateWon(menuKind); }
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => { const ov = document.getElementById('crateOv'); if (ov && !ov.hidden && e.target && (e.target.id === 'crateCv' || e.target === ov || (e.target.closest && e.target.closest('.crStage') && !e.target.closest('button')))) crateTap(); });
 // ====================== Crates (earned only: never sold for real money), guns, parts ======================
@@ -2186,7 +2187,7 @@ function rollCrate(k) {
     if (n === 0 && (C.sure || (PROG.crateMeta.pity | 0) >= PITY_AT - 1) && lockedGuns().length) t = 'gun';
     if (t === 'gun') { const wi = rollGun(C); if (wi != null && !out.some(o => o.t === 'gun' && o.wi === wi)) { out.push({t: 'gun', wi}); gotGun = true; continue; } t = 'parts'; }
     if (t === 'look') { const L = SHOP.filter(it => !PROG.owned[it.id] && !it.unlock && (it.price | 0) > 0 && !out.some(o => o.id === it.id)); if (L.length) { out.push({t: 'look', id: L[Math.floor(Math.random() * L.length)].id}); continue; } t = 'coins'; }
-    if (t === 'parts') { out.push(rollParts(C)); continue; }
+    if (t === 'parts') { const r = rollParts(C), same = r.t === 'parts' && out.find(o => o.t === 'parts' && o.wi === r.wi); if (same) same.n += r.n; else out.push(r); continue; }
     out.push({t: 'coins', n: rndI(C.coins[0], C.coins[1])});
   }
   PROG.crateMeta.pity = gotGun ? 0 : (PROG.crateMeta.pity | 0) + 1;
@@ -2198,13 +2199,26 @@ function applyCrateItem(o) {
   else if (o.t === 'look') PROG.owned[o.id] = 1;
   else PROG.coins = Math.min(1e7, PROG.coins + (o.n | 0));
 }
+const RECENT_CRATES = [];   // crates earned in the match that just ended, shown on the result screen
 function grantCrate(k, why) {
   if (!CRATES[k]) return; PROG.crates[k] = Math.min(999, (PROG.crates[k] | 0) + 1); saveProg();
+  RECENT_CRATES.push({k, at: performance.now()}); if (RECENT_CRATES.length > 6) RECENT_CRATES.shift();
   celebrate((k === 'l' ? 'LEGENDARY' : k === 'e' ? 'ELITE' : 'SUPPLY') + ' CRATE EARNED', (why ? why + ' · ' : '') + 'open it in the Store'); syncStoreBadge();
 }
 function winCrate() {   // a crate for a win, up to three a day
   const d = todayKey(); if (PROG.crateMeta.day !== d) { PROG.crateMeta.day = d; PROG.crateMeta.wins = 0; }
   if ((PROG.crateMeta.wins | 0) >= 3) return; PROG.crateMeta.wins++; grantCrate('s', 'You won');
+}
+function syncCrateWon(kind) {
+  const now = performance.now(), got = RECENT_CRATES.filter(c => now - c.at < 20000), els = document.querySelectorAll ? document.querySelectorAll('.crWon') : [];
+  for (const el of els) {
+    if (!got.length || !['offOver', 'over', 'results'].includes(kind)) { el.hidden = true; continue; }
+    const cnt = {}; for (const c of got) cnt[c.k] = (cnt[c.k] || 0) + 1;
+    const best = ['l', 'e', 's'].find(k => cnt[k] && (PROG.crates[k] | 0) > 0);
+    el.innerHTML = '<img alt="" src="' + cratePic(got[got.length - 1].k) + '"><span>' + Object.keys(cnt).map(k => (cnt[k] > 1 ? cnt[k] + '× ' : '') + CRATES[k].name).join(' + ') + ' earned</span>' +
+      (best && kind !== 'over' ? '<button class="btn" data-act="crateOpen:' + best + '">Open now</button>' : '<span class="shopnote">Open it in the Store</span>');
+    el.hidden = false;
+  }
 }
 function crateTotal() { return (PROG.crates.s | 0) + (PROG.crates.e | 0) + (PROG.crates.l | 0); }
 function syncStoreBadge() { const b = document.getElementById ? document.getElementById('storeBadge') : null; if (!b) return; const n = crateTotal() + (PROG.crateMeta.free !== todayKey() ? 1 : 0); b.textContent = n; b.hidden = !n; }
@@ -3157,7 +3171,7 @@ function buildLoadout() {
 }
 function loPick(arg) {
   const [slot, wi] = String(arg).split('|').map(v => v | 0); if (!WEAPONS[wi] || (slot !== 0 && slot !== 1) || !gunUnlocked(wi)) return;
-  LOADOUT[slot] = wi; if (LOADOUT[0] === LOADOUT[1]) LOADOUT[1 - slot] = LOADOUT_DEFAULT.find(v => v !== wi);
+  const prev = LOADOUT[slot]; LOADOUT[slot] = wi; if (LOADOUT[0] === LOADOUT[1]) LOADOUT[1 - slot] = prev !== wi && gunUnlocked(prev) ? prev : LOADOUT_DEFAULT.find(v => v !== wi);
   try { localStorage.setItem('js_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
   buildLoadout();
 }
