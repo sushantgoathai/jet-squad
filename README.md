@@ -403,3 +403,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Gameplay round 2:** holding the trigger on an automatic gun slowly widens your spread (short bursts stay accurate, it recovers in about half a second; crouching helps); picking up health, grenades or ammo shows what you got ("+40 HP", "+1 GRENADE", "AMMO FULL"); an enemy grenade landing near you gets a pulsing red warning ring, or a red arrow at the screen edge when it's off screen (hidden proximity mines stay hidden); bots no longer stand stacked on the same spot.
 - **Soldier variety:** bots now wear different gear: helmets (some with goggles pushed up), patrol caps, balaclavas, boonie hats, and vests in olive, tan, black and green, so a fight doesn't look like clones.
 - **Training** has a 9th step that teaches crouching.
+- The small portraits (HUD, home screen, profile chip) now show the realistic soldier too.

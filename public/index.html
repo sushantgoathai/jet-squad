@@ -4816,7 +4816,18 @@ function drawSoldierReal(e) {
   if (e.meleeT > 0) drawMeleeSwoosh(e);
 }
 // the doodle hero's face, for the HUD
+function drawRealAvatar(cx, cy, r, who) {   // head-and-shoulders portrait of the realistic soldier
+  const src = who || player; if (!src) return;
+  const e = Object.assign({}, src, {dir: 1, aim: -.25, noGun: true, onGround: true, vx: 0, thr: false, flash: 0, hurt: 0, reload: 0, crouch: false, kick: 0, victoryT: 0, meleeT: 0, landT: 0});
+  if (!e.look && src === player) e.look = myLook();
+  const k = r / 8.2;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-.5, 14);
+  try { drawSoldierReal(e); } catch (er) {}
+  ctx.restore();
+}
 function drawDoodleAvatar(cx, cy, r, who) {
+  if (SET.char !== 'cartoon' && SET.doodle) return drawRealAvatar(cx, cy, r, who);
   const e = who || player, O = '#1b1713', LK = (e && e.look) || {}, k = r / 10.5;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (LK.hair === 'hair_long') { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-11.5, 3, 3.4, 8, -.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
