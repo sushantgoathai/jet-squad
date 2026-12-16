@@ -7419,6 +7419,7 @@ function bossInput(b, dt) {
 // ---- zones: guards sleep until you get close, gates open when a zone is cleared ----
 // story guards stand watch and look around until they notice you: they see you in front of them
 // (closer when you crouch), hear your footsteps or gunfire, or get hit. A knife from behind stays silent.
+let STEALTH_HINT = (() => { try { return localStorage.getItem('js_hint_stealth') === '1'; } catch (e) { return false; } })();
 function guardIdle(e, dt) {
   e.lookT = (e.lookT === undefined ? rnd(1.5, 4) : e.lookT) - dt;
   if (e.lookT <= 0) { e.lookT = rnd(2.5, 5.5); e.aim = Math.cos(e.aim || 0) >= 0 ? Math.PI - .55 : .55; }   // rifle held low, pointed at the ground ahead
@@ -7438,6 +7439,10 @@ function updateZones(dt) {
   // wake guards: you are close, they were hit, or a neighbour woke up
   const live = ents.filter(e => e.isBot && !e.isBoss && !e.dead);
   for (const e of live) if (e.dormant && !player.dead && guardSpots(e)) { e.dormant = false; addFloatText(e.x + e.w / 2, e.y - 16, '!', '#ff5a4d'); }
+  if (!STEALTH_HINT && !player.dead && !(toast.t > 0) && live.some(e => e.dormant && Math.hypot(e.x - player.x, e.y - player.y) < 650)) {   // once per device: explain stealth
+    STEALTH_HINT = true; try { localStorage.setItem('js_hint_stealth', '1'); } catch (er) {}
+    showToast("THEY HAVEN'T SEEN YOU", 5, isTouch ? 'Crouch, sneak up behind a guard and tap the knife for a silent takedown' : 'Crouch (S), sneak up behind a guard and press F to knife them silently');
+  }
   for (const e of live) if (e.dormant && live.some(o => !o.dormant && o.zone === e.zone && Math.hypot(o.x - e.x, o.y - e.y) < 380)) e.dormant = false;
   // gates
   ZONES.forEach((z, zi) => {
