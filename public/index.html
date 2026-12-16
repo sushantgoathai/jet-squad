@@ -1708,6 +1708,7 @@ function sfx(name, x, y, extra, mine) {
     case 'kill': synth('triangle', 880, 880, .09, .22); synth('triangle', 1320, 1320, .14, .2, SND.ctx.currentTime + .08); break;
     case 'reload': { const T = Math.max(.6, +extra || 1.5); splay('magout', .45, 0, 0, jit(.04)); splay('magin', .55, 0, 0, jit(.04), now + T * .62); splay('bolt', .45, 0, 0, jit(.04), now + T * .88); break; }
     case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
+    case 'beat': synth('sine', 64, 44, .1, .42); synth('sine', 58, 40, .09, .28, SND.ctx.currentTime + .15); break;
     case 'whiz': noiseHit(.13, .2, 'bandpass', 5600 * jit(.15), 1700, 4, 0, 0, pan); break;
     case 'pin': splay('pin', .35 * v, pan, dist); break;
     case 'puff': splay('puff', .35, 0, 0, jit(.15)); break;
@@ -3318,6 +3319,7 @@ function regenHealth(e, dt) {
   if (e.dead || e.isBoss || e.dummy) return;
   e.calm = (e.calm || 0) + dt;
   const max = e.maxhp || 100;
+  if (e === player && e.hp < 30 && state === 'play') { e.beatT = (e.beatT || 0) - dt; if (e.beatT <= 0) { e.beatT = .45 + e.hp / 50; sfx('beat'); } }   // heartbeat when badly hurt, faster the lower you are
   if (e.calm > 4.5 && e.hp < max) e.hp = Math.min(max, e.hp + (e.isBot ? 4 : 7) * dt);
 }
 
