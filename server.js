@@ -189,7 +189,7 @@ const server = http.createServer((req, res) => {
   if (url.split('/').some(seg => seg.startsWith('.'))) { res.writeHead(404, secHeaders()); return res.end('Not found'); }
   const file = path.normalize(path.join(PUB, url));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403, secHeaders()); return res.end('Forbidden'); }
-  fs.readFile(file, (err, data) => {
+  readCached(file, (err, data) => {
     if (err) { res.writeHead(404, secHeaders()); return res.end('Not found'); }
     const ext = path.extname(file).toLowerCase(), h = {'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache'};
     if (ext === '.html') h['Content-Security-Policy'] = csp();
@@ -198,7 +198,20 @@ const server = http.createServer((req, res) => {
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
-server.headersTimeout = 15000; server.requestTimeout = 20000;
+server.headersTimeout = 15000; server.requestTimeout = 20000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 60;
+// small in-memory cache for the game's files, so a flood of page loads does not hit the disk every time
+const fileCache = new Map(), FILE_TTL = 30000, FILE_MAX = 4 * 1024 * 1024;
+function readCached(file, cb) {
+  const c = fileCache.get(file), now = Date.now();
+  if (c && now - c.t < FILE_TTL) return cb(c.err, c.data);
+  if (c) fileCache.delete(file);
+  if (fileCache.size >= 200) for (const [k, v] of fileCache) if (now - v.t >= FILE_TTL) fileCache.delete(k);
+  fs.readFile(file, (err, data) => {
+    if (!err && data.length <= FILE_MAX && fileCache.size < 200) fileCache.set(file, {t: now, err: null, data});
+    else if (err && fileCache.size < 200) fileCache.set(file, {t: now, err, data: null});   // remember misses too
+    cb(err, data);
+  });
+}
 const apiBuckets = new Map(), roomBuckets = new Map(), joinBuckets = new Map();
 const JOINS_PER_MIN = +process.env.JOINS_PER_MIN || 60;   // generous: many mobile players can share one address
 function apiBucket(ip) { let b = apiBuckets.get(ip); if (!b) { b = bucket(3, 10); apiBuckets.set(ip, b); } return b; }

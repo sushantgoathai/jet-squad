@@ -384,6 +384,13 @@ body.touch:not(.standalone) #installTip{display:block}
 .rwBar{display:block;width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.rwBar s{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffd66b)}
 @media (max-width:520px){.rwRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:420px){.rwT{padding:5px 4px}.rwT b{font-size:15px}.rwT i{font-size:14px}}
+/* pause: one card, stats in 2 rows of 4, buttons in an even row */
+#pauseBtns{background:rgba(10,14,24,.78);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;width:min(680px,100%);box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#pauseStats{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+#pauseStats>:first-child{grid-column:span 2}
+#pauseBtns .mrow{display:grid;grid-template-columns:1.2fr 1fr 1fr;width:100%}
+#pauseBtns .mrow .btn{width:100%;white-space:nowrap;padding-inline:10px;min-width:0}
+@media (max-width:520px){#pauseStats{grid-template-columns:repeat(2,minmax(0,1fr))}#pauseBtns .mrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3674,7 +3681,7 @@ function hit(e, dmg, owner, b) {
   if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
   if (e === player) shake = Math.min(10, shake + 3);
-  sparks(b.x, b.y, '#ff4d4d', 6);
+  if (SET.doodle && SET.char !== 'cartoon' && !e.isBoss) { const hd = b && b.head; sparks(b.x, b.y, '#9e1418', hd ? 12 : 7); sparks(b.x, b.y, '#d23a2c', hd ? 5 : 3); e.hurtHead = !!hd; } else sparks(b.x, b.y, '#ff4d4d', 6);
   if (e === player) buzz(15);
   if (e.hp <= 0) die(e, owner);
 }
@@ -4741,7 +4748,7 @@ function drawSoldierDoodle(e) {
 // magazine pouches, belt, cargo trousers with knee pads, tactical boots, gloves, helmets. Same size and
 // shoulder point as the cartoon one, so hit boxes, headshots and bullets line up exactly the same.
 function drawSoldierReal(e) {
-  const d = e.dir, hurt = (e.hurt || 0) > 0, O = '#14110e';
+  const d = e.dir, hurt = false, O = '#14110e';
   const LK = e.look || {}, OF = OUTFITS[LK.outfit];
   const shirt = hurt ? '#ffffff' : OF ? OF.s : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#9c9474', .68), shirtD = tone(shirt, -.2);
   const pants = hurt ? '#f2f2f2' : OF ? OF.p : mixHex(e.color.length === 7 ? e.color : '#7d6e52', '#6c6450', .7), pantsD = tone(pants, -.22);
@@ -4989,7 +4996,7 @@ function drawEnt(e) {
   ctx.save(); ctx.translate(cx, cy);
   if (!e.isBoss) {
     if (e.onGround && Math.abs(e.vx) > 30) ctx.translate(0, -Math.abs(Math.sin(time * 15 + e.x * .02)) * 1.3);   // running bob
-    if (e.hurt > 0) { ctx.translate(0, 22); ctx.rotate((e.hurtDir || -d) * .16 * clamp(e.hurt / .1, 0, 1)); ctx.translate(0, -22); }   // flinch away from the hit
+    if (e.hurt > 0) { ctx.translate(0, 22); ctx.rotate((e.hurtDir || -d) * (e.hurtHead ? .3 : .16) * clamp(e.hurt / .1, 0, 1)); ctx.translate(0, -22); }   // flinch away from the hit
   }
   if (e.sc) ctx.scale(e.sc, e.sc);
   if (e.victoryT > 0) ctx.translate(0, -Math.abs(Math.sin(time * 6)) * 7);

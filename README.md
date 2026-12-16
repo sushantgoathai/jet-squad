@@ -414,3 +414,6 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
 - **Lobby room cards:** open rooms show as cards with the map picture, mode, players and a full-width Join button.
 - **Rewards row on result screens:** after every match, round or story level you see 4 tiles: coins earned, XP earned with a level bar, kills this match, and new medals.
+- **Realistic hit reaction:** in realistic style a hit soldier keeps their colours (no white cartoon flash), flinches away from the shot (harder on a headshot) and throws a dark red mist.
+- **Pause screen:** one card with stats in two rows of four and an even row of buttons.
+- **Server:** the game's files are cached in memory for 30 seconds (bounded to 200 files), shorter keep-alive and a header count cap, so floods of page loads cost less.
