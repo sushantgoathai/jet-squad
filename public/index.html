@@ -2747,6 +2747,7 @@ const MODES = {
       ['Swap weapons.', T ? 'Tap the swap button' : 'Press Q or use the mouse wheel', s => player.wi !== s.w0],
       ['Throw a grenade.', T ? 'Tap the grenade button at the bottom' : 'Press G or right-click', s => s.booms >= 1],
       ['Knife a dummy up close.', T ? 'Get close and tap the knife button' : 'Get close and press F', s => s.meleeHit],
+      ['Crouch for a steady shot.', T ? 'Tap the crouch button next to Jump' : 'Hold S', s => player.crouch],
       ['You are hurt. Grab the health pack.', 'Walk over the red cross', s => player.hp > 60]
     ]; },
     setup() {
@@ -2766,7 +2767,7 @@ const MODES = {
       if (s && s[2](this)) {
         this.step++; sfx('pickup'); streakBanner = {text: 'NICE!', sub: this.step + ' / ' + S.length, t: 1.2};
         this.x0 = player.x; this.y0 = player.y; this.w0 = player.wi;
-        if (this.step === 7) { player.hp = 45; pickups.push({x: player.x + 160, y: player.y + 28, type: 'health', cd: 0}); }
+        if (this.step === 8) { player.hp = 45; pickups.push({x: player.x + 160, y: player.y + 28, type: 'health', cd: 0}); }
         if (this.step >= S.length) { PROG.tut = 1; saveProg(); showModeResults('Training complete', [['Steps', S.length + ' / ' + S.length], ['Time', fmtTime(roundT)]], 50, true); return; }
         this.wait = 1.2;
       }
@@ -2774,7 +2775,7 @@ const MODES = {
     onDeath(e, k) { if (k === player) this.kills++; },
     sub() { const S = this.steps(), s = S[this.step]; return s ? (this.step + 1) + '/' + S.length + ' · ' + s[0] : 'Done'; },
     progress() { return this.step / this.steps().length; },
-    brief() { return {speaker: 'Commander Meera', text: 'Welcome to Jet Squad training. I will walk you through moving, flying, shooting, grenades and your knife. Follow the yellow instructions.', brief: {title: 'Learn the basics', big: '8 QUICK STEPS', objs: ['Move, fly, shoot and reload', 'Swap guns, throw a grenade, use the knife', 'Pick up health']}}; }
+    brief() { return {speaker: 'Commander Meera', text: 'Welcome to Jet Squad training. I will walk you through moving, flying, shooting, grenades and your knife. Follow the yellow instructions.', brief: {title: 'Learn the basics', big: '9 QUICK STEPS', objs: ['Move, fly, shoot and reload', 'Swap guns, throw a grenade, use the knife', 'Pick up health']}}; }
   })
 };
 // The online arena: same seed on every device and the server's world size (see server.js WORLD) must match
@@ -2841,7 +2842,7 @@ function openModes() {
     ['team', 'Team battle', 'You + 3 allies vs 4. First to 20 kills.'],
     ['ctf', 'Capture the flag', 'Steal their flag, bring it home. First to 3.'],
     ['range', 'Practice range', 'Try all 20 guns on moving targets.'],
-    ['tutorial', 'Training' + (PROG.tut ? ' ✓' : ''), 'Learn the controls in 8 quick steps.']
+    ['tutorial', 'Training' + (PROG.tut ? ' ✓' : ''), 'Learn the controls in 9 quick steps.']
   ].map(([k, n, d]) => '<button class="mcard" data-act="startMode:' + k + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></button>').join('');
   showMenu('modes', '');
 }
@@ -4684,7 +4685,9 @@ function drawSoldierReal(e) {
   const shirt = hurt ? '#ffffff' : OF ? OF.s : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#9c9474', .68), shirtD = tone(shirt, -.2);
   const pants = hurt ? '#f2f2f2' : OF ? OF.p : mixHex(e.color.length === 7 ? e.color : '#7d6e52', '#6c6450', .7), pantsD = tone(pants, -.22);
   const skin = hurt ? '#ffffff' : skinOf(e), skinD = tone(skin, -.2);
-  const vest = hurt ? '#e9e9e9' : tone(mixHex(shirt, e.team === 'B' || (e.isBot && e.team !== 'A') ? '#3b3a35' : '#4d5338', .62), -.12), vestD = tone(vest, -.28), vestL = tone(vest, .18);
+  if (e.vari === undefined) { let h = 7; for (const ch of String(e.name || '') + (e.id || '')) h = (h * 31 + ch.charCodeAt(0)) % 9973; e.vari = h; }   // each soldier keeps their own gear
+  const V = e.isBot ? e.vari : -1, VESTS = ['#4d5338', '#6b5f45', '#2f3033', '#556040', '#5a4a3a'];
+  const vest = hurt ? '#e9e9e9' : V >= 0 ? tone(VESTS[V % VESTS.length], e.team === 'A' ? .05 : -.05) : tone(mixHex(shirt, '#4d5338', .62), -.12), vestD = tone(vest, -.28), vestL = tone(vest, .18);
   const BW = LK.body === 'body_slim' ? .88 : LK.body === 'body_heavy' ? 1.14 : 1, PK = PACKS[LK.pack] || PACKS.pack_std;
   const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02), air = !e.onGround;
   const glove = (!hurt && GLOVES[LK.glove]) || (e.isBot ? '#2b2b2b' : '#3a332a'), boot = (!hurt && BOOTS[LK.boot]) || '#2a241e';
@@ -4765,11 +4768,22 @@ function drawSoldierReal(e) {
   // headgear: combat helmet for soldiers, or the player's own hair and headgear
   const helm = e.helm && e.helm !== 'helm_classic';
   if (helm) { ctx.save(); ctx.translate(hx, hy); ctx.scale(1.24 * hr / 10.5 * 1.05, 1.24 * hr / 10.5 * 1.05); ctx.translate(0, 16); drawHelm(e, shirt, shirtD, tone(shirt, .3), d); ctx.restore(); }
-  else if (e.isBot || e.remote && !LK.hair) {   // ballistic helmet with side rail and chin strap
-    const hc = hurt ? '#eee' : e.team === 'A' ? '#5b6340' : tone(pants, -.3);
+  else if (V >= 0 && (V % 6 === 1 || V % 6 === 4) && !hurt) {   // patrol cap
+    ctx.fillStyle = V % 6 === 1 ? tone(vest, .1) : '#2c2f33'; ctx.beginPath(); ctx.moveTo(hx - d * hr * 1.02, hy - .6); ctx.quadraticCurveTo(hx - d * hr * .9, hy - hr * 1.25, hx + d * hr * .3, hy - hr * 1.12); ctx.quadraticCurveTo(hx + d * hr * .95, hy - hr * .9, hx + d * hr * .9, hy - hr * .45); ctx.lineTo(hx - d * hr * .9, hy - hr * .35); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tone(ctx.fillStyle, -.2); ctx.beginPath(); ctx.moveTo(hx + d * hr * .5, hy - hr * .5); ctx.lineTo(hx + d * (hr * 1.55), hy - hr * .3); ctx.lineTo(hx + d * hr * .5, hy - hr * .25); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (V >= 0 && V % 6 === 2 && !hurt) {   // balaclava: dark wool over the head, a slit for the eyes
+    ctx.fillStyle = '#1f2124'; ctx.beginPath(); ctx.ellipse(hx, hy - .2, hr * .95, hr * 1.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin; ctx.fillRect(hx + d * hr * .05 - (d < 0 ? hr * .9 : 0), hy - 1.8, hr * .9, 2.4);
+    ctx.fillStyle = '#1c1a18'; ctx.beginPath(); ctx.arc(hx + d * hr * .52, hy - .6, .6, 0, Math.PI * 2); ctx.fill();
+  } else if (V >= 0 && V % 6 === 5 && !hurt) {   // boonie hat
+    ctx.fillStyle = '#7a6d4e'; ctx.beginPath(); ctx.ellipse(hx, hy - hr * .55, hr * 1.5, hr * .3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(hx, hy - hr * .7, hr * .92, hr * .62, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  } else if (e.isBot || e.remote && !LK.hair) {   // ballistic helmet with side rail and chin strap
+    const hc = hurt ? '#eee' : e.team === 'A' ? '#5b6340' : V >= 0 && V % 2 ? '#3b3e42' : tone(pants, -.3);
     ctx.fillStyle = hc; ctx.beginPath(); ctx.moveTo(hx - d * hr * 1.05, hy + .4); ctx.quadraticCurveTo(hx - d * hr * 1.1, hy - hr * 1.35, hx + d * hr * .2, hy - hr * 1.3); ctx.quadraticCurveTo(hx + d * hr * 1.15, hy - hr * 1.05, hx + d * hr * 1.05, hy - hr * .45); ctx.lineTo(hx - d * hr * .2, hy - hr * .35); ctx.lineTo(hx - d * hr * .5, hy + .4); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = tone(hc, -.25); ctx.fillRect(hx - d * hr * .9 - (d < 0 ? 2.4 : 0), hy - hr * .55, 2.4, 1.1);
     ctx.strokeStyle = '#2b2620'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(hx - d * hr * .5, hy + .4); ctx.lineTo(hx + d * hr * .35, hy + hr * .95); ctx.stroke(); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+    if (V >= 0 && V % 3 === 0 && !hurt) { ctx.fillStyle = '#26282b'; ctx.fillRect(hx - hr * .7, hy - hr * 1.12, hr * 1.4, 1.5); ctx.fillStyle = '#7fb0c9'; ctx.beginPath(); ctx.ellipse(hx + d * hr * .25, hy - hr * 1.05, 1.6, 1.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }   // goggles up on the helmet
   } else if (!hurt) { ctx.save(); ctx.translate(hx, hy); ctx.scale(hr / 10.5 * 1.02, hr / 10.5 * 1.02); drawHair(LK.hair || 'hair_short', 0, 10.5, d); ctx.restore(); }
   // arms and gun, from the shoulder (same point the bullets come from)
   ctx.save(); ctx.translate(0, -4); ctx.rotate(armAngle(e)); if (d < 0) ctx.scale(1, -1);
