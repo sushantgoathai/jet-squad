@@ -419,3 +419,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Server:** the game's files are cached in memory for 30 seconds (bounded to 200 files), shorter keep-alive and a header count cap, so floods of page loads cost less.
 - **Near-miss whiz:** an enemy bullet that flies within a body-length of you makes a sharp whiz from its side, so you know you're under fire.
 - **Bullet marks:** shots that hit rock, walls or ground leave small holes that fade after about 10 seconds (up to 90 at once; off in Low graphics).
+- **Backstab:** knife a soldier from behind while they face away and it's an instant takedown ("BACKSTAB"). Pairs with silent crouch-walking. New daily mission "Knife an enemy from behind" and medal "Shadow" (10 backstabs). Offline and story only; bosses and armoured allies can't be backstabbed.
