@@ -415,6 +415,24 @@ body.touch:not(.standalone) #installTip{display:block}
 .plusTop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start}.plusTop .plusCmp{margin:0}
 .plusTop .plusCard ul{margin:6px 0}
 @media (max-width:640px){.plusTop{grid-template-columns:1fr}}
+#results .rstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){#results .rstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* results on short (landscape phone) screens: stars become a slim row, tiles get tighter, labels stay on one line */
+@media (max-height:480px){
+  #results{gap:6px}
+  #results h2{font-size:22px}
+  #results .rstars{gap:6px}
+  #results .rs{flex-direction:row;min-width:0;padding:4px 10px;gap:6px}
+  #results .rs i{font-size:18px}
+  #results .rs span{font-size:11px}
+  #results .pstats{gap:6px}
+  #results .pstats div{padding:5px 9px}
+  #results .pstats span{font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #results .pstats b{font-size:15px}
+  #results .rwRow{margin:4px auto}
+  #results .rwT{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 6px}
+  #results .rwT small{width:100%}
+}
 </style>
 </head>
 <body>
@@ -923,7 +941,7 @@ function showMenu(kind, text) {
   tL = tR = null; updTouch(); mouse.down = false;
 }
 // your own numbers for the match that just ended
-function resetMatchStats(p) { if (p) { p.shots = 0; p.hitsLanded = 0; p.heads = 0; p.headKills = 0; p.bestSpree = 0; } }
+function resetMatchStats(p) { if (p) { p.shots = 0; p.hitsLanded = 0; p.heads = 0; p.headKills = 0; p.stabs = 0; p.bestSpree = 0; } }
 function showMyStats() {
   const ms = document.getElementById('myStats'), p = player; if (!ms || !p) return;
   const acc = p.shots ? Math.round(100 * (p.hitsLanded || 0) / p.shots) : 0, kd = p.deaths ? (p.kills / p.deaths).toFixed(1) : String(p.kills | 0);
@@ -1865,7 +1883,7 @@ function doMelee(e) {
     if (ddx < -8 || ddx > 62 + t.w / 2 || Math.abs(ty - cy) > 46 + t.h / 4) continue;
     let dmg = t.isBoss ? 30 : e === player ? 55 : 30;
     // backstab: your knife from behind a soldier who faces away is a silent takedown
-    if (e === player && !t.isBoss && !t.ally && t.dir === dir && ddx > 2 && t.shield <= 0) { dmg = Math.max(dmg, (t.hp || 100) + 50); t.backstabT = time; addFloatText(tx, t.y - 14, 'BACKSTAB', '#ffd66b'); if (!online) stat('backstab'); }
+    if (e === player && !t.isBoss && !t.ally && t.dir === dir && ddx > 2 && t.shield <= 0) { dmg = Math.max(dmg, (t.hp || 100) + 50); t.backstabT = time; player.stabs = (player.stabs | 0) + 1; addFloatText(tx, t.y - 14, 'BACKSTAB', '#ffd66b'); if (!online) stat('backstab'); }
     t.vx += dir * 380; t.vy -= 160; t.knifedT = time;
     hit(t, dmg, e, {x: tx, y: ty, vx: dir * 600, vy: -100}); if (SPECIAL && e === player) SPECIAL.meleeHit = true;
     sfx('smack', tx, ty);
@@ -2510,7 +2528,7 @@ function showResults(r, i) {
   const el = document.getElementById('results'); if (!el) return;
   const labels = ['Mission complete', 'No deaths', 'Under ' + fmtTime(r.par)];
   document.getElementById('rStars').innerHTML = r.stars.map((on, k) => '<div class="rs' + (on ? ' on' : '') + '" style="animation-delay:' + (k * .18) + 's"><i>★</i><span>' + esc(labels[k]) + '</span></div>').join('');
-  document.getElementById('rStats').innerHTML = [['Time', fmtTime(r.time)], ['Kills', r.kills], ['Accuracy', r.acc + '%'], ['Deaths', r.deaths], [newBest ? 'New best score' : 'Score', r.score.toLocaleString('en-IN')], ['Coins earned', '+' + coins]]
+  document.getElementById('rStats').innerHTML = [['Time', fmtTime(r.time)], ['Kills', r.kills], ['Accuracy', r.acc + '%'], ['Deaths', r.deaths], ['Headshots', (player && player.heads) | 0], ['Silent takedowns', (player && player.stabs) | 0], [newBest ? 'New best score' : 'Score', r.score.toLocaleString('en-IN')], ['Coins earned', '+' + coins]]
     .map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
   document.getElementById('rTitle').textContent = 'Level ' + (i + 1) + ' · ' + STORY[i].name;
   const rn = document.getElementById('rNext'); if (rn) rn.textContent = (lastResult && lastResult.xp ? '+' + lastResult.xp + ' XP · ' : '') + nextGoalText(i);
