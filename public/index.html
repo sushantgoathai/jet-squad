@@ -3353,7 +3353,7 @@ function adoptBots(list, wave) {
   }
 }
 function sendBotStates() {
-  for (const b of ents) if (b.netBot) send({t: 'bs', id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), a: +b.aim.toFixed(3), w: b.wi, hp: Math.round(b.hp), d: b.dead ? 1 : 0, th: b.thr ? 1 : 0, g: b.onGround ? 1 : 0});
+  for (const b of ents) if (b.netBot) send({t: 'bs', id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), a: +b.aim.toFixed(3), w: b.wi, hp: Math.round(b.hp), d: b.dead ? 1 : 0, th: b.thr ? 1 : 0, g: b.onGround ? 1 : 0, cr: b.crouch ? 1 : 0});
 }
 
 // ---- sniper bots: keep their distance, plant their feet to shoot, duck out of sight when hurt

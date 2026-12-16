@@ -364,7 +364,7 @@ wss.on('connection', (ws, req) => {
         if (b.pos && !dead && now > b.teleportOk && Math.hypot(x - b.pos.x, y - b.pos.y) > BOT_SPEED * Math.min(.6, Math.max(.05, (now - b.posT) / 1000)) + 100) return;   // ignored, not punished: a laggy host is not a cheater
         if (!dead && b.wasDead) { b.wasDead = false; b.aliveSince = now; }
         b.pos = {x, y}; b.posT = now; b.w = num(m.w, 0, WEP.length - 1) | 0;
-        bcast(room, { t: 's', id: b.id, x, y, vx: num(m.vx, -1500, 1500), vy: num(m.vy, -1500, 1500), a: num(m.a, -7, 7), w: b.w, hp: num(m.hp, 0, 100), d: dead, th: m.th ? 1 : 0, g: m.g ? 1 : 0 }, p);
+        bcast(room, { t: 's', id: b.id, x, y, vx: num(m.vx, -1500, 1500), vy: num(m.vy, -1500, 1500), a: num(m.a, -7, 7), w: b.w, hp: num(m.hp, 0, 100), d: dead, th: m.th ? 1 : 0, g: m.g ? 1 : 0, cr: m.cr && m.g ? 1 : 0 }, p);
       } else if (m.t === 'bb') {
         if (!Array.isArray(m.b)) return;
         const wi = num(m.w, 0, WEP.length - 1) | 0, W = WEP[wi];

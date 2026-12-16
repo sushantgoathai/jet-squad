@@ -410,3 +410,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Sharper bots on Hard:** Normal and Hard bots (and later story levels) aim a little ahead of a moving target, so strafing in a straight line is no longer a free dodge; Easy bots still aim straight at you.
 - **Low ammo:** the weapon card flashes LOW AMMO when your magazine is nearly empty, and RELOAD when it is empty.
 - **Spawn protection** now ends the moment you start shooting (outside the story), so freshly spawned players can't fire back while untouchable.
+- Online: players also see the host's bots crouch (and fall when killed).
