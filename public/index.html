@@ -3801,7 +3801,9 @@ function botInput(b, dt) {
   const t = ai.target;
   if (t && !t.dead) {
     const s = shoulder(b), tx = t.x + t.w / 2, ty = t.y + 18, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
-    const ideal = Math.atan2(dy, dx) + ai.err;
+    // sharper bots lead a moving target: aim where you will be when the bullet arrives
+    const lead = D.err < .1 ? .9 : D.err < .2 ? .45 : 0, flight = d / Math.max(400, WEAPONS[b.wi].spd || 900);
+    const ideal = Math.atan2(dy + (t.vy || 0) * flight * lead * .5, dx + (t.vx || 0) * flight * lead) + ai.err;
     let goalY = ty;
     inp.aim = turn(b.aim, ideal, D.turn * dt);
     const see = d < 900 && los(s.x, s.y, tx, ty);
