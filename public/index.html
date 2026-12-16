@@ -359,6 +359,14 @@ body.touch:not(.standalone) #installTip{display:block}
   .stWrap .crCard img{width:170px}.stWrap .crCard{padding:14px}.stWrap .crCard b{font-size:17px}.armGuns{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 .setgrid [hidden]{display:none!important}.setgrid #charRow,.setgrid #gfxRow{grid-column:span 2;min-width:0}.setgrid label.tg[for=setDoodle]{grid-column:span 2}
 @media (max-width:700px){.setgrid #charRow,.setgrid #gfxRow,.setgrid label.tg[for=setDoodle]{grid-column:1/-1}}
+/* home menu: a 2-column grid (3 rows) instead of one long line */
+.home .hLeft{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:center;gap:8px}
+.home .hLeft .tile{position:relative;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:10px 6px;min-height:62px;font-size:12px;letter-spacing:.05em;background:linear-gradient(160deg,rgba(255,179,71,.16),rgba(14,20,38,.84) 55%);border-left:0;border-top:3px solid var(--saffron)}
+.home .hLeft .tile svg.ic{width:26px;height:26px}
+.home .hLeft .tile .badge{position:absolute;top:5px;right:6px;margin:0}
+.home{grid-template-columns:minmax(200px,270px) 1fr minmax(170px,250px)}
+@media (max-width:620px){.home{grid-template-columns:1fr 1fr}.home .hLeft{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px) and (min-height:640px){.home .hLeft .tile{min-height:84px;font-size:14px}.home .hLeft .tile svg.ic{width:32px;height:32px}}
 </style>
 </head>
 <body>

@@ -405,3 +405,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Training** has a 9th step that teaches crouching.
 - The small portraits (HUD, home screen, profile chip) now show the realistic soldier too.
 - **Footsteps:** soldiers walking near you make soft footsteps; crouch-walking is silent, so you can sneak up on someone.
+- **Home menu** is now a 2 × 3 grid of square tiles (Character, Weapons, Armory, Maps, Store, Profile) instead of one long line; 3 × 2 on narrow screens.
