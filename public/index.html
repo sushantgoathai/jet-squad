@@ -5790,6 +5790,15 @@ function drawHud() {
     const pfrac = SPECIAL ? (SPECIAL.progress ? SPECIAL.progress() : null) : SM ? SM.frac() : done / target;
     if (!L.boss && pfrac !== null) { const pbw = pw * .22; rrPath(px + pw - pbw - 14 * u, py + ph / 2 - 3 * u, pbw, 6 * u, 3); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill(); rrPath(px + pw - pbw - 14 * u, py + ph / 2 - 3 * u, pbw * clamp(pfrac, 0, 1), 6 * u, 3); ctx.fillStyle = '#7ee0a0'; ctx.fill(); }
     feedY = py + ph + 18 * u;
+    if (ZONES && !L.boss && !SPECIAL && ZONES[zoneIdx]) {   // stealth status for the zone you are in
+      const zg = ents.filter(e => e.isBot && !e.dead && !e.isBoss && e.zone === zoneIdx);
+      if (zg.length) {
+        const seen = zg.some(e => !e.dormant), tw = 96 * u, th = 18 * u, tx0 = W / 2 - tw / 2, ty0 = py + ph + 5 * u;
+        rrPath(tx0, ty0, tw, th, th / 2); ctx.fillStyle = seen ? 'rgba(160,30,30,.78)' : 'rgba(18,70,44,.78)'; ctx.fill();
+        hudText(seen ? '⚠ SPOTTED' : '◉ HIDDEN', W / 2, ty0 + th / 2 + 4 * u, 11 * u, seen ? '#ffd0d0' : '#b8f5cf', 'center', 800);
+        feedY = ty0 + th + 14 * u;
+      }
+    }
     if (boss && !boss.dead) {
       const bwd = Math.min(W * .5, 380 * u), bbx = W / 2 - bwd / 2, bby = py + ph + 8 * u;
       glass(bbx - 4, bby - 4, bwd + 8, 22 * u + 8, 8 * u, 'rgba(229,72,77,.5)');
@@ -8210,6 +8219,7 @@ function startLevel(i, skipCut, retry) {
       const NL = nameList(), [n, c] = NL[wv.seq++ % NL.length];
       const be = mkEnt(n, c, true); be.maxhp = Math.round(80 * Math.sqrt(STORYK)); be.zone = g.zone; be.dormant = true; be.nades = 0; armBot(be, botGunFor(0));
       ents.push(be); spawnEnt(be, {x:g.x, y:g.y}); be.shield = 0;
+      const zs = (ZONES[g.zone] && ZONES[g.zone].start) || ZONES[0].start; be.aim = g.x >= zs.x ? .55 : Math.PI - .55; be.dir = g.x >= zs.x ? 1 : -1; be.lookT = rnd(2, 5);   // on watch, facing away from where you come in
     });
     spawnEnt(player, ZONES[0].start);
   } else ents.forEach(e => spawnEnt(e));
