@@ -168,6 +168,8 @@ function secHeaders(extra) {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
   }, extra || {});
 }
+process.on('uncaughtException', e => console.error('uncaught', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('unhandled', e && e.stack || e));
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, secHeaders({Allow: 'GET, HEAD'})); return res.end(); }
   let url;
@@ -197,9 +199,10 @@ const server = http.createServer((req, res) => {
   });
 });
 server.headersTimeout = 15000; server.requestTimeout = 20000;
-const apiBuckets = new Map(), roomBuckets = new Map();
+const apiBuckets = new Map(), roomBuckets = new Map(), joinBuckets = new Map();
+const JOINS_PER_MIN = +process.env.JOINS_PER_MIN || 60;   // generous: many mobile players can share one address
 function apiBucket(ip) { let b = apiBuckets.get(ip); if (!b) { b = bucket(3, 10); apiBuckets.set(ip, b); } return b; }
-setInterval(() => { apiBuckets.clear(); roomBuckets.clear(); const now = Date.now(); for (const [ip, c] of newProfiles) if (now - c.t > 3600000) newProfiles.delete(ip); }, 600000);
+setInterval(() => { apiBuckets.clear(); roomBuckets.clear(); joinBuckets.clear(); const now = Date.now(); for (const [ip, c] of newProfiles) if (now - c.t > 3600000) newProfiles.delete(ip); }, 600000);
 
 // ---------- WebSocket ----------
 function originOk(req) {
@@ -228,6 +231,7 @@ const wss = new WebSocketServer({
     if (!originOk(info.req)) return done(false, 403, 'Forbidden origin');
     if (wss.clients.size >= MAX_CONN_TOTAL) return done(false, 503, 'Server full');
     if ((perIp.get(ip) || 0) >= MAX_CONN_PER_IP) return done(false, 429, 'Too many connections');
+    { let jb = joinBuckets.get(ip); if (!jb) { jb = bucket(JOINS_PER_MIN / 60, Math.ceil(JOINS_PER_MIN / 2)); joinBuckets.set(ip, jb); } if (!take(jb)) return done(false, 429, 'Too many joins, wait a minute'); }
     done(true);
   }
 });
@@ -298,7 +302,8 @@ wss.on('connection', (ws, req) => {
   bcast(room, { t: 'join', p: pub(p) }, p);
   syncBots(room);
 
-  ws.on('message', (raw, isBinary) => {
+  ws.on('message', (raw, isBinary) => { try { onMsg(raw, isBinary); } catch (e) { console.error('message error', p.id, e && e.message); strike(2, 'bad packet'); } });
+  const onMsg = (raw, isBinary) => {
     if (isBinary || raw.length > 4096) return strike(5, 'bad packet');
     let m; try { m = JSON.parse(raw); } catch (e) { return strike(2, 'bad packet'); }
     if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string') return strike(2, 'bad packet');
@@ -461,7 +466,7 @@ wss.on('connection', (ws, req) => {
       if (!take(p.rl.d)) return;
       onDeath(room, p, +m.k, m.h === 1, m.kn === 1);
     } else strike(2, 'unknown message');
-  });
+  };
 
   ws.on('close', () => {
     clearInterval(heal); release();

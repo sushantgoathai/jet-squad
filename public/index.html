@@ -357,6 +357,8 @@ body.touch:not(.standalone) #installTip{display:block}
 @media (min-width:1100px) and (min-height:640px){.loGuns{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.loGun{min-height:96px;font-size:13.5px}.loGun img{height:44px}.loSlot img{height:64px}.loSlot b{font-size:17px}.gstat span{font-size:12px;grid-template-columns:76px 1fr}.gstat b{height:7px}
   #shop.secOn>#shopGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}#shop.secOn .sitem .sw.look{height:72px!important}#shop.secOn .sitem b{font-size:14px!important}#shop.secOn .sitem .btn{min-height:34px!important;font-size:13px!important}
   .stWrap .crCard img{width:170px}.stWrap .crCard{padding:14px}.stWrap .crCard b{font-size:17px}.armGuns{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.setgrid [hidden]{display:none!important}.setgrid #charRow,.setgrid #gfxRow{grid-column:span 2;min-width:0}.setgrid label.tg[for=setDoodle]{grid-column:span 2}
+@media (max-width:700px){.setgrid #charRow,.setgrid #gfxRow,.setgrid label.tg[for=setDoodle]{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1114,7 +1116,10 @@ async function lobRefresh() {
     list.innerHTML = '<p class="lobMsg">Can\'t reach the game server. Online play works when the game is opened from your server\'s link (see HOSTING.md), or with a server address typed in.</p>';
   }
 }
-function randCode(n) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+function randCode(n) {   // room codes from the secure random generator, so private codes can't be predicted
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.random() * 256; }
+  let s = ''; for (let i = 0; i < n; i++) s += A[r[i] % A.length]; return s;
+}
 function joinRoom(arg) { const [room, mode] = String(arg || '').split('|'); startOnline({room, mode}); }
 async function quickJoin(mode) {
   mode = ['team', 'ctf', 'surv', 'gg'].includes(mode) ? mode : 'ffa'; sfx('search');
@@ -1124,7 +1129,7 @@ async function quickJoin(mode) {
 function createRoom() {
   const priv = !!(document.getElementById('privIn') || {}).checked, mode = modeEl && ['team', 'ctf', 'surv', 'gg'].includes(modeEl.value) ? modeEl.value : 'ffa';
   const typed = (roomEl.value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
-  const room = typed || (priv ? randCode(5).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
+  const room = typed || (priv ? randCode(7).toLowerCase() : 'squad-' + randCode(4).toLowerCase());
   const bots = !!(document.getElementById('botsIn') || {checked: true}).checked;
   try { localStorage.setItem('js_bots', bots ? '1' : '0'); } catch (e) {}
   const mapv = (document.getElementById('omapIn') || {}).value || 'random'; try { localStorage.setItem('js_omap', mapv); } catch (e) {}

@@ -386,3 +386,16 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Crouch (new):** hold **S** (or Down / C) on a keyboard, or tap the new crouch button on a phone (next to Jump; you can move it in Settings, Move touch buttons). Crouching makes your shots 45% steadier and your target smaller (shots over your head miss) but you walk at half speed. You stand up when you jet. Other players see you crouch online. Bots crouch for long shots.
 - **Easier jumps:** a jump pressed just after you run off a ledge, or just before you land, still works.
 - **Smarter bots:** they reload when they can't see you and back off to break line of sight while reloading in the open.
+
+## Security (16 Dec review)
+
+Already in place: strict Content-Security-Policy pinned to the page's script hash, security headers (nosniff, frame options, referrer, COOP/CORP, permissions policy, HSTS behind HTTPS), path-traversal-safe static files, WebSocket origin check, 4 KB message cap, per-message-type rate limits, anti-cheat strikes (speed, fire rate, bullet speed/origin, weapon ownership, grenade counts, melee range), name and room-code sanitising, per-IP connection and room-creation limits, hashed device tokens for profiles with a profile cap, read-only rate-limited `/rooms` and `/leaderboard`, preset-only chat (no free text), heartbeat for dead connections.
+
+Added today:
+- One bad message can no longer crash the server: every message is handled inside a guard, and the process logs unexpected errors instead of exiting.
+- At most 60 join attempts a minute from one address (`JOINS_PER_MIN`), which stops reconnect floods and makes guessing private room codes impractical.
+- Private room codes are now 7 characters from the browser's secure random generator (were 5, from `Math.random`).
+- The crouch flag is only relayed for players standing on the ground.
+- `npm audit`: 0 known vulnerabilities (ws 8.23.2).
+
+Known limits: unlocked guns, coins and crates are kept on the device, so a modified game could use locked guns online (the server checks that a gun is in your loadout, not that you unlocked it). The Android app allows plain `ws://` so LAN servers keep working.
