@@ -3785,13 +3785,16 @@ function spawnCorpse(e, killer) {
   e._corpseAt = time;
   const c = Object.assign({}, e); Object.assign(c, {dead: false, thr: false, flash: 0, hurt: 0, reload: 0, meleeT: 0, noGun: true, onGround: true, vx: 0, victoryT: 0, crouch: false, kick: 0, landT: 0, shield: 0});
   const away = killer && killer !== e ? (killer.x < e.x ? 1 : -1) : -e.dir;
-  CORPSES.push({c, x: e.x, y: e.y, vy: Math.min(0, e.vy || 0) * .3, side: away, t: 0});
+  const blast = !e.lastHitGun && !(e.knifedT != null && time - e.knifedT < .15) && !!killer;   // explosions throw the body
+  CORPSES.push({c, x: e.x, y: e.y, vy: blast ? -rnd(260, 380) : Math.min(0, e.vy || 0) * .3, vx: blast ? away * rnd(160, 280) : 0, side: away, t: 0});
   if (CORPSES.length > 10) CORPSES.shift();
 }
 function updateCorpses(dt) {
   for (let i = CORPSES.length - 1; i >= 0; i--) {
     const k = CORPSES[i]; k.t += dt; if (k.t > 3) { CORPSES.splice(i, 1); continue; }
-    if (!solidAt(k.x + 12, k.y + 44 + 1)) { k.vy = Math.min(900, k.vy + 960 * dt); const ny = k.y + k.vy * dt; let hitG = false; for (let yy = k.y; yy <= ny; yy += 4) if (solidAt(k.x + 12, yy + 44 + 1)) { k.y = yy; k.vy = 0; hitG = true; break; } if (!hitG) k.y = ny; }
+    if (k.vx) { const nx = k.x + k.vx * dt; if (!solidAt(nx + 12 + Math.sign(k.vx) * 10, k.y + 22)) k.x = nx; else k.vx = 0; if (solidAt(k.x + 12, k.y + 45)) k.vx *= Math.pow(.02, dt); if (Math.abs(k.vx) < 8) k.vx = 0; }
+    if (k.vy < 0 && solidAt(k.x + 12, k.y + k.vy * dt)) k.vy = 0;
+    if (k.vy < 0 || !solidAt(k.x + 12, k.y + 44 + 1)) { k.vy = Math.min(900, k.vy + 960 * dt); const ny = k.y + k.vy * dt; let hitG = false; for (let yy = k.y; yy <= ny; yy += 4) if (solidAt(k.x + 12, yy + 44 + 1)) { k.y = yy; k.vy = 0; hitG = true; break; } if (!hitG) k.y = ny; }
     if (k.y > WORLD_H + 200) CORPSES.splice(i, 1);
   }
 }

@@ -440,3 +440,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Light and fuel cues:** every shot briefly lights the ground and walls around the muzzle (off in Low graphics), and a realistic soldier's jet flame sputters and shrinks when the tank is nearly empty.
 - **Medals in groups:** the Medals screen is split into Combat, Stealth, Story and Collection & play, each with its own earned count; on landscape phones each medal is a compact two-line card so three rows fit.
 - **Heartbeat:** under 30 HP you hear your heartbeat, faster the lower you go (on top of the red edge glow). Get to cover and let health come back.
+- **Blast throws:** in realistic style a soldier killed by a grenade, rocket, mine or fuel drum is thrown up and away from the blast and slides to a stop, instead of dropping on the spot.
