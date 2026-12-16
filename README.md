@@ -408,3 +408,5 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Home menu** is now a 2 × 3 grid of square tiles (Character, Weapons, Armory, Maps, Store, Profile) instead of one long line; 3 × 2 on narrow screens.
 - **Quick battle options:** on the Multiplayer screen, choose how many bots (2, 3, 4, 6 or 7) and the kill target (10, 15 or 25). Your choice is remembered.
 - **Sharper bots on Hard:** Normal and Hard bots (and later story levels) aim a little ahead of a moving target, so strafing in a straight line is no longer a free dodge; Easy bots still aim straight at you.
+- **Low ammo:** the weapon card flashes LOW AMMO when your magazine is nearly empty, and RELOAD when it is empty.
+- **Spawn protection** now ends the moment you start shooting (outside the story), so freshly spawned players can't fire back while untouchable.
