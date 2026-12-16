@@ -3632,7 +3632,7 @@ function shoot(e) {
   else if (online && e.netBot) send({t: 'bb', id: e.id, w: e.wi, b: sent});
   e.vx -= Math.cos(e.aim) * w.recoil; e.vy -= Math.sin(e.aim) * w.recoil * .6;
   for (let i = 0; i < 4; i++) addPart(s.x + Math.cos(e.aim) * 28, s.y + Math.sin(e.aim) * 28, Math.cos(e.aim) * 200 + rnd(-80, 80), Math.sin(e.aim) * 200 + rnd(-80, 80), .12, '#ffe9a8', 2.5, 0, 'glow');
-  e.flash = .055; e.kick = 1; if ((w.pellets || 1) === 1 && w.rate <= .15 && !w.beam && !w.flame) e.bloom = Math.min(.8, (e.bloom || 0) + .09);
+  e.flash = .055; e.kick = 1; e.firedT = time; if ((w.pellets || 1) === 1 && w.rate <= .15 && !w.beam && !w.flame) e.bloom = Math.min(.8, (e.bloom || 0) + .09);
   if (!LOWGFX && !w.flame && !w.beam) { const mx = s.x + Math.cos(e.aim) * ((w.len || 24) + 12), my = s.y + Math.sin(e.aim) * ((w.len || 24) + 12); addPart(mx, my, Math.cos(e.aim) * 40 + rnd(-15, 15), Math.sin(e.aim) * 40 - rnd(10, 30), rnd(.3, .55), 'rgba(200,200,205,.35)', rnd(3, 5) * (w.pellets > 1 || w.rocket ? 1.6 : 1), -40, 'smoke'); if (GFX_HI) addPart(mx, my, 0, 0, .08, 'rgba(255,210,120,.9)', 14 + (w.dmg > 40 ? 8 : 0), 0, 'flashGlow'); }
   if (e.wi > 2 && !w.rocket && !w.flame && !w.beam && !w.saw) ejectShell(s.x + Math.cos(e.aim) * 8, s.y + Math.sin(e.aim) * 8 - 2, e.dir, w.pellets > 1);
   if (e === player) shake = Math.min(8, shake + w.recoil / 90);
@@ -4130,7 +4130,7 @@ function update(dt) {
     e.cool = Math.max(0, e.cool - dt); e.shield = Math.max(0, e.shield - dt); if (e.kick) e.kick = Math.max(0, e.kick - dt * 9); if (e.bloom) e.bloom = Math.max(0, e.bloom - dt * (e.cool > 0 ? .6 : 2.2)); if (e.nadeCd) e.nadeCd = Math.max(0, e.nadeCd - dt); if (e.meleeCd) e.meleeCd = Math.max(0, e.meleeCd - dt); if (e.meleeT) e.meleeT = Math.max(0, e.meleeT - dt); if (e.flash) e.flash = Math.max(0, e.flash - dt); if (e.hurt) e.hurt = Math.max(0, e.hurt - dt);
     if (e.reload > 0) { e.reload -= dt; if (e.reload <= 0) { e.reload = 0; const W2 = e.reloadW, need = magOf(e, W2) - (e.ammo[W2] | 0); if (e.res && e.res[W2] !== undefined) { const t2 = Math.min(need, e.res[W2]); e.res[W2] -= t2; e.ammo[W2] = (e.ammo[W2] | 0) + t2; } else e.ammo[W2] = magOf(e, W2); } }
     if (e.bossType === 'vimana') { vimanaUpdate(e, dt); continue; }
-    const inp = cdFrozen() ? {mx: 0, thrust: false, fire: false, aim: e === player ? playerInput().aim : e.aim} : e.isBoss ? bossInput(e, dt) : e.isBot ? ((e.dormant || e.dummy) ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
+    const inp = cdFrozen() ? {mx: 0, thrust: false, fire: false, aim: e === player ? playerInput().aim : e.aim} : e.isBoss ? bossInput(e, dt) : e.isBot ? (e.dormant ? guardIdle(e, dt) : e.dummy ? {mx:0, thrust:false, fire:false, aim:e.aim} : botInput(e, dt)) : playerInput();
     applyInput(e, inp, dt);
     if (!e.isBoss) regenHealth(e, dt);
     const wasG = e.onGround, fallV = e.vy;
@@ -7392,11 +7392,27 @@ function bossInput(b, dt) {
 }
 
 // ---- zones: guards sleep until you get close, gates open when a zone is cleared ----
+// story guards stand watch and look around until they notice you: they see you in front of them
+// (closer when you crouch), hear your footsteps or gunfire, or get hit. A knife from behind stays silent.
+function guardIdle(e, dt) {
+  e.lookT = (e.lookT === undefined ? rnd(1.5, 4) : e.lookT) - dt;
+  if (e.lookT <= 0) { e.lookT = rnd(2.5, 5.5); e.aim = Math.cos(e.aim || 0) >= 0 ? Math.PI - .08 : .08; }
+  return {mx: 0, thrust: false, fire: false, aim: e.aim || 0};
+}
+function guardSpots(e) {
+  if (e.hp < (e.maxhp || 100)) return true;
+  const p = player, dx = (p.x + p.w / 2) - (e.x + e.w / 2), dy = p.y - e.y, d = Math.hypot(dx, dy), cr = p.crouch && p.onGround;
+  if (d > 1000) return false;
+  if (p.firedT !== undefined && time - p.firedT < .25 && d < 750) return true;          // gunfire
+  if (!cr && d < 130 && (p.onGround ? Math.abs(p.vx) > 30 : p.thr)) return true;          // footsteps or the jetpack right next to them
+  const front = Math.sign(dx) === (e.dir || 1) || Math.abs(dx) < 6;
+  return front && d < (cr ? 300 : 620) && los(e.x + 12, e.y + 16, p.x + 12, p.y + (cr ? 26 : 16));
+}
 function updateZones(dt) {
   if (!ZONES || completing || state !== 'play') return;
   // wake guards: you are close, they were hit, or a neighbour woke up
   const live = ents.filter(e => e.isBot && !e.isBoss && !e.dead);
-  for (const e of live) if (e.dormant && !player.dead && (Math.hypot(e.x - player.x, e.y - player.y) < 1000 || e.hp < (e.maxhp || 100))) e.dormant = false;
+  for (const e of live) if (e.dormant && !player.dead && guardSpots(e)) { e.dormant = false; addFloatText(e.x + e.w / 2, e.y - 16, '!', '#ff5a4d'); }
   for (const e of live) if (e.dormant && live.some(o => !o.dormant && o.zone === e.zone && Math.hypot(o.x - e.x, o.y - e.y) < 380)) e.dormant = false;
   // gates
   ZONES.forEach((z, zi) => {

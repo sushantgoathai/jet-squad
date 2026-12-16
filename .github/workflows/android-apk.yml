@@ -43,11 +43,20 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           # the same key every build, so a new APK installs over the old one (keeps your progress)
           mkdir -p ~/.android && cp jetsquad-debug.keystore ~/.android/debug.keystore
+      # keep Gradle's downloads between builds, so Maven Central is not asked for everything every time
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android-app/package.json') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Build the APK
         working-directory: android-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Maven Central sometimes answers 429 (too many requests): wait and try again
+          ./gradlew assembleDebug --no-daemon || { sleep 90; ./gradlew assembleDebug --no-daemon; } || { sleep 180; ./gradlew assembleDebug --no-daemon; }
           cp app/build/outputs/apk/debug/app-debug.apk ../../JetSquad.apk
       - uses: actions/upload-artifact@v4
         with: { name: JetSquad-apk, path: JetSquad.apk }
