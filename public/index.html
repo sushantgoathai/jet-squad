@@ -3937,15 +3937,19 @@ function botInput(b, dt) {
     let best = null, bd = 1e9;
     for (const o of ents) { if (o === b || o.dead || o.isBoss) continue; if ((storyMode || online) && sameTeam(b, o)) continue; const d = Math.hypot(o.x - b.x, o.y - b.y) * (o.obj ? 2.2 : 1); if (d < bd) { bd = d; best = o; } }
     ai.target = best; ai.strafe = Math.random() < .5 ? -1 : 1; ai.err = rnd(-1, 1) * D.err;
+    // sharper bots shoot a fuel drum when their target stands next to one
+    ai.drum = null;
+    if (best && D.err < .2 && !storyMode && !b.ally && Math.random() < .4) for (const q of P) if (q.barrel && Math.hypot(q.x + 13 - (best.x + best.w / 2), q.y + 18 - (best.y + best.h / 2)) < 85 && Math.hypot(q.x - b.x, q.y - b.y) > 200 && los(b.x + 12, b.y + 18, q.x + 13, q.y + 18)) { ai.drum = q; break; }
     const want = bd < 300 ? 1 : (bd > 650 ? 2 : 0);
     if (!b.loadout && want !== b.wi && Math.random() < .5) switchWeapon(b, want);
   }
   const inp = {mx: 0, thrust: false, fire: false, aim: b.aim};
   const t = ai.target;
   if (t && !t.dead) {
-    const s = shoulder(b), tx = t.x + t.w / 2, ty = t.y + 18, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
+    const dr = ai.drum && P.includes(ai.drum) ? ai.drum : (ai.drum = null);
+    const s = shoulder(b), tx = dr ? dr.x + 13 : t.x + t.w / 2, ty = dr ? dr.y + 18 : t.y + 18, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
     // sharper bots lead a moving target: aim where you will be when the bullet arrives
-    const lead = D.err < .1 ? .9 : D.err < .2 ? .45 : 0, flight = d / Math.max(400, WEAPONS[b.wi].spd || 900);
+    const lead = dr ? 0 : D.err < .1 ? .9 : D.err < .2 ? .45 : 0, flight = d / Math.max(400, WEAPONS[b.wi].spd || 900);
     const ideal = Math.atan2(dy + (t.vy || 0) * flight * lead * .5, dx + (t.vx || 0) * flight * lead) + ai.err;
     let goalY = ty;
     inp.aim = turn(b.aim, ideal, D.turn * dt);
