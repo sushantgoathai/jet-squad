@@ -369,6 +369,21 @@ body.touch:not(.standalone) #installTip{display:block}
 @media (min-width:1100px) and (min-height:640px){.home .hLeft .tile{min-height:84px;font-size:14px}.home .hLeft .tile svg.ic{width:32px;height:32px}}
 .qbOpts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.qbOpts span{min-width:54px;font-weight:600}
 .qbOpts button{appearance:none;cursor:pointer;min-width:30px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--text);font:700 12px var(--f-display,system-ui)}.qbOpts button.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
+/* lobby: open rooms as cards with the map picture */
+#roomList{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-content:start}
+#roomList .lobMsg{grid-column:1/-1}
+.rcard{flex-direction:column;align-items:stretch;gap:6px;padding:8px;overflow:hidden}
+.rcard .rpic{width:calc(100% + 16px);margin:-8px -8px 0;height:64px;object-fit:cover;display:block;border-bottom:1px solid rgba(255,255,255,.08)}
+.rcard b{font-size:15px}.rcard .chip{font-size:10.5px}.rcard .btn{width:100%;min-height:34px}
+/* result screens: rewards row */
+.rwRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px auto;max-width:640px;width:100%}
+.rwRow[hidden]{display:none}
+.rwT{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.1);min-width:0;text-align:center}
+.rwT i{font-style:normal;font-size:18px;line-height:1}.rwT b{font-family:var(--f-display);font-size:18px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.rwT small{color:var(--muted);font-size:11px;line-height:1.2}
+.rwBar{display:block;width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.rwBar s{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffd66b)}
+@media (max-width:520px){.rwRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:420px){.rwT{padding:5px 4px}.rwT b{font-size:15px}.rwT i{font-size:14px}}
 </style>
 </head>
 <body>
@@ -466,6 +481,7 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="offOver" style="display:none" class="pz">
       <div class="crWon" hidden></div>
+      <div class="rwRow" hidden></div>
       <div class="mrow"><button class="btn" id="againBtn" data-act="startGame:normal">↻ Play again</button><button class="btn ghost" data-act="openMpHub">Multiplayer menu</button><button class="btn ghost" data-act="goHome">Home</button></div>
     </div>
     <div id="levels" style="display:none">
@@ -475,6 +491,7 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="overBtns" style="display:none" class="pz">
       <div class="crWon" hidden></div>
+      <div class="rwRow" hidden></div>
       <div id="matchBoard"></div>
       <p>Next round starts in a few seconds…</p>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">Leave match</button></div>
@@ -513,6 +530,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="results" style="display:none" class="pz rpanel">
       <div><div class="eyebrow">Mission report</div><h2 id="rTitle">Level</h2></div>
       <div class="crWon" hidden></div>
+      <div class="rwRow" hidden></div>
       <div class="rstars" id="rStars"></div>
       <div class="pstats rstats" id="rStats"></div>
       <p class="rnext" id="rNext"></p>
@@ -795,7 +813,7 @@ function spawnEnt(e, at) {
 }
 
 function startGame(diff) {
-  CORPSES.length = 0;
+  CORPSES.length = 0; markMatch();
   const av = (document.getElementById('arenaIn') || {}).value || 'random'; try { localStorage.setItem('js_arena', av); } catch (e) {}
   storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -855,7 +873,7 @@ function showMenu(kind, text) {
   if (kind === 'main') { syncHome(); syncStoreBadge(); }
   if (kind === 'storyHub') syncStoryHub();
   if (kind === 'mpHub') syncQB();
-  syncCrateWon(kind);
+  syncCrateWon(kind); syncRewards(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
   if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
@@ -1118,7 +1136,8 @@ async function lobRefresh() {
       lastRooms = Array.isArray(j.rooms) ? j.rooms : [];
       list.innerHTML = lastRooms.length ? lastRooms.map(rm => {
         const full = rm.players >= rm.max, nm = String(rm.name).slice(0, 20);
-        return '<div class="rcard"><div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : rm.mode === 'gg' ? 'Gun Game' : 'All vs all') + '</span>' + (ARENAS[rm.map] ? '<span class="chip">' + ARENAS[rm.map].name + '</span>' : '') + (rm.who && rm.who.length ? '<span class="chip">' + rm.who.map(n => esc(String(n).slice(0, 14))).join(', ') + '</span>' : '') + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
+        let pic = ''; try { pic = ARENAS[rm.map] ? mapPic(rm.map) : ''; } catch (e) {}
+        return '<div class="rcard">' + (pic ? '<img class="rpic" alt="" src="' + pic + '">' : '') + '<div><b>' + esc(nm.toUpperCase()) + '</b><span class="chip ' + (rm.mode !== 'ffa' ? 'team' : '') + '">' + (rm.mode === 'team' ? 'Teams' : rm.mode === 'ctf' ? 'Capture the flag' : rm.mode === 'surv' ? 'Survival co-op' : rm.mode === 'gg' ? 'Gun Game' : 'All vs all') + '</span>' + (ARENAS[rm.map] ? '<span class="chip">' + ARENAS[rm.map].name + '</span>' : '') + (rm.who && rm.who.length ? '<span class="chip">' + rm.who.map(n => esc(String(n).slice(0, 14))).join(', ') + '</span>' : '') + (rm.over ? '<span class="chip wait">Next round soon</span>' : '') +
           '<div class="pbar"><i style="width:' + Math.round(100 * rm.players / rm.max) + '%"></i></div><small>' + (rm.players | 0) + ' / ' + (rm.max | 0) + ' players' + (rm.bots ? ' · ' + (rm.bots | 0) + ' bots' : '') + '</small></div>' +
           '<button class="btn' + (full ? ' ghost" disabled' : '"') + ' data-act="joinRoom:' + esc(nm) + '|' + (['team', 'ctf', 'surv', 'gg'].includes(rm.mode) ? rm.mode : 'ffa') + '">' + (full ? 'Full' : 'Join') + '</button></div>';
       }).join('') : '<p class="lobMsg">No open rooms right now. To play with a friend: type a code (untick Bots for just the two of you), tap CREATE, then tap INVITE in the match. Private rooms never show in this list.</p>';
@@ -1362,7 +1381,7 @@ function onNet(m) {
     case 'full': netMsg = 'That room is full (8 players max)'; break;
     case 'kick': netMsg = String(m.why || 'Disconnected by the server').slice(0, 80); break;
     case 'welcome': {
-      if (!reTries) sfx('found');
+      if (!reTries) { sfx('found'); markMatch(); }
       if (reTries) { showToast('RECONNECTED', 2, 'Back in room ' + curRoom.toUpperCase()); reTries = 0; }
       KILL_LIMIT = (m.lim && m.lim.k) || 15; TEAM_LIMIT = (m.lim && m.lim.t) || 25; CTF_LIMIT = (m.lim && m.lim.c) || 3;
       online = true; storyMode = false; SPECIAL = null; STORYK = 1; applyMap(getArenaMap(ARENAS[m.map] ? m.map : 'summit')); hideStory(); bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; scopeOn = false; scopeK = 1;
@@ -2329,6 +2348,23 @@ function syncCrateWon(kind) {
       (best && kind !== 'over' ? '<button class="btn" data-act="crateOpen:' + best + '">Open now</button>' : '<span class="shopnote">Open it in the Store</span>');
     el.hidden = false;
   }
+}
+// match rewards row on the result screens: what this match (or round) earned
+let MATCH_BASE = null, LAST_RW = null;
+function rwSnap() { return {coins: PROG.coins | 0, xp: PROG.xp | 0, kills: (PROG.st && PROG.st.kills) | 0, medals: Object.keys(PROG.medals || {}).length, t: performance.now()}; }
+function markMatch() { MATCH_BASE = rwSnap(); LAST_RW = null; }
+function syncRewards(kind) {
+  const els = document.querySelectorAll ? document.querySelectorAll('.rwRow') : [];
+  if (!['offOver', 'over', 'results'].includes(kind) || !MATCH_BASE) { for (const el of els) el.hidden = true; return; }
+  const now = rwSnap();
+  if (!LAST_RW || now.t - LAST_RW.t > 15000) { LAST_RW = {t: now.t, coins: Math.max(0, now.coins - MATCH_BASE.coins), xp: Math.max(0, now.xp - MATCH_BASE.xp), kills: Math.max(0, now.kills - MATCH_BASE.kills), medals: Math.max(0, now.medals - MATCH_BASE.medals)}; MATCH_BASE = now; }
+  const r = LAST_RW, L = lvlOf(PROG.xp), pct = Math.round(100 * L.into / Math.max(1, L.need)), mt = MEDALS.length, mh = Object.keys(PROG.medals || {}).length;
+  const tile = (ic, big, small, extra) => '<div class="rwT"><i>' + ic + '</i><b>' + big + '</b><small>' + small + '</small>' + (extra || '') + '</div>';
+  const html = tile('🪙', '+' + r.coins.toLocaleString('en-IN'), 'Coins · ' + PROG.coins.toLocaleString('en-IN') + ' total') +
+    tile('⭐', '+' + r.xp + ' XP', 'Level ' + L.l + ' · ' + L.into + ' / ' + L.need, '<span class="rwBar"><s style="width:' + pct + '%"></s></span>') +
+    tile('💀', String(r.kills), r.kills === 1 ? 'Kill this match' : 'Kills this match') +
+    tile('🏅', r.medals ? '+' + r.medals : mh + ' / ' + mt, r.medals ? 'New medal' + (r.medals > 1 ? 's' : '') + '!' : 'Medals earned');
+  for (const el of els) { el.innerHTML = html; el.hidden = false; }
 }
 function crateTotal() { return (PROG.crates.s | 0) + (PROG.crates.e | 0) + (PROG.crates.l | 0); }
 function syncStoreBadge() { const b = document.getElementById ? document.getElementById('storeBadge') : null; if (!b) return; const n = crateTotal() + (PROG.crateMeta.free !== todayKey() ? 1 : 0); b.textContent = n; b.hidden = !n; }
@@ -7988,7 +8024,7 @@ function syncStoryHub() {   // progress tiles and the next few levels on the Sto
 function continueStory() { startStory(unlocked); }
 
 function startLevel(i, skipCut, retry) {
-  CORPSES.length = 0;
+  CORPSES.length = 0; markMatch();
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   WEEKLY = weeklyNext ? weeklyInfo() : retry ? WEEKLY : null; weeklyNext = false;
   if (!skipCut) { const cid = i === 0 ? 'prologue' : i === 9 ? 'lanka' : i === 19 ? 'asura' : null; if (cid && !PROG.seen[cid]) { PROG.seen[cid] = 1; saveProg(); playCutscene(cid, () => startLevel(i, true)); return; } }

@@ -412,3 +412,5 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Spawn protection** now ends the moment you start shooting (outside the story), so freshly spawned players can't fire back while untouchable.
 - Online: players also see the host's bots crouch (and fall when killed).
 - **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
+- **Lobby room cards:** open rooms show as cards with the map picture, mode, players and a full-width Join button.
+- **Rewards row on result screens:** after every match, round or story level you see 4 tiles: coins earned, XP earned with a level bar, kills this match, and new medals.
