@@ -373,3 +373,12 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Store:** Crates, Gold (premium currency for special outfits) and Jet Squad Plus (no ads, Beta lab, PLUS badge). **Payments are not live yet:** Gold packs and Plus show "coming soon" and nothing can be charged. There are no ads yet either; the game calls `adBreak()` after a match, which does nothing until an ad network is connected.
 - To take real payments later, connect a payment provider (Razorpay for the web, or Google Play Billing if the app goes on the Play Store) and verify purchases on the server before turning Plus on.
 - **Crate flow:** a crate you earn in a match shows on the result screen with **Open now**. A new gun from a crate has an **Equip** button that puts it straight into your loadout. Gun parts for the same gun in one crate are added together. Picking the gun that's already in your other loadout slot swaps the two.
+
+## Screen layout (16 Dec)
+
+- Every menu screen now fills the screen like an app: a fixed header, a body that scrolls inside itself, and the Back bar always at the bottom. Nothing runs off the page any more.
+- **Loadout:** your Primary and Secondary on the left with damage, fire rate, range and magazine bars; tap a slot, then pick from a 4-column gun grid (locked guns greyed out).
+- **Soldier:** your soldier on the left, the item tabs in one row and the items in a grid on the right.
+- **Armory:** body armor and grenade pouch on the left, every gun as a card in a 3-5 column grid on the right.
+- **Store, Profile, Multiplayer, Weekly, Lobby:** two-column layouts; the Story screen also shows your progress and the next 4 levels.
+- On computers the cards are bigger.
