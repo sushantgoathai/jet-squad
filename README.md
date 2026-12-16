@@ -437,3 +437,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Kill feed icons:** offline knife kills show a knife and explosion kills (grenades, rockets, mines, fuel drums) show a blast instead of the gun you happened to hold.
 - **Profile:** 16 stat tiles in a clean 4×4 grid (adds Backstabs and Ghost zones); on landscape phones labels stay on one line.
 - **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
+- **Light and fuel cues:** every shot briefly lights the ground and walls around the muzzle (off in Low graphics), and a realistic soldier's jet flame sputters and shrinks when the tank is nearly empty.
