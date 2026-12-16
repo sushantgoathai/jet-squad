@@ -404,3 +404,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Soldier variety:** bots now wear different gear: helmets (some with goggles pushed up), patrol caps, balaclavas, boonie hats, and vests in olive, tan, black and green, so a fight doesn't look like clones.
 - **Training** has a 9th step that teaches crouching.
 - The small portraits (HUD, home screen, profile chip) now show the realistic soldier too.
+- **Footsteps:** soldiers walking near you make soft footsteps; crouch-walking is silent, so you can sneak up on someone.
