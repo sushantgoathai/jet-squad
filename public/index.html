@@ -3822,7 +3822,8 @@ function die(e, killer) {
   } else {
     e.deaths++;
     if (killer && killer !== e) killer.kills++;
-    pushKill(killer, e, killer && killer !== e ? killer.wi : null, e.lastHead && killer && killer !== e);
+    const kcause = e.knifedT != null && time - e.knifedT < .15 ? 'knife' : !e.lastHitGun ? 'boom' : null;
+    pushKill(killer, e, killer && killer !== e ? (kcause || killer.wi) : null, e.lastHead && killer && killer !== e && !kcause);
     if (e.lastHead && killer === player && e !== player) { player.headKills = (player.headKills || 0) + 1; if (!(toast.t > 0)) showToast('HEADSHOT!', .9); }
   }
   if (e === player) buzz([40, 30, 80]);
@@ -5844,12 +5845,14 @@ function drawHud() {
     ctx.font = '700 ' + Math.round(fs) + 'px Rajdhani, system-ui';
     kills.slice(-5).forEach((f, i) => {
       const K = f.kill, col = K.mine ? '#4dff7a' : '#ff5a5a', vt = K.v + (K.hs ? ' ⊕' : '');
-      const gw = f.wi != null && WEAPONS[f.wi] ? ((WEAPONS[f.wi].len || 24) + 34) * gs + 8 * u : 12 * u;
+      const gw = f.wi === 'knife' || f.wi === 'boom' ? 26 * u : f.wi != null && WEAPONS[f.wi] ? ((WEAPONS[f.wi].len || 24) + 34) * gs + 8 * u : 12 * u;
       const wk = ctx.measureText(K.k).width, wv = ctx.measureText(vt).width, tw = wk + gw + wv + 14 * u, x0 = xr - tw, fy = y0 + i * rh;
       ctx.globalAlpha = HUD_A * clamp(f.t, 0, 1);
       rrPath(x0, fy - 12 * u, tw, 15.5 * u, 4 * u); ctx.fillStyle = K.mine ? 'rgba(8,40,18,.62)' : 'rgba(40,8,10,.55)'; ctx.fill();
       hudText(K.k, x0 + 7 * u, fy, fs, col, 'left', 700);
-      if (f.wi != null && WEAPONS[f.wi]) { ctx.save(); ctx.translate(x0 + 7 * u + wk + 4 * u + 24 * gs, fy - 4.5 * u); ctx.scale(gs, gs); drawGun(f.wi); ctx.restore(); }
+      if (f.wi === 'knife') { const kx = x0 + 7 * u + wk + 5 * u, ky = fy - 4.5 * u; ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(kx + 4 * u, ky - 2 * u); ctx.lineTo(kx + 17 * u, ky); ctx.lineTo(kx + 4 * u, ky + 2 * u); ctx.fill(); ctx.fillStyle = '#3a2a1a'; ctx.fillRect(kx - 2 * u, ky - 2 * u, 6 * u, 4 * u); }
+      else if (f.wi === 'boom') { const bx = x0 + 7 * u + wk + 13 * u, by = fy - 4.5 * u; ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, rr = (k % 2 ? 3 : 7) * u; ctx.lineTo(bx + Math.cos(a) * rr, by + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(bx, by, 2.5 * u, 0, 6.283); ctx.fill(); }
+      else if (f.wi != null && WEAPONS[f.wi]) { ctx.save(); ctx.translate(x0 + 7 * u + wk + 4 * u + 24 * gs, fy - 4.5 * u); ctx.scale(gs, gs); drawGun(f.wi); ctx.restore(); }
       else hudText('▸', x0 + 7 * u + wk + 6 * u, fy, fs, col, 'center', 700);
       hudText(vt, x0 + 7 * u + wk + gw, fy, fs, col, 'left', 700);
     });
