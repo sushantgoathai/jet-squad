@@ -434,6 +434,9 @@ body.touch:not(.standalone) #installTip{display:block}
   #results .rwT small{width:100%}
 }
 @media (max-height:480px){#profStats{gap:6px}#profStats div{padding:5px 9px}#profStats span{font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#profStats b{font-size:15px}}
+#medalGrid .mgHead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb347}
+#medalGrid .mgHead:first-child{margin-top:0}#medalGrid .mgHead span{color:var(--muted);font-size:12px;letter-spacing:.04em}
+@media (max-height:480px){#medalGrid{gap:6px}#medalGrid .medal{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:1px;padding:6px 8px;align-items:center}#medalGrid .medal i{font-size:18px;grid-row:span 2}#medalGrid .medal b{font-size:13px}#medalGrid .medal span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#medalGrid .medal .mbar,#medalGrid .medal small{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -2441,7 +2444,10 @@ function openMedals() {
   const el = document.getElementById('medalGrid'); if (!el) return;
   const got = MEDALS.filter(m => PROG.medals[m[0]]).length;
   document.getElementById('medalProg').textContent = got + ' / ' + MEDALS.length + ' earned';
-  el.innerHTML = MEDALS.map(([id, ic, name, desc, f]) => { const [v, n] = f(PROG.st), on = !!PROG.medals[id]; return '<div class="medal' + (on ? ' on' : '') + '"><i>' + ic + '</i><b>' + esc(name) + '</b><span>' + esc(desc) + '</span><div class="mbar"><em style="width:' + Math.round(100 * clamp((v | 0) / n, 0, 1)) + '%"></em></div><small>' + (on ? 'Earned' : Math.min(v | 0, n).toLocaleString('en-IN') + ' / ' + n.toLocaleString('en-IN')) + '</small></div>'; }).join('');
+  const card = ([id, ic, name, desc, f]) => { const [v, n] = f(PROG.st), on = !!PROG.medals[id]; return '<div class="medal' + (on ? ' on' : '') + '"><i>' + ic + '</i><b>' + esc(name) + '</b><span>' + esc(desc) + '</span><div class="mbar"><em style="width:' + Math.round(100 * clamp((v | 0) / n, 0, 1)) + '%"></em></div><small>' + (on ? 'Earned' : Math.min(v | 0, n).toLocaleString('en-IN') + ' / ' + n.toLocaleString('en-IN')) + '</small></div>'; };
+  const GROUPS = [['Combat', ['first_blood', 'k100', 'k500', 'k2000', 'head50', 'knife10', 'nade25', 'snipe25', 'shot25', 'triple', 'gas5', 'prox5', 'drum10']], ['Stealth', ['ghost5', 'backstab10', 'silent25']], ['Story', ['lv1', 'lv10', 'lv20', 'ravana', 'asura', 'star10', 'star30', 'star60', 'pow5', 'pow36', 'perfect']], ['Collection & play', ['crate10', 'crate50', 'gunsmith', 'lvl10', 'air10', 'qwin5', 'daily10', 'login7']]];
+  const placed = new Set(GROUPS.flatMap(g => g[1])), rest = MEDALS.filter(m => !placed.has(m[0]));
+  el.innerHTML = GROUPS.map(([title, ids]) => { const list = ids.map(id => MEDALS.find(m => m[0] === id)).filter(Boolean); if (!list.length) return ''; const n = list.filter(m => PROG.medals[m[0]]).length; return '<h3 class="mgHead">' + esc(title) + '<span>' + n + ' / ' + list.length + '</span></h3>' + list.map(card).join(''); }).join('') + (rest.length ? '<h3 class="mgHead">More<span></span></h3>' + rest.map(card).join('') : '');
   showMenu('medals', '');
 }
 // ---- weekly challenge: one story level with a twist, new every week

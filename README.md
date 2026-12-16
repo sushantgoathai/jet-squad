@@ -438,3 +438,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Profile:** 16 stat tiles in a clean 4×4 grid (adds Backstabs and Ghost zones); on landscape phones labels stay on one line.
 - **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
 - **Light and fuel cues:** every shot briefly lights the ground and walls around the muzzle (off in Low graphics), and a realistic soldier's jet flame sputters and shrinks when the tank is nearly empty.
+- **Medals in groups:** the Medals screen is split into Combat, Stealth, Story and Collection & play, each with its own earned count; on landscape phones each medal is a compact two-line card so three rows fit.
