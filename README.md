@@ -382,3 +382,4 @@ Gameplay doesn't change at any setting. Damage, physics and online play are the 
 - **Armory:** body armor and grenade pouch on the left, every gun as a card in a 3-5 column grid on the right.
 - **Store, Profile, Multiplayer, Weekly, Lobby:** two-column layouts; the Story screen also shows your progress and the next 4 levels.
 - On computers the cards are bigger.
+- **Realistic soldier (new default):** grown-up proportions, combat shirt, plate carrier with magazine pouches, belt, cargo trousers with knee pads, tactical boots, elbow pads and gloves; enemy and ally bots wear ballistic helmets with chin straps; faces have a real eye, brow, nose and jaw, and every look item (hair, faces, headgear, gloves, boots, accessories, outfits) still shows. Guns are drawn a little smaller to match. Hit boxes, headshots and where bullets come from are exactly the same. The old big-head look is still there: Settings, then Soldier style, then Cartoon.

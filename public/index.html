@@ -76,6 +76,7 @@ svg.bIc{position:absolute;top:14px;right:16px;width:clamp(40px,8vh,64px);height:
 .bCard{border-radius:4px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
 .quickRow .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.battleBtn{animation:none}.tile::after,.bCard::after,.battleBtn::after{display:none}}
+#charRow button.btn{padding:4px 12px;font-size:12px}#charRow button.btn.on{border-color:var(--saffron);color:var(--saffron)}
 #gfxRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}#gfxRow button.btn{padding:4px 12px;font-size:12px}#gfxRow button.btn.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
 #vdBanner{display:flex;flex-direction:column;gap:2px}#vdBanner b{font-family:var(--f-display);font-size:clamp(34px,7vw,56px);letter-spacing:.06em;line-height:1}#vdBanner span{color:var(--muted);font-size:14px}#vdBanner.win b{color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.45)}#vdBanner.lose b{color:#ff5a5a}#vdBanner.mid b{color:#ffd9a0}@media (max-height:480px){#vdBanner b{font-size:34px}}
 #myStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));width:min(640px,100%)}@media (max-height:480px){#myStats{gap:6px}#myStats div{padding:4px 10px;border-radius:10px}#myStats b{font-size:15px}#myStats span{font-size:10px}}
@@ -571,6 +572,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <label class="sl" for="setSStick"><span>Stick size</span><input type="range" id="setSStick" min="70" max="140" step="5"><b id="setSStickV"></b></label>
         <label class="sl" for="setSDead"><span>Dead zone</span><input type="range" id="setSDead" min="5" max="35" step="5"><b id="setSDeadV"></b></label>
         <label class="tg" for="setDoodle"><input type="checkbox" id="setDoodle"><span>Classic cartoon look (Mini Militia style)</span></label>
+        <div class="gfxRow" id="charRow"><span>Soldier style</span><button class="btn ghost" data-act="setChar:real">Realistic</button><button class="btn ghost" data-act="setChar:cartoon">Cartoon</button></div>
         <div class="gfxRow" id="gfxRow"><span>Graphics quality</span><button class="btn ghost" data-act="setGfx:low">Low</button><button class="btn ghost" data-act="setGfx:medium">Medium</button><button class="btn ghost" data-act="setGfx:high">High</button></div>
         <label class="tg" for="setLow" hidden><input type="checkbox" id="setLow"><span>Low graphics (faster)</span></label>
         <label class="tg" for="setMini"><input type="checkbox" id="setMini"><span>Minimap</span></label>
@@ -660,7 +662,7 @@ async function keepAwake() {
 }
 try { document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') keepAwake(); }); } catch (e) {}
 // ---------- Player settings (saved on this device) ----------
-const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium'};
+const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, char: 'real', sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium'};
 let SET = JSON.parse(JSON.stringify(SET_DEFAULT));
 try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
 SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
@@ -945,7 +947,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
   crateDone: () => crateDone(), betaToggle: k => betaToggle(k), loSlot: k => { LO_SLOT = (k | 0) ? 1 : 0; buildLoadout(); },
@@ -969,12 +971,14 @@ if (document.addEventListener) document.addEventListener('click', e => {
 // ---------- Settings screen ----------
 let settingsFrom = 'main';
 const SET_IN = [['setHud', 'hud', 100, '%', .7, 1.4], ['setAlpha', 'alpha', 100, '%', .3, 1], ['setCtrl', 'ctrl', 100, '%', .7, 1.4], ['setVm', 'vm', 100, '%', 0, 1], ['setVmu', 'vmu', 100, '%', 0, 1], ['setVs', 'vs', 100, '%', 0, 1], ['setSAim', 'sAim', 100, '%', .3, 1], ['setSFire', 'sFire', 100, '%', .4, .95], ['setSStick', 'sStick', 100, '%', .7, 1.4], ['setSDead', 'sDead', 100, '%', .05, .35]], SET_CB = [['setDoodle', 'doodle'], ['setLow', 'low'], ['setMini', 'mini'], ['setDmg', 'dmg'], ['setAim', 'aim'], ['setShake', 'shake'], ['setVib', 'vib']];
+function setChar(q) { SET.char = q === 'cartoon' ? 'cartoon' : 'real'; saveSettings(); syncSettingsUI(); sfx('click'); for (const k in _lookPics) delete _lookPics[k]; }
 function setGfx(q) {
   if (!['low', 'medium', 'high'].includes(q)) return;
   SET.gfx = q; SET.low = q === 'low'; SET.lowAsked = true; LOWGFX = q === 'low'; GFX_HI = q === 'high'; saveSettings(); try { resize(); } catch (e) {} syncSettingsUI(); sfx('click');
 }
 function syncSettingsUI() {
   for (const b of document.querySelectorAll ? document.querySelectorAll('#gfxRow button') : []) b.classList.toggle('on', b.getAttribute('data-act') === 'setGfx:' + SET.gfx);
+  for (const b of document.querySelectorAll ? document.querySelectorAll('#charRow button') : []) b.classList.toggle('on', b.getAttribute('data-act') === 'setChar:' + (SET.char === 'cartoon' ? 'cartoon' : 'real'));
   for (const [id, k, mul, unit] of SET_IN) { const el = document.getElementById(id); if (el) el.value = Math.round(SET[k] * mul); const v = document.getElementById(id + 'V'); if (v) v.textContent = Math.round(SET[k] * mul) + unit; }
   for (const [id, k] of SET_CB) { const el = document.getElementById(id); if (el) el.checked = !!SET[k]; }
   for (const k in SENSI) { const b = document.getElementById('sensi_' + k); if (b && b.classList) b.classList.toggle('on', SET.sPre === k); }
@@ -2496,11 +2500,11 @@ function soldierEnt(over) {
 }
 function renderSoldierTo(canvas, e, scale, cx, cy, headOnly) {
   const g = canvas.getContext('2d'), keep = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
-  ctx = g; try { ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale); if (headOnly) drawDoodleAvatar(0, 0, 10.5, e); else if (SET.doodle) drawSoldierDoodle(e); else drawSoldier(e); ctx.restore(); } catch (err) {} ctx = keep;
+  ctx = g; try { ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale); if (headOnly) drawDoodleAvatar(0, 0, 10.5, e); else drawSoldier(e); ctx.restore(); } catch (err) {} ctx = keep;
 }
 const _lookPics = {};
 function lookPic(it) {
-  const key = it.id + '|' + lookStr(myLook()) + PROG.equip.helm + PROG.equip.color + (SET.doodle ? 1 : 0);
+  const key = it.id + '|' + lookStr(myLook()) + PROG.equip.helm + PROG.equip.color + (SET.doodle ? 1 : 0) + (SET.char || 'real');
   if (_lookPics[key]) return _lookPics[key];
   try {
     const c = document.createElement('canvas'); c.width = 128; c.height = 86; const head = it.slot === 'hair' || it.slot === 'face';
@@ -4620,6 +4624,122 @@ function drawSoldierDoodle(e) {
   ctx.lineCap = 'butt';
   if (e.meleeT > 0) drawMeleeSwoosh(e);
 }
+// ---- realistic soldier: grown-up proportions (about four heads tall), combat shirt, plate carrier with
+// magazine pouches, belt, cargo trousers with knee pads, tactical boots, gloves, helmets. Same size and
+// shoulder point as the cartoon one, so hit boxes, headshots and bullets line up exactly the same.
+function drawSoldierReal(e) {
+  const d = e.dir, hurt = (e.hurt || 0) > 0, O = '#14110e';
+  const LK = e.look || {}, OF = OUTFITS[LK.outfit];
+  const shirt = hurt ? '#ffffff' : OF ? OF.s : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#9c9474', .68), shirtD = tone(shirt, -.2);
+  const pants = hurt ? '#f2f2f2' : OF ? OF.p : mixHex(e.color.length === 7 ? e.color : '#7d6e52', '#6c6450', .7), pantsD = tone(pants, -.22);
+  const skin = hurt ? '#ffffff' : skinOf(e), skinD = tone(skin, -.2);
+  const vest = hurt ? '#e9e9e9' : tone(mixHex(shirt, e.team === 'B' || (e.isBot && e.team !== 'A') ? '#3b3a35' : '#4d5338', .62), -.12), vestD = tone(vest, -.28), vestL = tone(vest, .18);
+  const BW = LK.body === 'body_slim' ? .88 : LK.body === 'body_heavy' ? 1.14 : 1, PK = PACKS[LK.pack] || PACKS.pack_std;
+  const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02), air = !e.onGround;
+  const glove = (!hurt && GLOVES[LK.glove]) || (e.isBot ? '#2b2b2b' : '#3a332a'), boot = (!hurt && BOOTS[LK.boot]) || '#2a241e';
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+  const bx = -d * 7.5;
+  // jetpack: two tanks on the back, nozzles at the hips
+  if (e.thr) for (const ox of [-2.6, 2.6]) {
+    const fl = 15 + Math.random() * 12, x = bx + ox;
+    ctx.fillStyle = e.trail ? e.trail[Math.floor(time * 8) % (e.trail.length === 3 ? 3 : 1)] : '#ff7a1a'; ctx.beginPath(); ctx.moveTo(x - 2.6, 8); ctx.quadraticCurveTo(x, 8 + fl * 1.3, x + 2.6, 8); ctx.fill();
+    ctx.fillStyle = e.trail ? e.trail[1] : '#ffe46b'; ctx.beginPath(); ctx.moveTo(x - 1.4, 8); ctx.quadraticCurveTo(x, 8 + fl * .8, x + 1.4, 8); ctx.fill();
+  }
+  ctx.fillStyle = PK[0];
+  for (const ox of [-2.6, 2.6]) { rrPath(bx + ox - 2.6, -9, 5.2, 15, 2.4); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = PK[1]; ctx.fillRect(bx - 4.4, -7.5, 1.2, 11); ctx.fillRect(bx + .8, -7.5, 1.2, 11);
+  ctx.fillStyle = '#4c5159'; for (const ox of [-2.6, 2.6]) { rrPath(bx + ox - 1.8, 5.5, 3.6, 2.8, 1); ctx.fill(); ctx.stroke(); }
+  // legs: thigh, knee pad, shin and boot, bending at the knee
+  const leg = (x, a, bend, back) => {
+    ctx.save(); ctx.translate(x, 5); ctx.rotate(a);
+    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.9, -1, 5.8, 9.4, 2.2); ctx.fill(); ctx.stroke();
+    if (!back && !hurt) { ctx.fillStyle = pantsD; rrPath(-d * .2 - 1.6, 2.2, 3.2, 3.6, .8); ctx.fill(); }   // thigh pocket
+    ctx.translate(0, 8.2); ctx.rotate(-bend * d);
+    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.6, -.6, 5.2, 8.4, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hurt ? '#ddd' : '#24262a'; rrPath(-2.8 + d * .6, -1.2, 5, 3.2, 1.4); ctx.fill();   // knee pad
+    ctx.fillStyle = boot; ctx.beginPath(); ctx.moveTo(-2.7, 6.6); ctx.lineTo(2.7, 6.6); ctx.lineTo(2.9 + d * 2.6, 8.4); ctx.lineTo(2.9 + d * 3, 9.8); ctx.lineTo(-2.9, 9.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-2.9, 9, 5.8 + Math.max(0, d) * 3 + (d < 0 ? -3 : 0), .9);
+    ctx.restore();
+  };
+  if (air) { leg(-2.2 * d, d * .55, .7, true); leg(2.2 * d, d * .2, .35, false); }
+  else if (moving) { leg(-2.2 * d, -ph * .55 * d, Math.max(0, ph) * .7 + .1, true); leg(2.2 * d, ph * .55 * d, Math.max(0, -ph) * .7 + .1, false); }
+  else { leg(-2.2 * d, -.08 * d, .06, true); leg(2.4 * d, .1 * d, .04, false); }
+  ctx.save(); ctx.translate(0, breathe(e) * .7);
+  // torso: combat shirt, plate carrier, pouches, belt
+  ctx.save(); ctx.scale(BW, 1); ctx.lineWidth = 1.3 / BW;
+  ctx.fillStyle = shirt; rrPath(-6, -8.6, 12, 14.4, 3.2); ctx.fill();
+  if (OF && OF.camo && !hurt) { ctx.save(); rrPath(-6, -8.6, 12, 14.4, 3.2); ctx.clip(); ctx.fillStyle = OF.camo[0]; ctx.beginPath(); ctx.ellipse(-3, -5, 2.8, 1.8, .5, 0, Math.PI * 2); ctx.ellipse(3, 2, 3, 1.9, -.4, 0, Math.PI * 2); ctx.fill(); if (OF.camo[1]) { ctx.fillStyle = OF.camo[1]; ctx.beginPath(); ctx.ellipse(2.5, -4, 2.2, 1.4, .2, 0, Math.PI * 2); ctx.ellipse(-3, 3, 2.4, 1.5, -.3, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
+  ctx.stroke();
+  ctx.fillStyle = vest; rrPath(-5.6, -7.6, 11.2, 10.8, 2); ctx.fill(); ctx.stroke();
+  if (!hurt) {
+    ctx.fillStyle = vestD; for (const yy of [-5.6, -3.8]) ctx.fillRect(-4.6, yy, 9.2, .7);   // MOLLE webbing
+    ctx.fillStyle = vestL; ctx.fillRect(-5.2 + (d > 0 ? 0 : 7.6), -7.2, 2.8, 1.4);   // shoulder strap edge
+    for (const px of [-4.4, -1.4, 1.6]) { ctx.fillStyle = vestD; rrPath(px, -2.4, 2.8, 4.4, .7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = .6; ctx.stroke(); ctx.fillStyle = vestL; ctx.fillRect(px + .3, -2.4, 2.2, .9); }
+    ctx.strokeStyle = O; ctx.lineWidth = 1.3 / BW;
+    if (!LOWGFX) { ctx.save(); rrPath(-6, -8.6, 12, 14.4, 3.2); ctx.clip(); const g = ctx.createLinearGradient(-6 * d, 0, 6 * d, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(255,255,255,.14)'); ctx.fillStyle = g; ctx.fillRect(-7, -9, 14, 16); ctx.restore(); }
+  }
+  ctx.fillStyle = '#2d2820'; ctx.fillRect(-6, 3.6, 12, 2); ctx.fillStyle = '#8b8778'; ctx.fillRect(d * 1.2 - 1, 3.5, 2, 2.2);   // belt and buckle
+  if (OF && OF.gold && !hurt) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(-5.6, -8.2, 3, 1.4); ctx.fillRect(2.6, -8.2, 3, 1.4); }
+  if (OF && OF.band && !hurt) { ctx.fillStyle = OF.band; ctx.fillRect(-6, -4.5, 2, 4); }
+  if (!hurt && LK.acc && LK.acc !== 'acc_none') { ctx.save(); ctx.translate(0, -1.6); ctx.scale(.78, .78); drawAccessory(LK.acc, d, O, bx / .78); ctx.restore(); }
+  ctx.restore(); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+  // neck and head
+  ctx.fillStyle = skinD; ctx.fillRect(-1.6, -11, 3.4, 3.2);
+  const hy = -15.6, hr = BW > 1 ? 5.9 : BW < 1 ? 5.4 : 5.6, hx = d * .5;
+  if (LK.hair === 'hair_long' && !hurt && !(e.helm && e.helm !== 'helm_classic')) { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-d * (hr + .4), hy + 2.4, 1.8, 4.4, -d * .3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx, hy, hr * .9, hr * 1.04, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx + d * hr * .55, hy + hr * .25); ctx.quadraticCurveTo(hx + d * hr * .95, hy + hr * .9, hx + d * hr * .2, hy + hr * 1.02); ctx.lineTo(hx - d * hr * .2, hy + hr * .8); ctx.fill();   // jaw
+  ctx.beginPath(); ctx.moveTo(hx + d * hr * .82, hy - hr * .2); ctx.quadraticCurveTo(hx + d * (hr * .82 + 1.6), hy + hr * .25, hx + d * hr * .82, hy + hr * .38); ctx.fill();   // nose
+  if (!LOWGFX && !hurt) { ctx.save(); ctx.beginPath(); ctx.ellipse(hx, hy, hr * .9, hr * 1.04, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(hx - d * hr * .9, hy + hr * .3, hr * .8, hr * 1.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.ellipse(hx, hy, hr * .9, hr * 1.04, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = skinD; ctx.beginPath(); ctx.ellipse(hx - d * hr * .15, hy + .6, 1.1, 1.6, 0, 0, Math.PI * 2); ctx.fill();   // ear
+  // face
+  const ex = hx + d * hr * .48, ey = hy - .6, faceId = e.look && e.look.face ? e.look.face : (e === player || (!e.isBot && !e.remote)) ? 'face_shades' : (e.isBot ? 'face_angry' : 'face_calm');
+  if (!hurt) {
+    if (faceId === 'face_shades') { ctx.fillStyle = '#101214'; ctx.beginPath(); ctx.moveTo(hx - d * hr * .2, ey - 1.3); ctx.lineTo(hx + d * hr * .98, ey - 1.1); ctx.lineTo(hx + d * hr * .9, ey + 1.3); ctx.lineTo(hx + d * hr * .25, ey + 1.1); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(160,200,255,.55)'; ctx.fillRect(ex - .6 * d, ey - .8, d * 1.4, .7); }
+    else if (faceId === 'face_goggles') { ctx.fillStyle = '#3b3b3b'; ctx.fillRect(hx - hr * .9, ey - 1.2, hr * 1.8, 1.6); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.ellipse(ex, ey, 1.9, 1.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(ex - .6, ey - .9, .8, .6); }
+    else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, ey, 1.15, .85, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1c1a18'; ctx.beginPath(); ctx.arc(ex + d * .45, ey, .55, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = '#2a2019'; ctx.lineWidth = .9; ctx.beginPath();   // brow
+    if (faceId === 'face_angry') { ctx.moveTo(ex - d * 1.4, ey - 2.4); ctx.lineTo(ex + d * 1.4, ey - 1.4); } else if (faceId !== 'face_shades' && faceId !== 'face_goggles') { ctx.moveTo(ex - d * 1.3, ey - 1.8); ctx.lineTo(ex + d * 1.3, ey - 2); }
+    ctx.stroke();
+    if (faceId === 'face_scar') { ctx.strokeStyle = '#b5524a'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(ex - d * .8, ey - 2.6); ctx.lineTo(ex + d * .6, ey + 2.2); ctx.stroke(); }
+    if (faceId === 'face_beard') { ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.moveTo(hx - d * hr * .25, hy + 1.4); ctx.quadraticCurveTo(hx + d * hr * .9, hy + 1.2, hx + d * hr * .75, hy + hr * .6); ctx.quadraticCurveTo(hx + d * hr * .3, hy + hr * 1.2, hx - d * hr * .2, hy + hr * .75); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = '#5a3a30'; ctx.lineWidth = .8; ctx.beginPath();   // mouth
+    if (faceId === 'face_grin') { ctx.fillStyle = '#fff'; ctx.moveTo(ex - d * .6, hy + 2.9); ctx.quadraticCurveTo(ex + d * .6, hy + 4.4, ex + d * 1.6, hy + 2.6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else if (faceId !== 'face_beard') { ctx.moveTo(ex - d * .4, hy + 3.2); ctx.lineTo(ex + d * 1.2, hy + (e.hurt > 0 ? 3.6 : 3)); ctx.stroke(); }
+  }
+  ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+  // headgear: combat helmet for soldiers, or the player's own hair and headgear
+  const helm = e.helm && e.helm !== 'helm_classic';
+  if (helm) { ctx.save(); ctx.translate(hx, hy); ctx.scale(1.24 * hr / 10.5 * 1.05, 1.24 * hr / 10.5 * 1.05); ctx.translate(0, 16); drawHelm(e, shirt, shirtD, tone(shirt, .3), d); ctx.restore(); }
+  else if (e.isBot || e.remote && !LK.hair) {   // ballistic helmet with side rail and chin strap
+    const hc = hurt ? '#eee' : e.team === 'A' ? '#5b6340' : tone(pants, -.3);
+    ctx.fillStyle = hc; ctx.beginPath(); ctx.moveTo(hx - d * hr * 1.05, hy + .4); ctx.quadraticCurveTo(hx - d * hr * 1.1, hy - hr * 1.35, hx + d * hr * .2, hy - hr * 1.3); ctx.quadraticCurveTo(hx + d * hr * 1.15, hy - hr * 1.05, hx + d * hr * 1.05, hy - hr * .45); ctx.lineTo(hx - d * hr * .2, hy - hr * .35); ctx.lineTo(hx - d * hr * .5, hy + .4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tone(hc, -.25); ctx.fillRect(hx - d * hr * .9 - (d < 0 ? 2.4 : 0), hy - hr * .55, 2.4, 1.1);
+    ctx.strokeStyle = '#2b2620'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(hx - d * hr * .5, hy + .4); ctx.lineTo(hx + d * hr * .35, hy + hr * .95); ctx.stroke(); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+  } else if (!hurt) { ctx.save(); ctx.translate(hx, hy); ctx.scale(hr / 10.5 * 1.02, hr / 10.5 * 1.02); drawHair(LK.hair || 'hair_short', 0, 10.5, d); ctx.restore(); }
+  // arms and gun, from the shoulder (same point the bullets come from)
+  ctx.save(); ctx.translate(0, -4); ctx.rotate(armAngle(e)); if (d < 0) ctx.scale(1, -1);
+  ctx.fillStyle = shirtD; rrPath(-1, .8, 12, 3.8, 1.9); ctx.fill(); ctx.stroke();   // far arm
+  const GS = .86;   // guns a little smaller than on the cartoon soldier, to match the body
+  if (isDual(e)) { ctx.save(); ctx.translate(-3, 6); ctx.scale(GS, GS); ctx.globalAlpha *= .92; drawGun(e.wi, e.skin); ctx.restore(); }
+  if (!e.noGun) { ctx.save(); ctx.scale(GS, GS); drawGun(e.wi, e.skin); ctx.restore(); }
+  ctx.fillStyle = shirt; rrPath(-2.6, -2.4, 7.4, 4.6, 2.2); ctx.fill(); ctx.stroke();   // upper arm
+  ctx.fillStyle = tone(shirt, -.08); rrPath(3.8, -1.6, 5.6, 3.8, 1.8); ctx.fill(); ctx.stroke();   // forearm
+  ctx.fillStyle = hurt ? '#ddd' : '#2a2c30'; rrPath(3, -2.2, 2.4, 4.8, 1); ctx.fill();   // elbow pad
+  ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(9.4, .9, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  { const L0 = WEAPONS[e.wi].len || 24; if (L0 > 20 && !isDual(e)) { ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(Math.min(17, L0 * .62 * GS), 1.1, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } }
+  if ((e.flash || 0) > 0) {
+    const L = ((WEAPONS[e.wi].len || 24) + 4) * GS, sc = .85 + Math.random() * .4, rot = Math.random() * .6;
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#b36b00'; ctx.lineWidth = .8; ctx.beginPath();
+    for (let k = 0; k < 12; k++) { const rr = (k % 2 ? 3 : (k % 4 ? 6.5 : 9)) * sc, an = rot + k * Math.PI / 6; ctx.lineTo(L + 4 * sc + Math.cos(an) * rr * (k % 4 === 0 ? 1.35 : 1), Math.sin(an) * rr * .8); }
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(L + 4 * sc, 0, 2.4 * sc, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+  ctx.lineCap = 'butt';
+  if (e.meleeT > 0) drawMeleeSwoosh(e);
+}
 // the doodle hero's face, for the HUD
 function drawDoodleAvatar(cx, cy, r, who) {
   const e = who || player, O = '#1b1713', LK = (e && e.look) || {}, k = r / 10.5;
@@ -4631,7 +4751,7 @@ function drawDoodleAvatar(cx, cy, r, who) {
   ctx.restore();
 }
 function drawSoldier(e) {
-  if (SET.doodle && !e.isBoss) return drawSoldierDoodle(e);
+  if (SET.doodle && !e.isBoss) return SET.char === 'cartoon' ? drawSoldierDoodle(e) : drawSoldierReal(e);
   const d = e.dir, hurt = (e.hurt || 0) > 0, OF = e.look && OUTFITS[e.look.outfit], base = OF ? OF.s : e.color, PKc = e.look && PACKS[e.look.pack];
   const T = hurt ? '#ffffff' : base, Td = hurt ? '#f2f2f2' : tone(base, -.32), Tl = hurt ? '#ffffff' : tone(base, .35);
   const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02);
