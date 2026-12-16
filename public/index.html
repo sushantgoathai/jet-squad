@@ -2039,7 +2039,7 @@ function loadProg(raw) {
     if (raw.owned && typeof raw.owned === 'object') for (const k in raw.owned) if (SHOP.some(it => it.id === k)) p.owned[k] = 1;
     if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail', 'hair', 'face', 'outfit', 'pack', 'body', 'tone', 'glove', 'boot', 'acc']) if (p.owned[raw.equip[slot]] && SHOP.find(it => it.id === raw.equip[slot]).slot === slot) p.equip[slot] = raw.equip[slot];
     p.xp = clamp(+raw.xp || 0, 0, 1e8) | 0;
-    if (raw.st && typeof raw.st === 'object') for (const k of ['backstab', 'crouch', 'crate', 'kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
+    if (raw.st && typeof raw.st === 'object') for (const k of ['ghost', 'backstab', 'crouch', 'crate', 'kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
     if (raw.medals && typeof raw.medals === 'object') for (const k of Object.keys(raw.medals).slice(0, 80)) if (/^[a-z0-9_]{1,24}$/.test(k)) p.medals[k] = 1;
     if (raw.daily && typeof raw.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.date) && Array.isArray(raw.daily.list) && raw.daily.list.length === 3)
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
@@ -2209,7 +2209,7 @@ function showLoginCal(got) {
 }
 // ---- medals
 const MEDALS = [
-  ['backstab10', '🗡️', 'Shadow', 'Get 10 backstab takedowns', s => [s.backstab, 10]], ['silent25', '🤫', 'Silent hunter', 'Get 25 kills while crouching', s => [s.crouch, 25]], ['crate10', '📦', 'Quartermaster', 'Open 10 crates', s => [s.crate, 10]], ['crate50', '🎁', 'Arms dealer', 'Open 50 crates', s => [s.crate, 50]],
+  ['ghost5', '👻', 'Ghost', 'Clear 5 story zones without being seen', s => [s.ghost, 5]], ['backstab10', '🗡️', 'Shadow', 'Get 10 backstab takedowns', s => [s.backstab, 10]], ['silent25', '🤫', 'Silent hunter', 'Get 25 kills while crouching', s => [s.crouch, 25]], ['crate10', '📦', 'Quartermaster', 'Open 10 crates', s => [s.crate, 10]], ['crate50', '🎁', 'Arms dealer', 'Open 50 crates', s => [s.crate, 50]],
   ['first_blood', '🩸', 'First blood', 'Defeat your first enemy', s => [s.kills, 1]], ['k100', '🎯', 'Sharpshooter', 'Defeat 100 enemies', s => [s.kills, 100]],
   ['k500', '💀', 'Army of one', 'Defeat 500 enemies', s => [s.kills, 500]], ['k2000', '☠️', 'Legend', 'Defeat 2,000 enemies', s => [s.kills, 2000]],
   ['lv1', '🚩', 'First mission', 'Win a story level', s => [s.lv, 1]], ['lv10', '🏯', 'Gates of Lanka', 'Unlock level 10', () => [unlocked + 1, 10]],
@@ -7517,16 +7517,19 @@ function updateZones(dt) {
   if (!ZONES || completing || state !== 'play') return;
   // wake guards: you are close, they were hit, or a neighbour woke up
   const live = ents.filter(e => e.isBot && !e.isBoss && !e.dead);
-  for (const e of live) if (e.dormant && !player.dead && guardSpots(e)) { e.dormant = false; addFloatText(e.x + e.w / 2, e.y - 16, '!', '#ff5a4d'); }
+  for (const e of live) if (e.dormant && !player.dead && guardSpots(e)) { e.dormant = false; addFloatText(e.x + e.w / 2, e.y - 16, '!', '#ff5a4d'); if (ZONES[e.zone]) ZONES[e.zone].spotted = true; }
   if (!STEALTH_HINT && !player.dead && !(toast.t > 0) && live.some(e => e.dormant && Math.hypot(e.x - player.x, e.y - player.y) < 650)) {   // once per device: explain stealth
     STEALTH_HINT = true; try { localStorage.setItem('js_hint_stealth', '1'); } catch (er) {}
     showToast("THEY HAVEN'T SEEN YOU", 5, isTouch ? 'Crouch, sneak up behind a guard and tap the knife for a silent takedown' : 'Crouch (S), sneak up behind a guard and press F to knife them silently');
   }
-  for (const e of live) if (e.dormant && live.some(o => !o.dormant && o.zone === e.zone && Math.hypot(o.x - e.x, o.y - e.y) < 380)) e.dormant = false;
+  for (const e of live) if (e.dormant && live.some(o => !o.dormant && o.zone === e.zone && Math.hypot(o.x - e.x, o.y - e.y) < 380)) { e.dormant = false; if (ZONES[e.zone]) ZONES[e.zone].spotted = true; }
   // gates
   ZONES.forEach((z, zi) => {
     if (z.cleared || live.some(e => e.zone === zi)) return;
     z.cleared = true;
+    if (z.n > 0 && !z.spotted) {   // cleared the whole zone without a single guard noticing you
+      const c = 20 + 5 * z.n; addCoins(c); if (!online) stat('ghost'); celebrate('GHOST', 'Zone cleared without being seen · +' + c + ' coins');
+    }
     if (z.gate) {
       const gi = P.indexOf(z.gate); if (gi >= 0) P.splice(gi, 1);
       for (let k = 0; k < 40; k++) addPart(z.gate.x + 12, rnd(0, WORLD_H), rnd(-120, 120), rnd(-200, 200), rnd(.6, 1.2), k % 2 ? '#ffd23f' : '#ff9933', rnd(3, 6), 0);
@@ -8199,7 +8202,8 @@ function startLevel(i, skipCut, retry) {
   const map = getLevelMap(L);
   zoneIdx = 0; zoneShown = -1;
   if (ZONES) {
-    ZONES.forEach(z => { z.cleared = false; });
+    ZONES.forEach(z => { z.cleared = false; z.spotted = false; z.n = 0; });
+    map.guards.forEach(g => { if (ZONES[g.zone]) ZONES[g.zone].n++; });
     L.target = map.guards.length;
     const hpK = i / (STORY.length - 1);
     map.guards.forEach(g => {

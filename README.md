@@ -432,3 +432,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Guards turn to look:** a story guard who hears gunfire too far away to be sure (750–1000px) turns to face it but stays unaware. No fuel drum is ever left within 320px of where you start.
 - **Story results:** the mission report now has 8 stat tiles in two rows of four (adds Headshots and Silent takedowns), and on landscape phones the stars become a slim row so the whole report fits without scrolling.
 - **Bots use drums too:** on Normal and Hard (not in story), a bot whose target stands within ~85px of a fuel drum may shoot the drum instead. Don't camp next to one.
+- **Ghost bonus:** clear a whole story zone without any guard noticing you and you get "GHOST" plus 20 coins + 5 per guard. New medal "Ghost" for 5 ghosted zones.
