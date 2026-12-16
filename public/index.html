@@ -5092,6 +5092,13 @@ function drawEnt(e) {
   if (storyMode && !SPECIAL && e.isBot && e.team === 'B' && WEAPONS[e.wi] && WEAPONS[e.wi].sniper && e.ai.target === player && !player.dead && Math.hypot(player.x - e.x, player.y - e.y) < 950) {
     const s = shoulder(e); ctx.save(); ctx.strokeStyle = 'rgba(255,40,40,' + (.35 + .25 * Math.sin(time * 10)).toFixed(2) + ')'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + Math.cos(e.aim) * 950, s.y + Math.sin(e.aim) * 950); ctx.stroke(); ctx.restore();
+  } else if (!online && e.isBot && !e.dead && !e.dormant && e.ai && e.ai.target === player && player && !player.dead && WEAPONS[e.wi] && WEAPONS[e.wi].sniper) {
+    // scope glint: a sniper looking your way flashes, so a long shot never comes from nowhere
+    const s = shoulder(e), gx = s.x + Math.cos(e.aim) * 12, gy = s.y + Math.sin(e.aim) * 12 - 2.5, k = .55 + .45 * Math.sin(time * 7 + (e.id | 0));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,248,214,' + (.45 * k).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(gx, gy, 6 + 4 * k, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,' + (.95 * k).toFixed(3) + ')'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(gx - 17 * k, gy); ctx.lineTo(gx + 17 * k, gy); ctx.moveTo(gx, gy - 10 * k); ctx.lineTo(gx, gy + 10 * k); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, 6.283); ctx.fill(); ctx.restore();
   }
   if (online) drawChatBubble(e);
 }
