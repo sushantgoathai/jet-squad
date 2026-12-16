@@ -2040,7 +2040,7 @@ function loadProg(raw) {
     if (raw.owned && typeof raw.owned === 'object') for (const k in raw.owned) if (SHOP.some(it => it.id === k)) p.owned[k] = 1;
     if (raw.equip && typeof raw.equip === 'object') for (const slot of ['color', 'helm', 'skin', 'trail', 'hair', 'face', 'outfit', 'pack', 'body', 'tone', 'glove', 'boot', 'acc']) if (p.owned[raw.equip[slot]] && SHOP.find(it => it.id === raw.equip[slot]).slot === slot) p.equip[slot] = raw.equip[slot];
     p.xp = clamp(+raw.xp || 0, 0, 1e8) | 0;
-    if (raw.st && typeof raw.st === 'object') for (const k of ['ghost', 'backstab', 'crouch', 'crate', 'kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
+    if (raw.st && typeof raw.st === 'object') for (const k of ['drum', 'ghost', 'backstab', 'crouch', 'crate', 'kills', 'boss', 'lv', 'pow', 'nade', 'knife', 'shot', 'snipe', 'rocket', 'air', 'qwin', 'deaths', 'perfect', 'play', 'streak3', 'daily', 'head', 'gas', 'prox']) p.st[k] = clamp(+raw.st[k] || 0, 0, 1e9) | 0;
     if (raw.medals && typeof raw.medals === 'object') for (const k of Object.keys(raw.medals).slice(0, 80)) if (/^[a-z0-9_]{1,24}$/.test(k)) p.medals[k] = 1;
     if (raw.daily && typeof raw.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.date) && Array.isArray(raw.daily.list) && raw.daily.list.length === 3)
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
@@ -2171,7 +2171,7 @@ const DAILY_POOL = [
   {id: 'nd3', key: 'nade', n: 3, text: 'Get 3 explosive kills', c: 80}, {id: 'kn2', key: 'knife', n: 2, text: 'Get 2 knife kills', c: 80},
   {id: 'sh5', key: 'shot', n: 5, text: 'Get 5 shotgun kills', c: 80}, {id: 'sn3', key: 'snipe', n: 3, text: 'Get 3 sniper kills', c: 80},
   {id: 'ad2', key: 'air', n: 2, text: 'Pick up 2 airdrop guns', c: 60}, {id: 'qw1', key: 'qwin', n: 1, text: 'Win a quick battle', c: 80},
-  {id: 'hd5', key: 'head', n: 5, text: 'Get 5 headshot kills', c: 80}, {id: 'cr3', key: 'crouch', n: 3, text: 'Get 3 kills while crouching', c: 80}, {id: 'bs1', key: 'backstab', n: 1, text: 'Knife an enemy from behind', c: 90}, {id: 'cb1', key: 'crate', n: 1, text: 'Open a crate', c: 60},
+  {id: 'hd5', key: 'head', n: 5, text: 'Get 5 headshot kills', c: 80}, {id: 'cr3', key: 'crouch', n: 3, text: 'Get 3 kills while crouching', c: 80}, {id: 'bs1', key: 'backstab', n: 1, text: 'Knife an enemy from behind', c: 90}, {id: 'gh1', key: 'ghost', n: 1, text: 'Clear a story zone without being seen', c: 100}, {id: 'dr2', key: 'drum', n: 2, text: 'Get 2 kills with fuel drums', c: 80}, {id: 'cb1', key: 'crate', n: 1, text: 'Open a crate', c: 60},
   {id: 'pl10', key: 'play', n: 600, text: 'Play for 10 minutes', c: 60, min: true}, {id: 'st3', key: 'streak3', n: 1, text: 'Get a triple kill', c: 100}
 ];
 function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -2210,7 +2210,7 @@ function showLoginCal(got) {
 }
 // ---- medals
 const MEDALS = [
-  ['ghost5', '👻', 'Ghost', 'Clear 5 story zones without being seen', s => [s.ghost, 5]], ['backstab10', '🗡️', 'Shadow', 'Get 10 backstab takedowns', s => [s.backstab, 10]], ['silent25', '🤫', 'Silent hunter', 'Get 25 kills while crouching', s => [s.crouch, 25]], ['crate10', '📦', 'Quartermaster', 'Open 10 crates', s => [s.crate, 10]], ['crate50', '🎁', 'Arms dealer', 'Open 50 crates', s => [s.crate, 50]],
+  ['drum10', '🛢️', 'Drum roll', 'Get 10 kills with fuel drums', s => [s.drum, 10]], ['ghost5', '👻', 'Ghost', 'Clear 5 story zones without being seen', s => [s.ghost, 5]], ['backstab10', '🗡️', 'Shadow', 'Get 10 backstab takedowns', s => [s.backstab, 10]], ['silent25', '🤫', 'Silent hunter', 'Get 25 kills while crouching', s => [s.crouch, 25]], ['crate10', '📦', 'Quartermaster', 'Open 10 crates', s => [s.crate, 10]], ['crate50', '🎁', 'Arms dealer', 'Open 50 crates', s => [s.crate, 50]],
   ['first_blood', '🩸', 'First blood', 'Defeat your first enemy', s => [s.kills, 1]], ['k100', '🎯', 'Sharpshooter', 'Defeat 100 enemies', s => [s.kills, 100]],
   ['k500', '💀', 'Army of one', 'Defeat 500 enemies', s => [s.kills, 500]], ['k2000', '☠️', 'Legend', 'Defeat 2,000 enemies', s => [s.kills, 2000]],
   ['lv1', '🚩', 'First mission', 'Win a story level', s => [s.lv, 1]], ['lv10', '🏯', 'Gates of Lanka', 'Unlock level 10', () => [unlocked + 1, 10]],
@@ -2479,7 +2479,7 @@ function metaKill(e) {
   const w = WEAPONS[player.wi] || {}, knife = e.knifedT != null && time - e.knifedT < .15, gun = e.lastHitGun;
   stat('kills'); gainXp(XPG.kill); if (player && player.crouch) stat('crouch');
   if (e.isBoss) { stat('boss'); gainXp(XPG.boss); }
-  if (e.lastHead && gun) stat('head'); if (e.lastCause === 'gas') stat('gas'); if (e.lastCause === 'prox') stat('prox');
+  if (e.lastHead && gun) stat('head'); if (e.lastCause === 'gas') stat('gas'); if (e.lastCause === 'prox') stat('prox'); if (e.lastCause === 'drum') stat('drum');
   if (knife) stat('knife');
   else if (!gun) stat('nade');
   else if (w.pellets > 1) stat('shot');
@@ -3000,7 +3000,7 @@ function hitCrate(c, dmg, owner) {
   if (c.barrel && c.hp > 0 && c.hp < 20) c.leak = 1;   // a hurt drum starts to burn
   if (c.hp > 0) return;
   const i = P.indexOf(c); if (i >= 0) P.splice(i, 1);
-  if (c.barrel) { explode({x: c.x + c.w / 2, y: c.y + c.h * .55, owner: owner || null, radius: 110, dmg: 90}); return; }
+  if (c.barrel) { explode({x: c.x + c.w / 2, y: c.y + c.h * .55, owner: owner || null, radius: 110, dmg: 90, type: 'drum'}); return; }
   sfx('crate', c.x, c.y);
   for (let k = 0; k < 14; k++) addPart(c.x + c.w / 2, c.y + c.h / 2, rnd(-260, 260), rnd(-320, 60), rnd(.5, .9), k % 2 ? '#8a6a3e' : '#c9942b', rnd(3, 6), 900);
   const r = Math.random(), type = r < .4 ? 'health' : r < .75 ? 'ammo' : 'nade';
@@ -3628,7 +3628,7 @@ function explode(g) {
     const k = clamp(1 - d / (R + 20), 0, 1), ang = Math.atan2(cy - g.y, cx - g.x);
     let dmg = DMG * Math.max(.2, k); if (e === g.owner) dmg *= .5;
     e.vx += Math.cos(ang) * 420 * k; e.vy += Math.sin(ang) * 420 * k - 120 * k;
-    hit(e, dmg, g.owner, {x: cx, y: cy, vx: 0, vy: 0, prox: g.type === 'prox'});
+    hit(e, dmg, g.owner, {x: cx, y: cy, vx: 0, vy: 0, prox: g.type === 'prox', drum: g.type === 'drum'});
   }
   for (let k = 0; k < 28; k++) addPart(g.x, g.y, rnd(-380, 380), rnd(-420, 200), rnd(.25, .6), k % 2 ? '#ffd27a' : '#ff7a2f', rnd(3, 6), 500, 'glow');
   for (let k = 0; k < 12; k++) addPart(g.x, g.y, rnd(-150, 150), rnd(-180, 40), rnd(.7, 1.2), 'rgba(60,58,62,.6)', rnd(10, 18), -50, 'smoke');
@@ -3762,7 +3762,7 @@ function hit(e, dmg, owner, b) {
   if (e === player) noteHurt(owner);
   if (e === player && !online && PROG.up && PROG.up.armor) dmg *= 1 - .07 * PROG.up.armor;   // armory body armor
   if (e.ally) dmg *= .6;   // Kabir and Veer wear heavy armour
-  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head); e.lastCause = b && b.gas ? 'gas' : b && b.prox ? 'prox' : null;
+  e.calm = 0; if (owner) owner.calm = Math.min(owner.calm || 0, 2); e.lastHead = !!(b && b.head); e.lastCause = b && b.gas ? 'gas' : b && b.prox ? 'prox' : b && b.drum ? 'drum' : null;
   e.hp -= dmg; e.vx += b.vx * .015; e.hurt = .1; e.hurtDir = b.vx > 0 ? 1 : -1;
   if (owner === player && e !== player) { hitMark = .16; addDmgNum(e.x + e.w / 2, e.y - 6, dmg, dmg >= 30 || (b && b.head), b && b.head); sfx('hit', undefined, undefined, dmg >= 30 || (b && b.head) ? 'head' : ''); if (b && b.head) player.heads = (player.heads || 0) + 1; if (b && b.life !== undefined) player.hitsLanded = (player.hitsLanded || 0) + 1; }
   if (e === player) sfx('hurt');
