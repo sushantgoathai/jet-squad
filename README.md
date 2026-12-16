@@ -397,49 +397,64 @@ Added today:
 - Private room codes are now 7 characters from the browser's secure random generator (were 5, from `Math.random`).
 - The crouch flag is only relayed for players standing on the ground.
 - `npm audit`: 0 known vulnerabilities (ws 8.23.2).
+- **Server:** the game's files are cached in memory for 30 seconds (bounded to 200 files), shorter keep-alive and a header count cap, so floods of page loads cost less.
+- **APK build:** the workflow now caches Gradle downloads and retries twice when Maven Central answers "429 Too Many Requests".
 
 Known limits: unlocked guns, coins and crates are kept on the device, so a modified game could use locked guns online (the server checks that a gun is in your loadout, not that you unlocked it). The Android app allows plain `ws://` so LAN servers keep working.
+
+## Realistic soldiers and effects (16 Dec)
+
 - **Soldier animation (realistic style):** a soldier who is killed falls to the ground away from the shooter, lies there for a moment and fades (cartoon style keeps the old puff). Arms kick back with every shot. When reloading, the support hand drops to the magazine well and swaps the magazine.
-- **Gameplay round 2:** holding the trigger on an automatic gun slowly widens your spread (short bursts stay accurate, it recovers in about half a second; crouching helps); picking up health, grenades or ammo shows what you got ("+40 HP", "+1 GRENADE", "AMMO FULL"); an enemy grenade landing near you gets a pulsing red warning ring, or a red arrow at the screen edge when it's off screen (hidden proximity mines stay hidden); bots no longer stand stacked on the same spot.
 - **Soldier variety:** bots now wear different gear: helmets (some with goggles pushed up), patrol caps, balaclavas, boonie hats, and vests in olive, tan, black and green, so a fight doesn't look like clones.
-- **Training** has a 9th step that teaches crouching.
 - The small portraits (HUD, home screen, profile chip) now show the realistic soldier too.
+- **Realistic hit reaction:** in realistic style a hit soldier keeps their colours (no white cartoon flash), flinches away from the shot (harder on a headshot) and throws a dark red mist.
+- **Blast throws:** in realistic style a soldier killed by a grenade, rocket, mine or fuel drum is thrown up and away from the blast and slides to a stop, instead of dropping on the spot.
+- **Guards at ease:** unaware story guards hold their rifles low, pointed at the ground; when they notice you they raise them.
+- **Light and fuel cues:** every shot briefly lights the ground and walls around the muzzle (off in Low graphics), and a realistic soldier's jet flame sputters and shrinks when the tank is nearly empty.
+- **Bullet marks:** shots that hit rock, walls or ground leave small holes that fade after about 10 seconds (up to 90 at once; off in Low graphics).
+- **Near-miss whiz:** an enemy bullet that flies within a body-length of you makes a sharp whiz from its side, so you know you're under fire.
+- **Heartbeat:** under 30 HP you hear your heartbeat, faster the lower you go (on top of the red edge glow). Get to cover and let health come back.
+- **Scope glint:** in quick battles and other offline modes, a bot aiming a sniper rifle at you shows a flickering lens glint, so a long shot never comes from nowhere (story snipers keep their red laser).
+
+## Gameplay (16 Dec)
+
+- **Gameplay round 2:** holding the trigger on an automatic gun slowly widens your spread (short bursts stay accurate, it recovers in about half a second; crouching helps); picking up health, grenades or ammo shows what you got ("+40 HP", "+1 GRENADE", "AMMO FULL"); an enemy grenade landing near you gets a pulsing red warning ring, or a red arrow at the screen edge when it's off screen (hidden proximity mines stay hidden); bots no longer stand stacked on the same spot.
 - **Footsteps:** soldiers walking near you make soft footsteps; crouch-walking is silent, so you can sneak up on someone.
-- **Home menu** is now a 2 × 3 grid of square tiles (Character, Weapons, Armory, Maps, Store, Profile) instead of one long line; 3 × 2 on narrow screens.
-- **Quick battle options:** on the Multiplayer screen, choose how many bots (2, 3, 4, 6 or 7) and the kill target (10, 15 or 25). Your choice is remembered.
 - **Sharper bots on Hard:** Normal and Hard bots (and later story levels) aim a little ahead of a moving target, so strafing in a straight line is no longer a free dodge; Easy bots still aim straight at you.
-- **Low ammo:** the weapon card flashes LOW AMMO when your magazine is nearly empty, and RELOAD when it is empty.
+- **Suppression:** a shot that snaps past a bot (within ~50px) makes it duck, slow down and aim worse for up to 2 seconds. Keep firing at a bot behind cover to pin it down.
 - **Spawn protection** now ends the moment you start shooting (outside the story), so freshly spawned players can't fire back while untouchable.
+- **Low ammo:** the weapon card flashes LOW AMMO when your magazine is nearly empty, and RELOAD when it is empty.
+- **Quick battle options:** on the Multiplayer screen, choose how many bots (2, 3, 4, 6 or 7) and the kill target (10, 15 or 25). Your choice is remembered.
+- **Look-ahead camera:** the view now leans a little toward where you aim (6% of the screen), and much further when scoped as before, so you see more of what you're shooting at.
+- **Explosive fuel drums:** offline arenas get three red drums on open ground (story and mode maps turn every third breakable crate into one). Shoot a drum and it bursts with grenade-strength damage (radius 110) credited to the shooter; a damaged drum starts to smoke and burn first; blasts set off nearby drums. Never in online matches, so everyone's map stays the same.
+- **Bots use drums too:** on Normal and Hard (not in story), a bot whose target stands within ~85px of a fuel drum may shoot the drum instead. Don't camp next to one.
+- **Training** has a 9th step that teaches crouching.
 - Online: players also see the host's bots crouch (and fall when killed).
-- **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
+
+## Stealth in the story (16 Dec)
+
+- **Stealth in story levels:** zone guards stand watch and look left and right every few seconds. They wake (a red "!" pops up) when they see you in front of them (600px standing, 300px crouched), hear your gunfire within 750px, hear you walk or jet right next to them, or get hit. Knife them from behind while they look away for a silent backstab. A woken guard still wakes the others close by.
+- **Backstab:** knife a soldier from behind while they face away and it's an instant takedown ("BACKSTAB"). Pairs with silent crouch-walking. New daily mission "Knife an enemy from behind" and medal "Shadow" (10 backstabs). Offline and story only; bosses and armoured allies can't be backstabbed.
+- **Guards turn to look:** a story guard who hears gunfire too far away to be sure (750–1000px) turns to face it but stays unaware. No fuel drum is ever left within 320px of where you start.
+- **Hidden / Spotted:** under the story banner a small pill shows whether the guards of your current zone have noticed you (green "HIDDEN" or red "SPOTTED"). Guards now start on watch facing away from where you enter their zone, so every zone can be ghosted.
+- **Ghost bonus:** clear a whole story zone without any guard noticing you and you get "GHOST" plus 20 coins + 5 per guard. New medal "Ghost" for 5 ghosted zones.
+- **Stealth hint:** the first time you get near a guard who hasn't seen you, a one-time tip explains crouch + knife from behind (shown once per device, never over another message).
+
+## Screens (16 Dec, continued)
+
+- **Home menu** is now a 2 × 3 grid of square tiles (Character, Weapons, Armory, Maps, Store, Profile) instead of one long line; 3 × 2 on narrow screens.
 - **Lobby room cards:** open rooms show as cards with the map picture, mode, players and a full-width Join button.
 - **Rewards row on result screens:** after every match, round or story level you see 4 tiles: coins earned, XP earned with a level bar, kills this match, and new medals.
-- **Realistic hit reaction:** in realistic style a hit soldier keeps their colours (no white cartoon flash), flinches away from the shot (harder on a headshot) and throws a dark red mist.
 - **Pause screen:** one card with stats in two rows of four and an even row of buttons.
-- **Server:** the game's files are cached in memory for 30 seconds (bounded to 200 files), shorter keep-alive and a header count cap, so floods of page loads cost less.
-- **Near-miss whiz:** an enemy bullet that flies within a body-length of you makes a sharp whiz from its side, so you know you're under fire.
-- **Bullet marks:** shots that hit rock, walls or ground leave small holes that fade after about 10 seconds (up to 90 at once; off in Low graphics).
-- **Backstab:** knife a soldier from behind while they face away and it's an instant takedown ("BACKSTAB"). Pairs with silent crouch-walking. New daily mission "Knife an enemy from behind" and medal "Shadow" (10 backstabs). Offline and story only; bosses and armoured allies can't be backstabbed.
-- **Stealth in story levels:** zone guards stand watch and look left and right every few seconds. They wake (a red "!" pops up) when they see you in front of them (600px standing, 300px crouched), hear your gunfire within 750px, hear you walk or jet right next to them, or get hit. Knife them from behind while they look away for a silent backstab. A woken guard still wakes the others close by.
-- **APK build:** the workflow now caches Gradle downloads and retries twice when Maven Central answers "429 Too Many Requests".
-- **Suppression:** a shot that snaps past a bot (within ~50px) makes it duck, slow down and aim worse for up to 2 seconds. Keep firing at a bot behind cover to pin it down.
 - **Settings in sections:** Look & display, Touch controls and Sound are now separate titled cards, each with its own grid (two columns side by side on wide screens, stacked on phones), then the save code.
-- **Guards at ease:** unaware story guards hold their rifles low, pointed at the ground; when they notice you they raise them.
-- **Stealth hint:** the first time you get near a guard who hasn't seen you, a one-time tip explains crouch + knife from behind (shown once per device, never over another message).
 - **Store layout:** the Gold tab has a row of four fair-play tiles under the packs (Gold buys looks only, guns come from earned crates, crates are earned, coins every match). The Plus tab shows the Plus card next to a Free vs Plus table (ads are marked "none yet; planned").
-- **Scope glint:** in quick battles and other offline modes, a bot aiming a sniper rifle at you shows a flickering lens glint, so a long shot never comes from nowhere (story snipers keep their red laser).
-- **Explosive fuel drums:** offline arenas get three red drums on open ground (story and mode maps turn every third breakable crate into one). Shoot a drum and it bursts with grenade-strength damage (radius 110) credited to the shooter; a damaged drum starts to smoke and burn first; blasts set off nearby drums. Never in online matches, so everyone's map stays the same.
-- **Guards turn to look:** a story guard who hears gunfire too far away to be sure (750–1000px) turns to face it but stays unaware. No fuel drum is ever left within 320px of where you start.
 - **Story results:** the mission report now has 8 stat tiles in two rows of four (adds Headshots and Silent takedowns), and on landscape phones the stars become a slim row so the whole report fits without scrolling.
-- **Bots use drums too:** on Normal and Hard (not in story), a bot whose target stands within ~85px of a fuel drum may shoot the drum instead. Don't camp next to one.
-- **Ghost bonus:** clear a whole story zone without any guard noticing you and you get "GHOST" plus 20 coins + 5 per guard. New medal "Ghost" for 5 ghosted zones.
-- **Hidden / Spotted:** under the story banner a small pill shows whether the guards of your current zone have noticed you (green "HIDDEN" or red "SPOTTED"). Guards now start on watch facing away from where you enter their zone, so every zone can be ghosted.
-- **Kill feed icons:** offline knife kills show a knife and explosion kills (grenades, rockets, mines, fuel drums) show a blast instead of the gun you happened to hold.
 - **Profile:** 16 stat tiles in a clean 4×4 grid (adds Backstabs and Ghost zones); on landscape phones labels stay on one line.
-- **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
-- **Light and fuel cues:** every shot briefly lights the ground and walls around the muzzle (off in Low graphics), and a realistic soldier's jet flame sputters and shrinks when the tank is nearly empty.
 - **Medals in groups:** the Medals screen is split into Combat, Stealth, Story and Collection & play, each with its own earned count; on landscape phones each medal is a compact two-line card so three rows fit.
-- **Heartbeat:** under 30 HP you hear your heartbeat, faster the lower you go (on top of the red edge glow). Get to cover and let health come back.
-- **Blast throws:** in realistic style a soldier killed by a grenade, rocket, mine or fuel drum is thrown up and away from the blast and slides to a stop, instead of dropping on the spot.
+- **Kill feed icons:** offline knife kills show a knife and explosion kills (grenades, rockets, mines, fuel drums) show a blast instead of the gun you happened to hold.
 - **What's new card:** returning players see a one-time card on the home screen with six tiles about today's update (stealth, fuel drums, gunfights, realistic soldiers, cleaner screens, new goals). Brand-new players skip it.
-- **Look-ahead camera:** the view now leans a little toward where you aim (6% of the screen), and much further when scoped as before, so you see more of what you're shooting at.
+
+## Medals and daily missions (16 Dec)
+
+- **New medals:** Silent hunter (25 kills while crouching), Quartermaster (open 10 crates), Arms dealer (open 50 crates). **New daily missions:** "Get 3 kills while crouching" and "Open a crate".
+- **Drum kills count:** kills from a fuel drum you set off count as drum kills. New medal "Drum roll" (10 drum kills) and daily missions "Get 2 kills with fuel drums" and "Clear a story zone without being seen".
