@@ -496,3 +496,7 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Battle screen in two rows:** under Story / Multiplayer / Weekly there's now a "Quick start" row of six modes (Quick battle, Pass the Bomb, VIP escort, Survival, Capture the flag, Gun Game), each one tap from the Battle screen. On phones the big cards are shorter so both rows fit.
 - **Season card on the Weekly screen:** a third row under This week / Daily missions shows your season tier, a progress bar and how many rewards are waiting, with "Open season ▶".
 - **Loading tips:** the title screen shows a rotating gameplay tip (crouch, backstab, fuel drums, hovering, Power Boost, Riot Shield, Season, ghosting) above "Made in India".
+
+### 18 Dec (morning)
+- Settings: "Other players' quick chat" toggle hides other players' chat bubbles (and their feed line); yours still shows.
+- Online results: a live "Next round in N" ring, pinned top-right so it's visible on short phone screens. The server now sends the wait time (`next`) with `over`.

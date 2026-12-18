@@ -536,7 +536,7 @@ function endMatch(room, k) {
     addXp(o, XP.match, 'matches');
     if (isTeam(room) ? o.team === k.team : o === k) addXp(o, isTeam(room) ? XP.teamWin : XP.win, 'wins');
   }
-  bcast(room, { t: 'over', w: k.id, team: isTeam(room) ? k.team : undefined, caps: room.flags ? room.caps : undefined, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
+  bcast(room, { t: 'over', next: RESET_MS, w: k.id, team: isTeam(room) ? k.team : undefined, caps: room.flags ? room.caps : undefined, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
   for (const o of room.players.values()) if (o.prof && o.ws && o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches }));
   room.timer = setTimeout(() => {
     room.over = false;
@@ -566,7 +566,7 @@ function survCheckEnd(room) {
     const rated = humans.length >= 2;
     for (const o of humans) if (rated) addXp(o, Math.min(60, 6 * Math.max(0, S.wave - 1)), 'matches');
     for (const b of [...room.players.values()].filter(o => o.bot)) { room.players.delete(b.id); bcast(room, { t: 'leave', id: b.id }); }
-    bcast(room, { t: 'over', w: 0, surv: S.wave - 1, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
+    bcast(room, { t: 'over', next: RESET_MS, w: 0, surv: S.wave - 1, s: scores(room), xp: [...room.players.values()].map(o => [o.id, o.gain || 0, o.prof ? rankOf(o.prof.xp) : 0]) });
     for (const o of humans) if (o.prof && o.ws && o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'me', xp: o.prof.xp, r: rankOf(o.prof.xp), kills: o.prof.kills, deaths: o.prof.deaths, wins: o.prof.wins, matches: o.prof.matches }));
     room.timer = setTimeout(() => {
       room.over = false; room.drops.clear(); room.mines.clear();
