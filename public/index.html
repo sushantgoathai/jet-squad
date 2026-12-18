@@ -4123,6 +4123,18 @@ function drawMuzzleLights() {
   if (on) ctx.restore();
 }
 function drawPowerAuras() {
+  if (!LOWGFX) for (const e of ents) {   // soft shadow on the ground under each soldier; smaller and fainter the higher they fly
+    if (e.dead || e.gone || e.isBoss || e.obj) continue;
+    const cx = e.x + 12, feet = e.y + e.h;
+    if (!(e._shT > 0) || Math.abs((e._shX || 0) - cx) > 6) {   // re-find the ground ~10 times a second, terrain grid only (cheap)
+      e._shT = .1; e._shX = cx; e._shY = -1;
+      if (TERR) for (let dy = 0; dy <= 240; dy += 4) if (gAt(cx, feet + dy)) { e._shY = feet + dy; break; }
+    } else e._shT -= lastDt || .016;
+    const gy = e._shY >= feet - 2 ? e._shY : -1;
+    if (gy < 0) continue;
+    const hgt = gy - feet, k = 1 - hgt / 260; if (k <= 0) continue;
+    ctx.fillStyle = 'rgba(0,0,0,' + (.28 * k).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(cx, gy - 1, 13 * (.55 + .45 * k), 3 * (.6 + .4 * k), 0, 0, 6.283); ctx.fill();
+  }
   for (const e of ents) if (e.riot > 0 && !e.dead) {   // see-through riot shield held in front
     const x = e.x + 12 + e.dir * 13, top = e.y + 2, a = .35 + .25 * Math.min(1, e.riot / 150);
     ctx.save(); ctx.fillStyle = 'rgba(150,205,255,' + a.toFixed(3) + ')'; ctx.strokeStyle = 'rgba(225,242,255,.9)'; ctx.lineWidth = 1.5;
@@ -4912,7 +4924,7 @@ function drawGunReal(wi, skin, G, still) {
 // guns are baked once into small sprites with a dark cartoon outline (cheap to draw, clear silhouettes at any zoom)
 const GUNC = {};
 function gunSprite(wi, skin) {
-  const key = wi + '|' + (skin ? skin.join() : '');
+  const real = typeof SET !== 'undefined' && SET.char !== 'cartoon', key = wi + '|' + (skin ? skin.join() : '') + (real ? '|r' : '');
   if (key in GUNC) return GUNC[key];
   let out = null;
   try {
@@ -4921,8 +4933,8 @@ function gunSprite(wi, skin) {
       const cv = mk(), t = mk(), o = mk(), g = cv.getContext && cv.getContext('2d'), tg = t.getContext && t.getContext('2d'), og = o.getContext && o.getContext('2d');
       if (g && tg && og && tg.setTransform) {
         tg.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); drawGunRaw(wi, skin, tg, true);
-        og.drawImage(t, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = '#15161b'; og.fillRect(0, 0, o.width, o.height);
-        const d = .38 * S; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.drawImage(o, Math.cos(a) * d, Math.sin(a) * d); }
+        og.drawImage(t, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = real ? 'rgba(18,19,24,.78)' : '#15161b'; og.fillRect(0, 0, o.width, o.height);
+        const d = (real ? .22 : .38) * S;   // realistic style: a thin, soft edge instead of a bold cartoon outline for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.drawImage(o, Math.cos(a) * d, Math.sin(a) * d); }
         g.drawImage(t, 0, 0); out = {cv, x0, y0, ww, hh};
       }
     }
