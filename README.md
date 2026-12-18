@@ -495,3 +495,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Gloved hands:** realistic soldiers now grip their guns with proper gloved hands (palm, thumb on top, finger lines) instead of round blobs.
 - **Battle screen in two rows:** under Story / Multiplayer / Weekly there's now a "Quick start" row of six modes (Quick battle, Pass the Bomb, VIP escort, Survival, Capture the flag, Gun Game), each one tap from the Battle screen. On phones the big cards are shorter so both rows fit.
 - **Season card on the Weekly screen:** a third row under This week / Daily missions shows your season tier, a progress bar and how many rewards are waiting, with "Open season ▶".
+- **Loading tips:** the title screen shows a rotating gameplay tip (crouch, backstab, fuel drums, hovering, Power Boost, Riot Shield, Season, ghosting) above "Made in India".

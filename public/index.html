@@ -8913,6 +8913,7 @@ function drawSearchlights(t, baseY, u) {
   }
   ctx.restore();
 }
+const INTRO_TIPS = ['Crouch for a steadier aim and a smaller target', 'Knife an enemy from behind for a silent takedown', 'Shoot a red fuel drum when enemies stand near it', 'Tap the jetpack to hover and save fuel', 'Grab the ⚡ Power Boost for 1.6× damage', 'A Riot Shield stops bullets from the front', 'Every match fills your free Season track', 'Story guards look around: stay out of sight for a GHOST bonus'];
 function introTitleSize(text, maxW, cap) { ctx.font = '700 100px Rajdhani, "Arial Narrow", system-ui'; return Math.min(cap, maxW / ctx.measureText(text).width * 100); }
 function drawPhoneHint(x, y, u, t) {
   // a little phone turning sideways
@@ -9057,6 +9058,10 @@ function drawIntro() {
     }
     ctx.font = '600 ' + Math.round(Math.max(11, 12 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = 'rgba(201,211,234,.6)';
     ctx.fillText('MADE IN INDIA', cx, H - Math.max(inset.b, 0) - 12);
+    if (!portrait) {   // a rotating gameplay tip
+      const tip = INTRO_TIPS[Math.floor(t / 3.2) % INTRO_TIPS.length], ta = clamp(Math.min((t % 3.2) * 3, (3.2 - t % 3.2) * 3), 0, 1);
+      ctx.globalAlpha = fa * ta; ctx.font = '600 ' + Math.round(Math.max(12, 13 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#ffd166'; ctx.fillText('TIP · ' + tip, cx, H - Math.max(inset.b, 0) - 30 * u); ctx.globalAlpha = fa;
+    }
     ctx.globalAlpha = 1;
   }
   ctx.textAlign = 'left';
