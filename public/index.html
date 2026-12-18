@@ -96,7 +96,7 @@ svg.bIc{position:absolute;top:14px;right:16px;width:clamp(40px,8vh,64px);height:
 .mt{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .ms{color:var(--muted);font-size:13px;margin-top:4px}
 .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mrow > *{min-width:0}#menu .btn,#rotate .btn,#crateOv .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}#menu .btn:hover,#crateOv .btn:hover{filter:brightness(1.06)}#rotate .btn:focus-visible,#menu .btn:focus-visible,#crateOv .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}#menu .btn:active,#crateOv .btn:active{transform:translateY(1px) scale(.99)}#menu .btn.ghost,#crateOv .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.22);box-shadow:none}#menu .btn.ghost:hover,#crateOv .btn.ghost:hover{border-color:var(--saffron);color:var(--saffron)}#menu .btn.grow,#crateOv .btn.grow{flex:1}#menu .btn:focus-visible,#menu input:focus-visible,.seg button:focus-visible,.lv:focus-visible,#crateOv .btn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+.mrow > *{min-width:0}#menu .btn,#rotate .btn,#crateOv .btn,#loginOv .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}#menu .btn:hover,#crateOv .btn:hover,#loginOv .btn:hover{filter:brightness(1.06)}#rotate .btn:focus-visible,#menu .btn:focus-visible,#crateOv .btn:focus-visible,#loginOv .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}#menu .btn:active,#crateOv .btn:active,#loginOv .btn:active{transform:translateY(1px) scale(.99)}#menu .btn.ghost,#crateOv .btn.ghost,#loginOv .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.22);box-shadow:none}#menu .btn.ghost:hover,#crateOv .btn.ghost:hover,#loginOv .btn.ghost:hover{border-color:var(--saffron);color:var(--saffron)}#menu .btn.grow,#crateOv .btn.grow,#loginOv .btn.grow{flex:1}#menu .btn:focus-visible,#menu input:focus-visible,.seg button:focus-visible,.lv:focus-visible,#crateOv .btn:focus-visible,#loginOv .btn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
 .seg button{appearance:none;border:0;cursor:pointer;border-radius:9px;min-height:40px;font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--steel)}
 .seg button:hover{background:#34416a}
@@ -249,7 +249,7 @@ body.touch:not(.standalone) #installTip{display:block}
   .chips span{font-size:12px;padding:2px 9px}
   .modes{gap:7px}
   .mode{padding:8px 12px;gap:6px;border-radius:12px}
-  .mt{font-size:17px}.ms{font-size:11px;margin-top:2px}#menu .btn,#crateOv .btn{min-height:38px;padding:6px 14px;font-size:15px}
+  .mt{font-size:17px}.ms{font-size:11px;margin-top:2px}#menu .btn,#crateOv .btn,#loginOv .btn{min-height:38px;padding:6px 14px;font-size:15px}
   .seg button{min-height:34px;font-size:14px}.seg button .d{display:none}
   #menu input,#menu select{min-height:38px;padding:6px 10px;font-size:14px}
   #lvGrid{max-height:52vh;margin:8px 0}
@@ -299,7 +299,7 @@ body.touch:not(.standalone) #installTip{display:block}
 #storeBody .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
 @keyframes crPop{from{transform:scale(.4) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.crItem{animation:none}}
-@media (max-height:480px){#crateCv{height:30vh;width:auto;max-height:none}.crItem{width:112px;padding:6px;gap:2px}.crItem img{width:84px;height:32px}.crItem .big{font-size:22px;line-height:32px}.crStage{gap:4px}#crateHint{font-size:13px}#crateOv .btn#crateDone{min-height:36px;padding:6px 18px}}
+@media (max-height:480px){#crateCv{height:30vh;width:auto;max-height:none}.crItem{width:112px;padding:6px;gap:2px}.crItem img{width:84px;height:32px}.crItem .big{font-size:22px;line-height:32px}.crStage{gap:4px}#crateHint{font-size:13px}#crateOv .btn,#loginOv .btn#crateDone{min-height:36px;padding:6px 18px}}
 /* ---- screens in section mode (phones in landscape and up): header, body with its own scroll, footer ---- */
 #panel.secMode{max-width:1180px;height:100%;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:6px}
 #panel.secMode #installTip{display:none}
@@ -461,10 +461,42 @@ body.touch:not(.standalone) #installTip{display:block}
 .pkeys span{font-size:11px;color:#c9d3ea;text-align:center;line-height:1.2}
 @media (max-width:620px){.pkeys{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #cloudNote{margin:6px 0 0;font-size:12px;color:#9fe3b8}
+/* first-launch sign-in card */
+#loginOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 20%,rgba(255,140,40,.18),transparent 60%),rgba(5,7,15,.82);padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));color:#f3f5fb}
+#loginOv[hidden]{display:none}
+.loginCard{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);width:min(720px,100%);max-height:100%;overflow:auto;border-radius:20px;border:1px solid rgba(255,179,71,.35);background:#0f1424;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.loginBrand{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px;background:linear-gradient(160deg,#ff9f1c 0%,#ff6b35 45%,#7a2e8f 100%);min-height:160px}
+.loginBrand b{font-family:var(--f-display);font-size:34px;line-height:.95;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.loginBrand span{font-family:var(--f-display);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.loginBody{display:flex;flex-direction:column;gap:9px;padding:16px 18px}
+.loginBody .eyebrow{color:#ffb347;font-family:var(--f-display);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.loginBody h2{margin:0;font-family:var(--f-display);font-size:24px;color:#fff}
+.loginName{display:flex;flex-direction:column;gap:4px}.loginName span{font-size:12px;color:#aab4cc;letter-spacing:.08em;text-transform:uppercase}
+.loginName input{font:600 16px/1.2 var(--f-body,system-ui);color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 12px;outline:none}
+.loginName input:focus-visible{border-color:#ffb347;box-shadow:0 0 0 3px rgba(255,179,71,.25)}
+.loginOr{display:flex;align-items:center;gap:8px;color:#8f9ab5;font-size:12px}.loginOr::before,.loginOr::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.loginSoc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loginSoc i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-weight:800;margin-right:6px;color:#fff}
+.loginSoc .gG{background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}.loginSoc .gF{background:#1877f2}
+.loginNote{margin:0;font-size:12px;color:#aab4cc;line-height:1.35}
+@media (max-width:600px),(max-height:420px){.loginCard{grid-template-columns:1fr}.loginBrand{min-height:0;padding:10px 16px;flex-direction:row;align-items:baseline;gap:10px}.loginBrand b{font-size:22px}.loginBody{padding:10px 16px;gap:7px}.loginBody h2{font-size:20px}}
+.profAcct{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.profAcct span{grid-column:1/-1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#aab4cc}.profAcct b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profAcct .btn{min-height:32px;padding:4px 10px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="loginOv" hidden role="dialog" aria-modal="true" aria-labelledby="loginH"><div class="loginCard">
+  <div class="loginBrand"><b>JET SQUAD</b><span>Jetpack combat</span></div>
+  <div class="loginBody">
+    <div class="eyebrow">Welcome, soldier</div><h2 id="loginH">Choose how to play</h2>
+    <label class="loginName" for="loginName"><span>Call sign</span><input id="loginName" maxlength="14" autocomplete="off" placeholder="Pilot"></label>
+    <button class="btn loginGuest" data-act="loginGuest">▶ Play as Guest</button>
+    <div class="loginOr"><span>or keep your progress safe on an account</span></div>
+    <div class="loginSoc"><button class="btn ghost" data-act="loginGoogle"><i class="gG">G</i> Google</button><button class="btn ghost" data-act="loginFacebook"><i class="gF">f</i> Facebook</button></div>
+    <p class="loginNote" id="loginNote">Guest progress is saved on this device. You can link an account later from Profile.</p>
+  </div>
+</div></div>
 <div id="newsOv" hidden role="dialog" aria-modal="true" aria-label="What's new"><div class="newsCard"><div class="eyebrow">Update</div><h2>What's new</h2><div class="newsGrid">
   <div><i>🥷</i><b>Stealth</b><span>Story guards look around. Crouch, stay behind them and knife them for a silent takedown. Clear a zone unseen for a GHOST bonus.</span></div>
   <div><i>🛢️</i><b>Fuel drums</b><span>Red drums in offline games explode when shot. Bots on Hard use them too.</span></div>
@@ -590,7 +622,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="profile" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Your record</div><h2>Profile</h2></div><div class="prog">🪙 <b id="profCoins">0</b> coins</div></div>
       <div class="profTop"><canvas id="profPrev" width="200" height="180" aria-label="Your soldier"></canvas>
-        <div class="profSide"><label class="profName"><span>Player name</span><input id="profNameIn" maxlength="14" autocomplete="off" placeholder="Pilot"></label>
+        <div class="profSide"><label class="profName"><span>Player name</span><input id="profNameIn" maxlength="14" autocomplete="off" placeholder="Pilot"></label><div class="profAcct"><span>Account</span><b id="profAcct">Guest</b><button class="btn ghost" data-act="openLogin">Link account</button></div>
           <div class="profLvl"><b id="profLvl">Level 1</b><div class="xpbar"><i id="profXp"></i></div><small id="profXpTxt"></small></div>
           <div class="profRank" id="profRank"></div>
           <div class="mrow"><button class="btn ghost" data-act="openShop">🧑‍✈️ Change look</button><button class="btn ghost" data-act="openMedals">🏅 Medals</button></div></div></div>
@@ -1086,6 +1118,7 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
+  loginGuest: () => loginGuest(), loginGoogle: () => loginSocial('google'), loginFacebook: () => loginSocial('facebook'), openLogin: () => openLogin(),
   closeNews: () => closeNews(),
   openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
   crateDone: () => crateDone(), betaToggle: k => betaToggle(k), loSlot: k => { LO_SLOT = (k | 0) ? 1 : 0; buildLoadout(); },
@@ -2622,7 +2655,7 @@ function drawHomeSoldier() {
 }
 
 // ---- player profile ----
-function openProfile() { buildProfile(); showMenu('profile', ''); }
+function openProfile() { buildProfile(); showMenu('profile', ''); const a = acctGet(), el = document.getElementById('profAcct'); if (el) el.textContent = a && a.t !== 'guest' ? (a.t === 'google' ? 'Google' : 'Facebook') + (a.email ? ' · ' + a.email : '') : 'Guest · saved on this device'; }
 { const ni = typeof document !== 'undefined' && document.getElementById ? document.getElementById('profNameIn') : null; if (ni && ni.addEventListener) ni.addEventListener('input', () => { nameEl.value = ni.value.slice(0, 14); try { localStorage.setItem('js_name', nameEl.value); } catch (e) {} }); }
 function buildProfile() {
   const st = PROG.st || {}, L = lvlOf(PROG.xp), kd = st.deaths ? (st.kills / st.deaths).toFixed(2) : String(st.kills | 0);
@@ -8515,10 +8548,36 @@ function introEnd() {
   if (state !== 'intro') return;
   INTRO = null; parts = []; state = 'menu'; if (document.body) document.body.classList.remove('intro');
   showMenu('main', ''); audioInit(); sfx('weapon');
+  if (!acctGet() && (!(navigator && navigator.webdriver) || window.__forceLogin)) openLogin();   // automated test browsers skip the card unless a test asks for it
   if (isTouch && H > W) enterFS();   // on Android this also turns the screen sideways
   if (INVITE_ROOM) setTimeout(() => { if (state === 'menu') openLobby(); }, 200);
 }
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !online && !ws && curRoom && reTries > 0 && reTries < 6) { (typeof clearTimeout === 'function' && clearTimeout(reTimer)); startOnline({room: curRoom, mode: curMode, priv: curPriv, noBots: curNoBots, re: true}); } }); } catch (e) {}
+// ---------- account: guest (this device) now; Google / Facebook once the sign-in service is set up ----------
+const AUTH_CFG = null;   // filled in with the Firebase web config when Google/Facebook sign-in is switched on
+function acctGet() { try { const a = JSON.parse(localStorage.getItem('js_acct') || 'null'); return a && (a.t === 'guest' || a.t === 'google' || a.t === 'facebook') ? a : null; } catch (e) { return null; } }
+function cleanName(v) { return String(v || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+function openLogin() {
+  const ov = document.getElementById('loginOv'); if (!ov) return;
+  const ni = document.getElementById('loginName'); let nm = ''; try { nm = localStorage.getItem('js_name') || ''; } catch (e) {}
+  if (ni) ni.value = nm;
+  const a = acctGet(), note = document.getElementById('loginNote');
+  if (note) note.textContent = a && a.t === 'guest' ? 'You are playing as a guest. Your progress is saved on this device.' : 'Guest progress is saved on this device. You can link an account later from Profile.';
+  ov.hidden = false; setTimeout(() => { try { (ni && !isTouch ? ni : ov.querySelector('.loginGuest')).focus(); } catch (e) {} }, 60);
+}
+function closeLogin() { const ov = document.getElementById('loginOv'); if (ov) ov.hidden = true; }
+function loginGuest() {
+  const ni = document.getElementById('loginName'), nm = cleanName(ni && ni.value) || 'Pilot';
+  try { localStorage.setItem('js_name', nm); localStorage.setItem('js_acct', JSON.stringify({t: 'guest', at: Date.now()})); } catch (e) {}
+  try { if (nameEl) nameEl.value = nm; const pn = document.getElementById('profNameIn'); if (pn) pn.value = nm; } catch (e) {}
+  closeLogin(); sfx('click'); try { cloudDirty(); } catch (e) {}
+  if (menuKind === 'main') { try { syncHome(); } catch (e) {} }
+  celebrate('WELCOME, ' + nm.toUpperCase(), 'Playing as a guest · progress saved on this device');
+}
+function loginSocial(which) {
+  const note = document.getElementById('loginNote'); sfx('click');
+  if (!AUTH_CFG) { if (note) note.textContent = (which === 'google' ? 'Google' : 'Facebook') + ' sign-in is being set up and switches on in an update soon. Play as a guest for now: your progress will move to your account when you link it.'; return; }
+}
 // one-tap install on Android Chrome (the browser offers it once the page qualifies as an app)
 let installEvt = null;
 try { addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; const b = document.getElementById('installBtn'); if (b) b.style.display = ''; }); addEventListener('appinstalled', () => { installEvt = null; const b = document.getElementById('installBtn'); if (b) b.style.display = 'none'; showToast('INSTALLED', 2.5, 'Open Jet Squad from your home screen'); }); } catch (e) {}
@@ -8625,7 +8684,7 @@ function drawIntro() {
     const hy = gy - 22 * sc - (1 - k) * (1 - k) * 180 * u;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 * k; ctx.drawImage(GLOW.gold, hx - 70 * sc / 2, gy - 22 * sc, 70 * sc, 34 * sc); ctx.restore();
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(hx, gy + 1, 16 * sc * k, 3.5 * sc * k, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, hx * dpr, hy * dpr); try { if (SET.doodle) drawSoldierDoodle(e); else drawSoldier(e); } catch (err) {} ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, hx * dpr, hy * dpr); try { if (SET.doodle && SET.char !== 'cartoon') drawSoldierReal(e); else if (SET.doodle) drawSoldierDoodle(e); else drawSoldier(e); } catch (err) {} ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!e.onGround && !LOWGFX && Math.random() < .7) addPart(hx - 10 * sc, hy + 12 * sc, rnd(-30, 30), rnd(160, 260), rnd(.2, .4), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(3, 6) * u, 0, 'glow');
   }
   // title slam
