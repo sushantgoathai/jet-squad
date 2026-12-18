@@ -483,9 +483,9 @@ body.touch:not(.standalone) #installTip{display:block}
 .profAcct{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .profAcct span{grid-column:1/-1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#aab4cc}.profAcct b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profAcct .btn{min-height:32px;padding:4px 10px}
 /* store: tab rail on the left, content in rows */
-#menu #store .secMain.railed,#store .secMain.railed{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
-#store #storeTabs{flex-direction:column;align-items:stretch;gap:6px;position:sticky;top:0;margin:0}
-#store #storeTabs .btn{justify-content:flex-start;text-align:left;width:100%;min-height:40px}
+#menu .secMain.railed,.secMain.railed{display:grid !important;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
+#store #storeTabs,.railed > .shopTabs{flex-direction:column;align-items:stretch;gap:6px;position:sticky;top:0;margin:0}
+#store #storeTabs .btn,.railed > .shopTabs .btn{justify-content:flex-start;text-align:left;width:100%;min-height:40px}
 #storeBody{display:flex;flex-direction:column;gap:10px;min-width:0}
 .stHero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:linear-gradient(100deg,rgba(255,179,71,.18),rgba(255,107,53,.06));border:1px solid rgba(255,179,71,.4)}
 .stHero img{width:74px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.stHero.ready img{animation:crBob 1.6s ease-in-out infinite}
@@ -500,8 +500,22 @@ body.touch:not(.standalone) #installTip{display:block}
 .colBar>div{display:flex;flex-direction:column}.colBar b{font-family:var(--f-display);font-size:14px}.colBar>div span{font-size:12px;color:var(--muted)}
 .colTrack{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.colTrack s{display:block;height:100%;background:linear-gradient(90deg,#ff9f1c,#ffd166)}
 #storeBody>.shopnote{margin:0}
-@media (max-width:640px){#store .secMain.railed{grid-template-columns:1fr}#store #storeTabs{flex-direction:row;position:static}.earnRow{grid-template-columns:repeat(2,minmax(0,1fr))}#storeBody .crGrid{grid-template-columns:1fr}}
-@media (max-height:480px){#menu #store .secMain.railed,#store .secMain.railed{grid-template-columns:118px minmax(0,1fr)}.stHero{padding:6px 12px}.stHero img{width:56px}#storeBody .crCard img{width:84px}#storeBody .crCard{padding:6px 8px;gap:4px}#storeBody .crCard .btn{min-height:32px;padding:4px 10px}.earnRow div{padding:6px 8px}}
+@media (max-width:640px){#store .secMain.railed,.secMain.railed{grid-template-columns:1fr}.railed > .shopTabs{flex-direction:row;position:static}#store #storeTabs{flex-direction:row;position:static}.earnRow{grid-template-columns:repeat(2,minmax(0,1fr))}#storeBody .crGrid{grid-template-columns:1fr}}
+@media (max-height:480px){#menu .secMain.railed,.secMain.railed{grid-template-columns:118px minmax(0,1fr)}.stHero{padding:6px 12px}.stHero img{width:56px}#storeBody .crCard img{width:84px}#storeBody .crCard{padding:6px 8px;gap:4px}#storeBody .crCard .btn{min-height:32px;padding:4px 10px}.earnRow div{padding:6px 8px}}
+/* armory: summary row, gear grid, parts grid */
+#armGrid{display:flex !important;flex-direction:column;gap:10px;min-width:0}
+.armSum{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+.armSum>div{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 12px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08);min-width:0}
+.armSum b{font-family:var(--f-display);font-size:18px}.armSum span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pBar{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.pBar s{display:block;height:100%;background:linear-gradient(90deg,#ff9f1c,#ffd166)}
+#armGrid .armGuns{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.armGearGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.partsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.partT{display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--rar);min-width:0}
+.partT img{height:34px;object-fit:contain;align-self:center}.partT b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.partT span{font-size:12px;color:#ffd166}.partT.locked{opacity:.55}
+#armGrid>.shopnote{margin:0}
+@media (max-width:640px){.armGearGrid{grid-template-columns:1fr}.armSum{grid-template-columns:1fr 1fr}.armSumBar{grid-column:1/-1}}
+.railed > .shopTabs .btn.on,#storeTabs .btn.on{background:rgba(255,179,71,.18);border-color:#ffb347;color:#ffd166;box-shadow:inset 3px 0 0 #ffb347}
 </style>
 </head>
 <body>
@@ -709,8 +723,9 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="armory" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Upgrade your gear</div><h2>Armory</h2></div><div class="prog">🪙 <b id="armCoins">0</b> coins</div></div>
+      <div class="mrow shopTabs" id="armTabs"><button class="btn ghost" data-act="armTab:guns">🔫 Guns</button><button class="btn ghost" data-act="armTab:gear">🛡️ Gear</button><button class="btn ghost" data-act="armTab:parts">⚙ Parts</button></div>
       <div id="armGrid"></div>
-      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button></div>
+      <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button><button class="btn ghost" data-act="openStore:crates">📦 Get parts from crates</button></div>
     </div>
     <div id="store" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Crates, Gold and Jet Squad Plus</div><h2>Store</h2></div><div class="prog">🪙 <b id="storeCoins">0</b> coins</div></div>
@@ -1138,6 +1153,7 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
+  armTab: t => { if (/^(guns|gear|parts)$/.test(t)) { armTab = t; buildArmory(); sfx('click'); } },
   loginGuest: () => loginGuest(), loginGoogle: () => loginSocial('google'), loginFacebook: () => loginSocial('facebook'), openLogin: () => openLogin(),
   closeNews: () => closeNews(),
   openStore: t => openStore(t), storeTab: t => { storeTab = t; buildStore(); }, crateOpen: k => crateOpen(k), crateBuy: k => crateBuy(k), crateFree: () => crateFree(),
@@ -2339,7 +2355,7 @@ function betaToggle(k) { if (!PROG.plus || !BETA_FEATURES.some(f => f[0] === k))
 let storeTab = 'crates';
 function openStore(t) { if (t && /^(crates|gold|plus)$/.test(t)) storeTab = t; buildStore(); showMenu('store', ''); railTabs('store', 'storeTabs', 'storeBody'); }
 // put a section's tab row inside its scrolling body, as a rail down the left side
-function railTabs(sec, tabsId, bodyId) { try { const tabs = document.getElementById(tabsId), body = document.getElementById(bodyId); if (!tabs || !body || !body.parentNode || tabs.parentNode === body.parentNode) return; body.parentNode.insertBefore(tabs, body); body.parentNode.classList.add('railed'); } catch (e) {} }
+function railTabs(sec, tabsId, bodyId) { try { const tabs = document.getElementById(tabsId), body = document.getElementById(bodyId); if (!tabs || !body || !body.parentNode) return; if (tabs.parentNode !== body.parentNode || tabs.nextElementSibling !== body) body.parentNode.insertBefore(tabs, body); body.parentNode.classList.add('railed'); } catch (e) {} }
 const _cratePics = {};
 function cratePic(k) { if (_cratePics[k]) return _cratePics[k]; try { const c = document.createElement('canvas'); c.width = 300; c.height = 220; drawCrateArt(c.getContext('2d'), k, 150, 128, 78, 0, 0, 0); return (_cratePics[k] = c.toDataURL()); } catch (e) { return ''; } }
 function crateOdds(k) {
@@ -3631,7 +3647,8 @@ function gunPic(wi) {
     return (_gunPics[wi] = c.toDataURL());
   } catch (e) { return ''; }
 }
-function openArmory() { buildArmory(); showMenu('armory', ''); }
+let armTab = 'guns';
+function openArmory() { buildArmory(); showMenu('armory', ''); railTabs('armory', 'armTabs', 'armGrid'); }
 function upPips(n, max) { let t = ''; for (let k = 0; k < max; k++) t += '<i class="' + (k < n ? 'on' : '') + '"></i>'; return '<span class="pips">' + t + '</span>'; }
 function buildArmory() {
   const el = document.getElementById('armGrid'); if (!el) return;
@@ -3640,8 +3657,16 @@ function buildArmory() {
   const a = PROG.up.armor | 0, n = PROG.up.nade | 0;
   let html = '<div class="acard gear"><div class="apic">🛡️</div><div class="ainfo"><b>Body armor</b>' + upPips(a, UP_MAX) + '<span>Damage taken ' + (a ? '−' + (a * 7) + '%' : 'normal') + (a < UP_MAX ? ' → −' + ((a + 1) * 7) + '%' : '') + '</span></div>' + btn(a < UP_MAX ? ARMOR_COST[a] : null, 'armUp:armor') + '</div>';
   html += '<div class="acard gear"><div class="apic">💣</div><div class="ainfo"><b>Grenade pouch</b>' + upPips(n, 2) + '<span>Start every round with ' + (3 + n) + (n < 2 ? ' → ' + (4 + n) : '') + ' grenades</span></div>' + btn(n < 2 ? NADE_COST[n] : null, 'armUp:nade') + '</div>';
+  if (document.querySelectorAll) for (const b of document.querySelectorAll('#armTabs .btn')) b.classList.toggle('on', b.getAttribute('data-act') === 'armTab:' + armTab);
   const order = WEAPONS.map((w, i) => i).sort((a, b) => (gunUnlocked(b) - gunUnlocked(a)) || a - b);
-  html = '<div class="armWrap"><div class="armGear">' + html + '<p class="shopnote">Each level: +12% damage, +10% magazine, 6% faster reload. Gun upgrades need that gun\'s ⚙ parts from crates. Upgrades work offline, not online.</p></div><div class="armGuns">';
+  if (armTab === 'gear') { el.innerHTML = '<div class="armGearGrid">' + html + '</div><p class="shopnote">Gear upgrades cost coins and work in every offline mode.</p>'; return; }
+  if (armTab === 'parts') {
+    el.innerHTML = '<div class="partsGrid">' + order.map(wi => { const w = WEAPONS[wi], lv = PROG.up.g[wi] | 0, pr = PROG.parts[wi] | 0, need = lv < UP_MAX ? partsNeed(wi, lv) : 0, rr = RARITY[gunRar(wi)], ok = gunUnlocked(wi);
+      return '<div class="partT' + (ok ? '' : ' locked') + '" style="--rar:' + rr[2] + '"><img alt="" src="' + gunPic(wi) + '"><b>' + (ok ? '' : '🔒 ') + esc(w.name) + '</b><span>⚙ ' + pr + (need ? ' / ' + need : '') + '</span><i class="pBar"><s style="width:' + (need ? Math.min(100, Math.round(100 * pr / need)) : 100) + '%"></s></i></div>'; }).join('') + '</div><p class="shopnote">Parts come from crates. A gun you already own turns into its parts.</p>';
+    return;
+  }
+  const ups = WEAPONS.reduce((t, w, i) => t + (PROG.up.g[i] | 0), 0), maxUps = WEAPONS.length * UP_MAX, own = gunCount();
+  html = '<div class="armSum"><div><b>' + own + ' / ' + WEAPONS.length + '</b><span>guns owned</span></div><div><b>' + ups + ' / ' + maxUps + '</b><span>upgrade levels</span></div><div class="armSumBar"><span>Arsenal power</span><i class="pBar"><s style="width:' + Math.round(100 * ups / maxUps) + '%"></s></i></div></div><div class="armGuns">';
   html += order.map(wi => { const w = WEAPONS[wi];
     const lv = PROG.up.g[wi] | 0, nx = Math.min(UP_MAX, lv + 1), f = (l, k) => Math.round(w.dmg * (1 + .12 * l) * (w.pellets > 1 ? w.pellets : 1));
     const dmgTxt = w.rocket ? 'Blast ' + Math.round(w.blast.dmg * (1 + .12 * lv)) + (lv < UP_MAX ? ' → ' + Math.round(w.blast.dmg * (1 + .12 * nx)) : '') : 'Damage ' + f(lv) + (lv < UP_MAX ? ' → ' + f(nx) : '');
@@ -3651,7 +3676,7 @@ function buildArmory() {
     if (!gunUnlocked(wi)) return '<div class="acard locked" style="--rar:' + rr[2] + '"><div class="apic"><img alt="" src="' + gunPic(wi) + '"></div><div class="ainfo"><b>🔒 ' + esc(w.name) + ' <em class="rarTag">' + rr[1] + '</em></b><span>Locked · find it in a crate' + (pr ? ' · ⚙ ' + pr + ' parts saved' : '') + '</span></div><button class="btn ghost" data-act="openStore">Crates</button></div>';
     const need = lv < UP_MAX ? partsNeed(wi, lv) : 0, cst = lv < UP_MAX ? gunUpCost(wi, lv) : null;
     return '<div class="acard" style="--rar:' + rr[2] + '"><div class="apic"><img alt="" src="' + gunPic(wi) + '"></div><div class="ainfo"><b>' + esc(w.name) + ' <em class="rarTag">' + rr[1] + '</em></b>' + upPips(lv, UP_MAX) + '<span>' + dmgTxt + ' · ' + magTxt + ' · ' + relTxt + '</span><span class="parts">⚙ ' + pr + (lv < UP_MAX ? ' / ' + need : '') + ' parts</span></div>' + (cst == null ? '<button class="btn ghost" disabled>Max</button>' : '<button class="btn" data-act="armUp:' + wi + '" aria-label="Upgrade for ' + need + ' parts and ' + cst + ' coins"' + (PROG.coins < cst || pr < need ? ' disabled' : '') + '>⬆ ⚙' + need + ' · 🪙' + cst + '</button>') + '</div>'; }).join('');
-  el.innerHTML = html + '</div></div>';
+  el.innerHTML = html + '</div><p class="shopnote">Each level: +12% damage, +10% magazine, 6% faster reload. Gun upgrades need that gun\'s ⚙ parts from crates. Upgrades work offline, not online.</p>';
 }
 function armUp(k) {
   let cost;
