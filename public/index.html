@@ -535,6 +535,9 @@ body.touch:not(.standalone) #installTip{display:block}
 .sTier.elite{box-shadow:inset 0 3px 0 #9d7bff}.sTier.big{box-shadow:inset 0 3px 0 #ffc53d}.sTier .btn{min-height:30px;padding:4px 12px}
 #seasonBody{display:flex;flex-direction:column;gap:10px}
 @media (max-height:480px){.sTrack{grid-auto-columns:116px}.sTier{padding:7px 6px}.sTier i{font-size:20px}.hSeason{padding:5px 9px;font-size:12px}}
+.mapCard{position:relative}.newTag{position:absolute;top:6px;right:6px;font:800 10px/1 var(--f-display,system-ui);letter-spacing:.08em;color:#1a1206;background:#ffd166;border-radius:6px;padding:3px 6px;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.loginClaude{background:linear-gradient(180deg,#e8a77e,#c96f4a) !important;color:#1c0f08 !important}
+.loginClaude[hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -544,6 +547,7 @@ body.touch:not(.standalone) #installTip{display:block}
   <div class="loginBody">
     <div class="eyebrow">Welcome, soldier</div><h2 id="loginH">Choose how to play</h2>
     <label class="loginName" for="loginName"><span>Call sign</span><input id="loginName" maxlength="14" autocomplete="off" placeholder="Pilot"></label>
+    <button class="btn loginClaude" data-act="loginClaude" id="loginClaudeBtn" hidden>✦ Continue as <span id="loginClaudeName">you</span></button>
     <button class="btn loginGuest" data-act="loginGuest">▶ Play as Guest</button>
     <div class="loginOr"><span>or keep your progress safe on an account</span></div>
     <div class="loginSoc"><button class="btn ghost" data-act="loginGoogle"><i class="gG">G</i> Google</button><button class="btn ghost" data-act="loginFacebook"><i class="gF">f</i> Facebook</button></div>
@@ -1180,6 +1184,7 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
+  loginClaude: () => loginClaude(),
   openSeason: () => openSeason(), seasonClaim: i => seasonClaim(+i), seasonClaimAll: () => seasonClaimAll(),
   armTab: t => { if (/^(guns|gear|parts)$/.test(t)) { armTab = t; buildArmory(); sfx('click'); } },
   loginGuest: () => loginGuest(), loginGoogle: () => loginSocial('google'), loginFacebook: () => loginSocial('facebook'), openLogin: () => openLogin(),
@@ -2769,7 +2774,7 @@ function drawHomeSoldier() {
 }
 
 // ---- player profile ----
-function openProfile() { buildProfile(); showMenu('profile', ''); const a = acctGet(), el = document.getElementById('profAcct'); if (el) el.textContent = a && a.t !== 'guest' ? (a.t === 'google' ? 'Google' : 'Facebook') + (a.email ? ' · ' + a.email : '') : 'Guest · saved on this device'; }
+function openProfile() { buildProfile(); showMenu('profile', ''); const a = acctGet(), el = document.getElementById('profAcct'); if (el) el.textContent = a && a.t === 'claude' ? 'Claude account · backed up' : a && a.t !== 'guest' ? (a.t === 'google' ? 'Google' : 'Facebook') + (a.email ? ' · ' + a.email : '') : 'Guest · saved on this device'; }
 { const ni = typeof document !== 'undefined' && document.getElementById ? document.getElementById('profNameIn') : null; if (ni && ni.addEventListener) ni.addEventListener('input', () => { nameEl.value = ni.value.slice(0, 14); try { localStorage.setItem('js_name', nameEl.value); } catch (e) {} }); }
 function buildProfile() {
   const st = PROG.st || {}, L = lvlOf(PROG.xp), kd = st.deaths ? (st.kills / st.deaths).toFixed(2) : String(st.kills | 0);
@@ -2810,7 +2815,7 @@ function openMaps(target) {
   mapTarget = target === 'omapIn' ? 'omapIn' : 'arenaIn'; mapFrom = menuKind === 'lobby' ? 'lobby' : menuKind === 'mpHub' ? 'mpHub' : 'main';
   const cur = (document.getElementById(mapTarget) || {}).value || 'random', el = document.getElementById('mapGrid');
   if (el) el.innerHTML = '<button class="mapCard' + (cur === 'random' ? ' on' : '') + '" data-act="pickMap:random"><img alt="" src="' + mapPic(ARENA_IDS[Math.floor(time) % ARENA_IDS.length]) + '" style="filter:blur(3px) saturate(.6)"><b>🎲 Random map</b></button>' +
-    ARENA_IDS.map(id => '<button class="mapCard' + (cur === id ? ' on' : '') + '" data-act="pickMap:' + id + '"><img alt="" src="' + mapPic(id) + '"><b>' + esc(ARENAS[id].name) + '</b></button>').join('');
+    ARENA_IDS.map(id => '<button class="mapCard' + (cur === id ? ' on' : '') + '" data-act="pickMap:' + id + '"><img alt="" src="' + mapPic(id) + '"><b>' + esc(ARENAS[id].name) + '</b>' + (NEW_MAPS.includes(id) ? '<em class="newTag">NEW</em>' : '') + '</button>').join('');
   showMenu('maps', '');
 }
 function pickMap(id) {
@@ -2908,7 +2913,7 @@ function importSave() {
 // ====================== Cloud save (when played on claude.ai) ======================
 // The claude.ai page can lose its browser storage, so there progress is also kept in the player's own
 // private record on their Claude account. Elsewhere (the app, a normal browser) window.claude is absent and this does nothing.
-var CLOUD = {doc: null, ok: false, busy: false, again: false, last: '', timer: 0, at: 0, pending: null};
+var CLOUD = {name: '', doc: null, ok: false, busy: false, again: false, last: '', timer: 0, at: 0, pending: null};
 function cloudPack() {
   let name = '', tok = '';
   try { name = localStorage.getItem('js_name') || ''; tok = localStorage.getItem('js_tok') || ''; } catch (e) {}
@@ -2950,6 +2955,7 @@ async function cloudInit() {
     if (typeof window === 'undefined' || !window.claude || typeof window.claude.use !== 'function') return;
     const db = await window.claude.use('db'), user = await window.claude.use('user'); if (!db || !user) return;
     const id = await user.id(); if (!id) return;
+    try { const me = await user.me(); CLOUD.name = String(me && me.name || '').slice(0, 40); } catch (e) {}
     CLOUD.doc = db.doc('data/users/' + id + '/save');
     let snap = null;
     for (let k = 0; k < 4 && !snap; k++) {
@@ -2962,7 +2968,7 @@ async function cloudInit() {
     if (d && d.t) CLOUD.at = d.t;
     if (cloudBetter(d)) { if (state === 'play') CLOUD.pending = d; else cloudApply(d); }
     else cloudPush(true);
-    syncCloudNote();
+    syncCloudNote(); try { syncLoginClaude(); } catch (e) {}
     try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(); }); } catch (e) {}
   } catch (e) {}
 }
@@ -3256,7 +3262,7 @@ const ARENAS = {summit: {name: 'Mountain Base', theme: 'peaks', seed: 4242, opts
   festival: {name: 'Festival Night', theme: 'peaks', seed: 4242, opts: {props: ['antenna', 'tower', 'hangar'], bgTheme: 'festive'}, bg: ['#060a1c', '#3a2550']},
   coast: {name: 'Coastal Cliffs', theme: 'coast', seed: 3737}, skyfort: {name: 'Sky Fortress', theme: 'sky', seed: 2323}, harbor: {name: 'Harbor Docks', theme: 'dock', seed: 4848, opts: {base: true, amp: 70}},
   ember: {name: 'Ember Mines', theme: 'ember', seed: 5959}, temple: {name: 'Obsidian Temple', theme: 'obsidian', seed: 6161}, rift: {name: 'Void Rift', theme: 'void', seed: 7171}, wildbase: {name: 'Jungle Outpost', theme: 'jungle', seed: 8181, opts: {base: true, amp: 85}}};
-const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
+const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {}, NEW_MAPS = ['festival', 'coast', 'skyfort', 'harbor', 'ember', 'temple', 'rift', 'wildbase'];
 let curArena = 'summit';
 function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }
 let ARENA_MAP = null, onlineMode = 'ffa', teamScore = {A: 0, B: 0}, SURV = null;
@@ -8821,7 +8827,7 @@ function introEnd() {
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !online && !ws && curRoom && reTries > 0 && reTries < 6) { (typeof clearTimeout === 'function' && clearTimeout(reTimer)); startOnline({room: curRoom, mode: curMode, priv: curPriv, noBots: curNoBots, re: true}); } }); } catch (e) {}
 // ---------- account: guest (this device) now; Google / Facebook once the sign-in service is set up ----------
 const AUTH_CFG = null;   // filled in with the Firebase web config when Google/Facebook sign-in is switched on
-function acctGet() { try { const a = JSON.parse(localStorage.getItem('js_acct') || 'null'); return a && (a.t === 'guest' || a.t === 'google' || a.t === 'facebook') ? a : null; } catch (e) { return null; } }
+function acctGet() { try { const a = JSON.parse(localStorage.getItem('js_acct') || 'null'); return a && (a.t === 'guest' || a.t === 'claude' || a.t === 'google' || a.t === 'facebook') ? a : null; } catch (e) { return null; } }
 function cleanName(v) { return String(v || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
 function openLogin() {
   const ov = document.getElementById('loginOv'); if (!ov) return;
@@ -8829,7 +8835,24 @@ function openLogin() {
   if (ni) ni.value = nm;
   const a = acctGet(), note = document.getElementById('loginNote');
   if (note) note.textContent = a && a.t === 'guest' ? 'You are playing as a guest. Your progress is saved on this device.' : 'Guest progress is saved on this device. You can link an account later from Profile.';
-  ov.hidden = false; setTimeout(() => { try { (ni && !isTouch ? ni : ov.querySelector('.loginGuest')).focus(); } catch (e) {} }, 60);
+  ov.hidden = false; syncLoginClaude(); setTimeout(() => { try { (ni && !isTouch ? ni : ov.querySelector(CLOUD.ok && CLOUD.name ? '.loginClaude' : '.loginGuest')).focus(); } catch (e) {} }, 60);
+}
+// on claude.ai the page knows the viewer's Claude account: offer it as the sign-in (progress is already backed up there)
+function syncLoginClaude() {
+  const b = document.getElementById('loginClaudeBtn'); if (!b) return;
+  const on = CLOUD.ok && !!CLOUD.name; b.hidden = !on; if (!on) return;
+  const nm = document.getElementById('loginClaudeName'); if (nm) nm.textContent = CLOUD.name.split(' ')[0].slice(0, 20);
+  const ni = document.getElementById('loginName'); if (ni && !ni.value) ni.value = cleanName(CLOUD.name.split(' ')[0]);
+  const note = document.getElementById('loginNote'); if (note && !(acctGet() && acctGet().t === 'claude')) note.textContent = 'Continue with your Claude account and your progress is backed up to it. Or play as a guest (saved on this device only).';
+}
+function loginClaude() {
+  if (!CLOUD.ok) return;
+  const ni = document.getElementById('loginName'), nm = cleanName(ni && ni.value) || cleanName((CLOUD.name || '').split(' ')[0]) || 'Pilot';
+  try { localStorage.setItem('js_name', nm); localStorage.setItem('js_acct', JSON.stringify({t: 'claude', at: Date.now()})); } catch (e) {}
+  try { if (nameEl) nameEl.value = nm; const pn = document.getElementById('profNameIn'); if (pn) pn.value = nm; } catch (e) {}
+  closeLogin(); sfx('click'); try { cloudPush(true); } catch (e) {}
+  if (menuKind === 'main') { try { syncHome(); } catch (e) {} }
+  celebrate('WELCOME, ' + nm.toUpperCase(), 'Signed in with your Claude account · progress backed up');
 }
 function closeLogin() { const ov = document.getElementById('loginOv'); if (ov) ov.hidden = true; }
 function loginGuest() {
