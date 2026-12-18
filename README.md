@@ -514,3 +514,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Two more twists for the Daily challenge and Quick battle: Sidearms (everyone has a Deagle) and Headhunter (headshots do 3x).
 - Home: the season chip reads "Season 1" before your first tier, then "Tier N/30".
 - Polish: gun names display capitalised (Chakra, Trishul, Brahmastra) in the Armory, Loadout, crates and toasts; the Armory's active tab is highlighted; Season "Claim all" looks disabled when there's nothing to claim.
+- Fixed: on the Profile screen the name, account, level and buttons were hidden behind the stats grid (the left column wrapped). They now sit under the soldier. The results XP tile says "Season 1" instead of "Season tier 0".
