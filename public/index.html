@@ -556,6 +556,13 @@ body.touch:not(.standalone) #installTip{display:block}
 .hCrates.hot{border-color:rgba(255,179,71,.55);background:linear-gradient(100deg,rgba(255,179,71,.18),rgba(255,107,53,.06))}.hCrates.hot b{color:#ffd166}
 .hQuick{display:flex;gap:6px;justify-content:flex-end}.hQuick .qChip{flex:1}
 .qChip{pointer-events:auto;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,26,.72);color:#f3f5fb;font:700 12px/1 var(--f-display,system-ui);letter-spacing:.04em;padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.dchNudge{appearance:none;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;max-width:520px;margin:6px auto;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,179,71,.6);background:linear-gradient(120deg,rgba(255,91,122,.25),rgba(255,179,71,.12));color:var(--text);text-align:left}
+.dchNudge[hidden]{display:none}
+.dchNudge em{font-style:normal;font-size:24px}
+.dchNudge span{display:flex;flex-direction:column;flex:1;min-width:0}
+.dchNudge small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffb347;font-weight:800}
+.dchNudge b{font-family:var(--f-display);font-size:16px}
+.dchNudge i{font-style:normal;font-weight:800;color:#ffd166;white-space:nowrap}
 .qChip.dChip{border-color:rgba(255,91,122,.7);background:linear-gradient(120deg,rgba(255,91,122,.35),rgba(10,14,26,.72))}.qChip.dChip.done{border-color:rgba(46,204,113,.6);background:rgba(10,14,26,.72)}
 .qChip:hover,.qChip:focus-visible{border-color:#ffb347;color:#ffd166;outline:none}
 @media (max-height:480px){.qChip{padding:6px 6px;font-size:11px}.hCard small{font-size:10px}.hInfo{gap:5px}#homeWeekly,#homeStars{display:none}.hCard{padding:5px 10px}.hBars{margin:2px 0 0}}
@@ -722,6 +729,7 @@ body.touch:not(.standalone) #installTip{display:block}
     <div id="offOver" style="display:none" class="pz">
       <div class="crWon" hidden></div>
       <div class="rwRow" hidden></div>
+      <button class="dchNudge" id="dchNudge" data-act="startDaily" hidden><em id="dchNIc">🎯</em><span><small>Today's daily challenge</small><b id="dchNTxt"></b></span><i id="dchNPay"></i></button>
       <div class="mrow"><button class="btn" id="againBtn" data-act="startGame:normal">↻ Play again</button><button class="btn ghost" data-act="openMpHub">Multiplayer menu</button><button class="btn ghost" data-act="goHome">Home</button></div>
     </div>
     <div id="levels" style="display:none">
@@ -1140,6 +1148,7 @@ function showMenu(kind, text) {
   syncCrateWon(kind); syncRewards(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
+  if (kind === 'offOver') { try { const nb = document.getElementById('dchNudge'), c = dailyChal(); if (nb) { nb.hidden = c.won || !!DCH; if (!nb.hidden) { document.getElementById('dchNIc').textContent = c.mod.ic; document.getElementById('dchNTxt').textContent = c.mod.name + ' · ' + (ARENAS[c.map] ? ARENAS[c.map].name : ''); document.getElementById('dchNPay').textContent = '+' + (DCH_COINS + Math.min(6, c.streak) * 25) + ' 🪙 ▶'; } } } catch (e) {} }
   if (kind === 'main') { try { const hq = document.getElementById('homeQuick'); if (hq && inClaude()) { hq.setAttribute('data-act', 'startGame:' + (LAST_DIFF || 'normal')); hq.title = 'Quick battle against bots'; } } catch (e) {} }
   if (kind === 'mpHub') { try { const cl = inClaude(), box = document.getElementById('mpClaude'), hub = document.getElementById('mpHub'); if (hub && hub.classList) hub.classList.toggle('clMode', cl); if (box) { box.hidden = !cl; if (cl && !box.firstChild) box.innerHTML = claudeOnlineCard(); } } catch (e) {} }
   if (kind === 'weeklyHub' || kind === 'battle' || kind === 'main') { try { renderMeta(); syncDailyCard(); } catch (e) {} }
