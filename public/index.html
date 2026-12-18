@@ -2326,6 +2326,7 @@ function loadProg(raw) {
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
     if (raw.login && typeof raw.login === 'object') p.login = {day: clamp(raw.login.day | 0, 0, 7), last: /^\d{4}-\d{2}-\d{2}$/.test(raw.login.last) ? raw.login.last : '', total: clamp(raw.login.total | 0, 0, 1e5)};
     if (raw.weekly && typeof raw.weekly === 'object' && /^\d{4}-W\d{1,2}$/.test(raw.weekly.key)) p.weekly = {key: raw.weekly.key, best: clamp(raw.weekly.best | 0, 0, 1e7)};
+    if (raw.mw && typeof raw.mw === 'object') { p.mw = {}; for (const k of ['gungame', 'team', 'vip', 'ptb', 'ctf']) if (raw.mw[k]) p.mw[k] = clamp(raw.mw[k] | 0, 0, 1e6); }
     if (raw.dch && typeof raw.dch === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dch.last)) p.dch = {last: raw.dch.last, streak: clamp(raw.dch.streak | 0, 0, 9999), best: clamp(raw.dch.best | 0, 0, 9999)};
     // guns, gun parts and crates
     if (raw.guns && typeof raw.guns === 'object') { p.guns = {}; for (const k in raw.guns) { const i = +k; if (i >= 0 && i < WEAPONS.length && raw.guns[k]) p.guns[i] = 1; } for (const i of STARTER_GUNS) p.guns[i] = 1; }
@@ -3487,6 +3488,7 @@ function startMode(key) {
 }
 function showModeResults(title, rows, coins, win) {
   completing = true; state = 'results'; sfx(win === false ? 'lose' : 'win');
+  if (win === true && /^(gungame|team|vip|ptb|ctf)$/.test(SPECIAL_KEY)) { PROG.mw = PROG.mw || {}; PROG.mw[SPECIAL_KEY] = (PROG.mw[SPECIAL_KEY] | 0) + 1; }   // wins per mode, shown on the mode cards
   addCoins(coins);
   lastResult = {mode: SPECIAL_KEY};
   document.getElementById('rStars').innerHTML = '';
@@ -3517,7 +3519,7 @@ function openModes() {
     ['ctf', 'Capture the flag', 'Steal their flag and bring it home. First to 3.', '#1abc9c', ['Teams', 'First to 3']],
     ['range', 'Practice range', 'Try all 20 guns on moving targets.', '#7f8c8d', ['Practice', '20 guns']],
     ['tutorial', 'Training', 'Learn the controls in 9 quick steps.', '#2ecc71', ['9 steps'], PROG.tut ? 'DONE' : '']
-  ].map(([k, n, d, c, meta, tag]) => '<button class="mcard" style="--mc:' + c + '" data-act="startMode:' + k + '"><em class="mIco"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg></em><b>' + esc(n) + '</b><span>' + esc(d) + '</span><div class="mMeta">' + meta.map(t => '<i>' + esc(t) + '</i>').join('') + '</div>' + (tag ? '<small class="mTag' + (tag === 'DONE' ? ' done' : '') + '">' + tag + '</small>' : '') + '</button>').join('');
+  ].map(([k, n, d, c, meta, tag]) => { const wn = (PROG.mw || {})[k] | 0; if (wn) meta = meta.concat(['🏆 ' + wn + (wn === 1 ? ' win' : ' wins')]); return [k, n, d, c, meta, tag]; }).map(([k, n, d, c, meta, tag]) => '<button class="mcard" style="--mc:' + c + '" data-act="startMode:' + k + '"><em class="mIco"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg></em><b>' + esc(n) + '</b><span>' + esc(d) + '</span><div class="mMeta">' + meta.map(t => '<i>' + esc(t) + '</i>').join('') + '</div>' + (tag ? '<small class="mTag' + (tag === 'DONE' ? ' done' : '') + '">' + tag + '</small>' : '') + '</button>').join('');
   showMenu('modes', '');
 }
 function drawFlags() {

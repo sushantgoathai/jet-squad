@@ -510,3 +510,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Fixed: the quick battle Bots / First-to choices were forgotten on reload (they weren't in the saved settings list). They're saved now, along with the twist.
 - Festival Night: lighter sky on Low graphics (half the stars, square sparks).
 - Offline results: while today's Daily challenge is still open, a "Today's daily challenge" card (twist, map, reward) appears under the stats. Hidden after the daily itself.
+- Game modes: each card shows your wins in that mode (🏆 N wins), saved in `PROG.mw`.
