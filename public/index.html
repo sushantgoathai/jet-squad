@@ -544,6 +544,7 @@ body.touch:not(.standalone) #installTip{display:block}
 .bMode:hover,.bMode:focus-visible{border-color:#ffb347;outline:none}.bMode i{font-style:normal;font-size:20px}.bMode b{font-family:var(--f-display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bMode span{font-size:11px;color:var(--muted)}
 @media (max-width:900px){.bModes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){#battle .bCard{min-height:33vh;padding:10px 14px}#battle .bCard b{font-size:20px}.bModesHead{margin:6px 2px 4px}.bModes{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bMode{padding:6px 7px;align-items:center;text-align:center}.bMode i{font-size:18px}.bMode b{font-size:11.5px}.bMode span{display:none}}
+#weeklyHub .seasonHub{grid-column:1/-1}#weeklyHub .seasonHub .pBar{margin-top:6px}
 </style>
 </head>
 <body>
@@ -659,6 +660,10 @@ body.touch:not(.standalone) #installTip{display:block}
         <section class="mode today" aria-label="Today">
           <div><div class="mt">Daily missions <span id="lvlChip" class="lvlChip"></span></div><div class="ms" id="lvlNext"></div><div id="dailyList"></div></div>
           <div class="mrow"><button class="btn ghost" data-act="openMedals">🏅 Medals</button></div>
+        </section>
+        <section class="mode seasonHub" aria-label="Season">
+          <div><div class="mt">🎟 Season track <span class="lvlChip" id="whSeasonTier">Tier 0</span></div><div class="ms" id="whSeasonTxt">30 free tiers of coins and crates, filled by XP from every match.</div><i class="pBar"><s id="whSeasonBar" style="width:0%"></s></i></div>
+          <div class="mrow"><button class="btn" data-act="openSeason">Open season ▶</button></div>
         </section>
       </div>
       <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
@@ -1076,6 +1081,7 @@ function showMenu(kind, text) {
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
   if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
+  if (kind === 'weeklyHub') { try { const S = seasonState(), t = seasonTier(), c = seasonClaimable(), into = S.xp - t * SEASON.per; const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }; set('whSeasonTier', 'Tier ' + t + ' / ' + SEASON.tiers); set('whSeasonTxt', c ? c + (c === 1 ? ' reward is' : ' rewards are') + ' ready to claim!' : t >= SEASON.tiers ? 'Season complete!' : (SEASON.per - into) + ' XP to the next reward.'); const bar = document.getElementById('whSeasonBar'); if (bar) bar.style.width = (t >= SEASON.tiers ? 100 : Math.round(100 * into / SEASON.per)) + '%'; } catch (e) {} }
   if (kind === 'battle') { const bc = document.getElementById('battleCoins'); if (bc) bc.textContent = PROG.coins.toLocaleString('en-IN'); const bs = document.getElementById('bStory'); if (bs) bs.textContent = (document.getElementById('contLv') || {}).textContent || ''; const w = weeklyInfo(), bw = document.getElementById('bWeekly'); if (bw) bw.textContent = 'This week: L' + (w.level + 1) + ' ' + STORY[w.level].name + ' · ' + w.mod.name; }
   { const pn = document.getElementById('panel'); if (pn && pn.classList) pn.classList.toggle('homeMode', kind === 'main'); }
   syncSecMode();
