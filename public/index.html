@@ -3091,7 +3091,7 @@ function cloudPack() {
   let name = '', tok = '';
   try { name = localStorage.getItem('js_name') || ''; tok = localStorage.getItem('js_tok') || ''; } catch (e) {}
   if (!name && typeof nameEl !== 'undefined' && nameEl) name = nameEl.value || '';
-  return {v: 1, xp: PROG.xp | 0, u: unlocked | 0, p: JSON.stringify(PROG), lo: JSON.stringify(LOADOUT), set: JSON.stringify(SET), name: String(name).slice(0, 14), tok: /^[0-9a-f]{16,64}$/.test(tok) ? tok : '', me: JSON.stringify(ME || null)};
+  return {v: 1, xp: PROG.xp | 0, u: unlocked | 0, p: JSON.stringify(PROG), lo: JSON.stringify(LOADOUT), set: JSON.stringify(SET), name: String(name).slice(0, 14), tok: /^[0-9a-f]{16,64}$/.test(tok) ? tok : '', me: JSON.stringify(ME || null), ac: (() => { const a = acctGet(); return a ? a.t : ''; })()};
 }
 function cloudBetter(d) { return !!d && d.v === 1 && typeof d.p === 'string' && ((d.xp | 0) > (PROG.xp | 0) || ((d.xp | 0) === (PROG.xp | 0) && (d.u | 0) > (unlocked | 0))); }
 function cloudApply(d) {
@@ -3123,6 +3123,14 @@ async function cloudPush(force) {
   try { await CLOUD.doc.set(Object.assign({t: Date.now()}, pk)); CLOUD.last = key; CLOUD.at = Date.now(); syncCloudNote(); } catch (e) {}
   CLOUD.busy = false; if (CLOUD.again) { CLOUD.again = false; cloudDirty(); }
 }
+// the sign-in choice (guest / Claude) rides along in the backup, so a device that forgot it (the Claude link) doesn't ask again
+function cloudAcct(d) {
+  try {
+    if (acctGet() || !d || !/^(guest|claude)$/.test(d.ac || '')) return;
+    localStorage.setItem('js_acct', JSON.stringify({t: d.ac, at: Date.now()}));
+    const ov = document.getElementById('loginOv'); if (ov && !ov.hidden) closeLogin();
+  } catch (e) {}
+}
 async function cloudInit() {
   try {
     if (typeof window === 'undefined' || !window.claude || typeof window.claude.use !== 'function') return;
@@ -3139,6 +3147,7 @@ async function cloudInit() {
     CLOUD.ok = true;
     const d = snap.exists ? snap.data() : null;
     if (d && d.t) CLOUD.at = d.t;
+    cloudAcct(d);
     if (cloudBetter(d)) { if (state === 'play') CLOUD.pending = d; else cloudApply(d); }
     else cloudPush(true);
     syncCloudNote(); try { syncLoginClaude(); } catch (e) {}
