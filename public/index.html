@@ -2471,7 +2471,7 @@ function buildSeason() {
     '<div class="sTrack">' + track + '</div>' +
     '<div class="earnRow"><div><i>⚔️</i><b>Every match</b><span>Kills, wins and headshots give XP</span></div><div><i>📖</i><b>Story levels</b><span>Clearing a level gives a big XP boost</span></div><div><i>🎯</i><b>Daily missions</b><span>Each finished mission gives XP</span></div><div><i>🎁</i><b>All free</b><span>No paid tier. Crates are never sold for money</span></div></div>';
 }
-function syncSeasonChip() { try { const el = document.getElementById('homeSeason'); if (el) el.textContent = 'Tier ' + seasonTier(); const d = document.getElementById('homeSeasonDot'); if (d) d.hidden = !seasonClaimable(); } catch (e) {} }
+function syncSeasonChip() { try { const el = document.getElementById('homeSeason'); if (el) { const t = seasonTier(); el.textContent = t ? 'Tier ' + t + '/' + SEASON.tiers : 'Season 1'; } const d = document.getElementById('homeSeasonDot'); if (d) d.hidden = !seasonClaimable(); } catch (e) {} }
 function gainXp(n) {
   try { const S = seasonState(); S.xp = Math.min(1e7, (S.xp | 0) + Math.max(0, n | 0)); } catch (e) {}
   const before = lvlOf(PROG.xp).l; PROG.xp = Math.min(1e8, (PROG.xp | 0) + Math.max(0, n | 0)); const after = lvlOf(PROG.xp).l;
