@@ -535,7 +535,7 @@ body.touch:not(.standalone) #installTip{display:block}
         </section>
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
-          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option></select>
+          <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option><option value="festival">Festival Night</option></select>
           <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
@@ -641,7 +641,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <div class="lobOpts">
           <select id="omodeIn" aria-label="Match type"><option value="ffa">All vs all</option><option value="team">Teams</option><option value="ctf">Capture the flag</option><option value="surv">Survival (co-op)</option><option value="gg">Gun Game</option></select>
           <select id="olenIn" aria-label="Match length"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="long">Long</option></select>
-          <button class="btn ghost" data-act="openMaps:omapIn" aria-label="Choose a map with pictures">🗺</button><select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option></select>
+          <button class="btn ghost" data-act="openMaps:omapIn" aria-label="Choose a map with pictures">🗺</button><select id="omapIn" aria-label="Map"><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option><option value="festival">Festival Night</option></select>
           <label class="tg"><input type="checkbox" id="privIn"><span>Private</span></label>
           <label class="tg"><input type="checkbox" id="botsIn" checked><span>Bots</span></label>
           </div>
@@ -1750,6 +1750,7 @@ function sfx(name, x, y, extra, mine) {
     case 'reload': { const T = Math.max(.6, +extra || 1.5); splay('magout', .45, 0, 0, jit(.04)); splay('magin', .55, 0, 0, jit(.04), now + T * .62); splay('bolt', .45, 0, 0, jit(.04), now + T * .88); break; }
     case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
     case 'beat': synth('sine', 64, 44, .1, .42); synth('sine', 58, 40, .09, .28, SND.ctx.currentTime + .15); break;
+    case 'fwpop': noiseHit(.6, .09, 'lowpass', 900, 120, 1, 0, 0, pan); noiseHit(.35, .03, 'highpass', 4000, 6000, 1, SND.ctx.currentTime + .12, 0, pan); break;
     case 'whiz': noiseHit(.13, .2, 'bandpass', 5600 * jit(.15), 1700, 4, 0, 0, pan); break;
     case 'pin': splay('pin', .35 * v, pan, dist); break;
     case 'puff': splay('puff', .35, 0, 0, jit(.15)); break;
@@ -3021,7 +3022,8 @@ const ARENAS = {summit: {name: 'Mountain Base', theme: 'peaks', seed: 4242, opts
   desert: {name: 'Desert Warzone', theme: 'desert', seed: 6262, opts: {props: ['car', 'ruin', 'tower']}}, caves: {name: 'Crystal Catacombs', theme: 'cave', seed: 7373}, neon: {name: 'Neon Rooftops', theme: 'tech', seed: 9595},
   storm: {name: 'Thunder Peak', theme: 'storm', seed: 8484}, lava: {name: 'Lava Forge', theme: 'volcano', seed: 3131},
   base: {name: 'Military Base', theme: 'outpost', seed: 2727, opts: {base: true, amp: 95}}, factory: {name: 'Industrial Factory', theme: 'urban', seed: 1919, opts: {factory: true, amp: 80}},
-  snowbase: {name: 'Snow Base', theme: 'frozen', seed: 4646, opts: {base: true, amp: 90}}, city: {name: 'Abandoned City', theme: 'urban', seed: 5757, opts: {city: true, amp: 60}}, bunker: {name: 'Underground Bunker', theme: 'metro', seed: 6868, opts: {bunker: true, amp: 55}}};
+  snowbase: {name: 'Snow Base', theme: 'frozen', seed: 4646, opts: {base: true, amp: 90}}, city: {name: 'Abandoned City', theme: 'urban', seed: 5757, opts: {city: true, amp: 60}}, bunker: {name: 'Underground Bunker', theme: 'metro', seed: 6868, opts: {bunker: true, amp: 55}},
+  festival: {name: 'Festival Night', theme: 'peaks', seed: 4242, opts: {props: ['antenna', 'tower', 'hangar'], bgTheme: 'festive'}, bg: ['#060a1c', '#3a2550']}};
 const ARENA_IDS = Object.keys(ARENAS), ARENA_CACHE = {};
 let curArena = 'summit';
 function pickArena(v) { return ARENAS[v] ? v : ARENA_IDS[Math.floor(Math.random() * ARENA_IDS.length)]; }
@@ -3029,7 +3031,7 @@ let ARENA_MAP = null, onlineMode = 'ffa', teamScore = {A: 0, B: 0}, SURV = null;
 let TEAM_LIMIT = 25;
 function getArenaMap(id) {
   id = ARENAS[id] ? id : curArena; curArena = id;
-  if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, Object.assign({online: true}, A.opts)); m.spawns = buildTerrain(m).spawns; m.arena = id; ARENA_CACHE[id] = m; }
+  if (!ARENA_CACHE[id]) { const A = ARENAS[id], m = genTerrain(A.theme, A.seed, ARENA.w, ARENA.h, Object.assign({online: true}, A.opts)); m.spawns = buildTerrain(m).spawns; m.arena = id; if (A.bg) m.bg = A.bg; ARENA_CACHE[id] = m; }
   return (ARENA_MAP = ARENA_CACHE[id]);
 }
 // offline arenas: three or four red fuel drums on open ground between spawn points (never online, where the map must match for everyone)
@@ -4476,7 +4478,7 @@ function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x
 const mixHex = (a, b, t) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); let o = 0; for (const sh of [16, 8, 0]) { const ca = (pa >> sh) & 255, cb = (pb >> sh) & 255; o = (o << 8) | Math.round(ca + (cb - ca) * t); } return '#' + o.toString(16).padStart(6, '0'); };
 function drawBg() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (SET.doodle && state !== 'menu' && state !== 'intro' && state !== 'hudedit' && state !== 'cutscene' && player) { drawDoodleBg(); if (lightningNow()) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, W, H); } return; }
+  if (SET.doodle && state !== 'menu' && state !== 'intro' && state !== 'hudedit' && state !== 'cutscene' && player) { if (THEME === 'festive') { drawFestiveSky(); return; } drawDoodleBg(); if (lightningNow()) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, 0, W, H); } return; }
   if (BGSTOPS) {
     const cx = cam.x + W / zoom / 2; let i = 0;
     while (i < BGSTOPS.length - 2 && cx > BGSTOPS[i + 1].x) i++;
@@ -4487,7 +4489,8 @@ function drawBg() {
   g.addColorStop(0, BG[0]);
   g.addColorStop(1, BG[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (THEME === 'peaks') drawPeaksBackdrop();
+  if (THEME === 'festive') drawFestiveSky();
+  else if (THEME === 'peaks') drawPeaksBackdrop();
   else if (THEME === 'lanka') drawLankaBackdrop();
   else if (THEMES[THEME]) { const tc = THEMES[THEME]; if (tc.bgFn) tc.bgFn(tc); else drawThemeBackdrop(tc); }
   else for (const [k, col, h] of [[.12, '#3b3f6e', 260], [.3, '#2a2b4d', 170]]) {
@@ -4837,6 +4840,59 @@ function doodleBushes(k, base, r0, col, seed) {
     ctx.moveTo(x + r, base); ctx.arc(x, base - r * .35, r, 0, Math.PI, true);
   }
   ctx.fill(); ctx.fillRect(-10, base - 2, W + 20, H - base + 12);
+}
+// ---- Festival Night: Mountain Base after dark, with stars, a moon, lantern strings and fireworks
+const FEST = {rk: [], sp: [], t: 1};
+const fh = i => { const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
+function drawFestiveSky() {
+  const dt = Math.min(.05, lastDt || .016);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050817'); g.addColorStop(.55, '#151a40'); g.addColorStop(1, '#3a2550'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const px = cam.x * zoom * .02, span = W + 200;
+  for (let i = 0; i < 140; i++) {   // stars
+    const x = ((fh(i) * span - px) % span + span) % span - 100, y = fh(i + 500) * H * .62, a = .35 + .5 * Math.abs(Math.sin(time * (.8 + fh(i + 900) * 2) + i));
+    ctx.globalAlpha = a; ctx.fillStyle = i % 9 ? '#fff' : '#ffe6b0'; const r = fh(i + 300) < .85 ? 1.2 : 2; ctx.fillRect(x, y, r, r);
+  }
+  ctx.globalAlpha = 1;
+  const mx = W * .82 - cam.x * zoom * .01, my = H * .17;   // moon
+  const mg = ctx.createRadialGradient(mx, my, 10, mx, my, 90); mg.addColorStop(0, 'rgba(255,240,200,.35)'); mg.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - 90, my - 90, 180, 180);
+  ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(mx, my, 24, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(200,185,150,.35)'; ctx.beginPath(); ctx.arc(mx - 7, my - 4, 5, 0, 6.283); ctx.arc(mx + 8, my + 7, 3.5, 0, 6.283); ctx.fill();
+  // fireworks: rockets rise from behind the hills and burst into coloured sparks
+  const low = LOWGFX;
+  if ((FEST.t -= dt) <= 0) { FEST.t = low ? rnd(1.2, 2.2) : rnd(.45, 1.2); const cols = [['#ff4d6d', '#ffd166'], ['#4cc9f0', '#ffffff'], ['#b5ff6b', '#ffe066'], ['#ff8fdb', '#9d7bff'], ['#ffb347', '#ff6b35']]; FEST.rk.push({x: rnd(W * .08, W * .92), y: H * .8, vy: -rnd(330, 440), ty: rnd(H * .1, H * .38), c: cols[(Math.random() * cols.length) | 0]}); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = FEST.rk.length - 1; i >= 0; i--) {
+    const r = FEST.rk[i]; r.y += r.vy * dt; r.vy += 90 * dt;
+    ctx.fillStyle = 'rgba(255,220,160,.9)'; ctx.fillRect(r.x - 1, r.y, 2, 6); ctx.fillStyle = 'rgba(255,180,90,.35)'; ctx.fillRect(r.x - .5, r.y + 6, 1, 14);
+    if (r.y <= r.ty || r.vy >= -40) {
+      const n = low ? 22 : 46, sp = rnd(95, 165), two = Math.random() < .5;
+      for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rnd(-.05, .05), v = sp * rnd(.85, 1.05); FEST.sp.push({x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(1.3, 1.9), L: 1.9, c: two && k % 2 ? r.c[1] : r.c[0]}); }
+      if (FEST.sp.length > 520) FEST.sp.splice(0, FEST.sp.length - 520);
+      if (state === 'play' && Math.random() < .7) sfx('fwpop');
+      FEST.rk.splice(i, 1);
+    }
+  }
+  for (let i = FEST.sp.length - 1; i >= 0; i--) {
+    const q = FEST.sp[i]; q.l -= dt; if (q.l <= 0) { FEST.sp.splice(i, 1); continue; }
+    q.vx *= Math.pow(.35, dt); q.vy = q.vy * Math.pow(.35, dt) + 70 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    const a = Math.min(1, q.l / q.L * 1.6) * (q.l < .5 && Math.random() < .3 ? .3 : 1);
+    ctx.globalAlpha = a; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, 1.8, 0, 6.283); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+  // far hills as night silhouettes, then strings of lanterns
+  const lift = clamp((WORLD_H - (cam.y + H / zoom)) * zoom, 0, 2000), lf = Math.min(lift, H * 1.2), b1 = H * .52 + lf * .04, b2 = H * .62 + lf * .06;
+  doodleRidge(.05, b1, H * .26, .0032, 1.3, '#101638');
+  doodleRidge(.1, b2, H * .16, .0048, 4.1, '#191d44');
+  const LC = ['#ff5d5d', '#ffd166', '#6be3ff', '#b88bff', '#7dff9a'];
+  for (let s2 = 0; s2 < 3; s2++) {
+    const k = .12 + s2 * .05, shift = -((cam.x * zoom * k) % 520), y0 = H * (.08 + s2 * .07);
+    for (let x0 = shift - 520; x0 < W + 520; x0 += 520) {
+      ctx.strokeStyle = 'rgba(30,20,40,.8)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let t = 0; t <= 1.001; t += .1) { const x = x0 + t * 480, y = y0 + Math.sin(t * Math.PI) * 34; t ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      for (let j = 1; j < 10; j++) { const t = j / 10, x = x0 + t * 480, y = y0 + Math.sin(t * Math.PI) * 34 + 6, c = LC[(j + s2) % LC.length], tw = .65 + .35 * Math.sin(time * 3 + j + s2 * 2);
+        ctx.globalAlpha = .28 * tw; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.283); ctx.fill(); ctx.globalAlpha = tw; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill(); }
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 function drawDoodleBg() {
   const P = DOODLE_SKY[THEME] || DOODLE_SKY[(TERR && TERR.st && TERR.st.edge === 'sand') ? 'desert' : 'forest'];
@@ -5385,6 +5441,7 @@ function render() {
   drawGuns();
   drawGrenades();
   drawFlags();
+  if (THEME === 'festive') { ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(10,12,44,.56)'; ctx.fillRect(cam.x - 100, cam.y - 100, W / zoom + 200, H / zoom + 200); ctx.restore(); }   // night over the ground; soldiers drawn after stay lit
   drawMarks();
   drawCorpses();
   for (const e of ents) drawEnt(e);
@@ -6421,6 +6478,7 @@ MIL.dockSea = Object.assign({}, MIL.dock, {label:'Cargo ship', floor:'lava', haz
 MIL.frozenIce = Object.assign({}, MIL.frozen, {label:'Launch site', floor:'lava', hazCol:ICE_COL, hazName:'Freezing water'});
 MIL.jungleRiver = Object.assign({}, MIL.jungle, {label:'River camp', floor:'lava', hazCol:WATER_COL, hazName:'River'});
 for (const k in MIL) { MIL[k].pal = PALS[MIL[k].slabC[0]]; MIL[k].layers = []; THEMES[k] = MIL[k]; }
+THEMES.festive = Object.assign({}, THEMES.peaks, {bg: ['#060a1c', '#3a2550'], bgFn: () => drawFestiveSky(), clouds: false, sun: null});
 
 // ---------- screen-space backdrops ----------
 function skyline(k, step, hmin, hmax, col, seed, win, broken) {

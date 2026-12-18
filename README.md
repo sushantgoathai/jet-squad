@@ -470,3 +470,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 ## 18 Dec: jetpack and more
 
 - **Rocket boots retuned (Mini Militia feel):** you now climb at up to 430 px/s (was 240), a fall is caught in about a quarter second, fuel lasts about 4 seconds of full thrust, and it refills after a short pause: fast on the ground (75/s) and steadily in the air (30/s, was 12), so you can hover by feathering. Falling is a little floatier (max 560 px/s). On touch, pushing the left stick further up gives more lift.
+- **New map: Festival Night.** The same layout as Mountain Base, after dark: a starry sky with a moon, strings of glowing lanterns, night-tinted ground, and fireworks that rise from behind the hills and burst in colour with soft distant pops. Playable offline and online (server map list updated; its flags use the Mountain Base spots).
