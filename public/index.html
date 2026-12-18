@@ -476,6 +476,7 @@ body.touch:not(.standalone) #installTip{display:block}
 #newsOv[hidden]{display:none}
 #newsOv .btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:10px 18px;min-height:44px;color:var(--ink);background:linear-gradient(180deg,#ffc76a,var(--saffron) 55%,var(--saffron2));box-shadow:0 6px 18px rgba(255,138,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s}
 #newsOv .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#newsOv .btn.ghost{background:rgba(255,255,255,.06);color:#e9eefb;border:1px solid rgba(255,255,255,.22);box-shadow:none}
 #newsOv{color:#f3f5fb;font-family:var(--f-body,system-ui)}
 #newsOv h2{color:#fff;font-family:var(--f-display);font-size:26px;letter-spacing:.02em}
 #newsOv .eyebrow{color:#ffb347;font-family:var(--f-display);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
@@ -615,13 +616,13 @@ body.touch:not(.standalone) #installTip{display:block}
   </div>
 </div></div>
 <div id="newsOv" hidden role="dialog" aria-modal="true" aria-label="What's new"><div class="newsCard"><div class="eyebrow">Update</div><h2>What's new</h2><div class="newsGrid">
-  <div><i>🥷</i><b>Stealth</b><span>Story guards look around. Crouch, stay behind them and knife them for a silent takedown. Clear a zone unseen for a GHOST bonus.</span></div>
-  <div><i>🛢️</i><b>Fuel drums</b><span>Red drums in offline games explode when shot. Bots on Hard use them too.</span></div>
-  <div><i>🎯</i><b>Real gunfights</b><span>Bullets whiz past, leave marks and make bots duck. Snipers flash a scope glint.</span></div>
-  <div><i>🪖</i><b>Realistic soldiers</b><span>New gear, flinch on hits, bodies thrown by blasts, heartbeat at low health.</span></div>
-  <div><i>🧭</i><b>Cleaner screens</b><span>Grid menus, grouped Settings and Medals, rewards row after every match.</span></div>
-  <div><i>🏅</i><b>New goals</b><span>Medals and daily missions for crouch kills, backstabs, ghosting, drums and crates.</span></div>
-</div><div class="mrow"><button class="btn" data-act="closeNews">Let's go ▶</button></div></div></div>
+  <div><i>🎯</i><b>Daily challenge</b><span>A new twist and map every day. Win for coins; win on back-to-back days for a streak and an elite crate.</span></div>
+  <div><i>🪐</i><b>Battle twists</b><span>Low gravity, Sniper duel, Rocket party, Vampire, Headhunter and more for any quick battle.</span></div>
+  <div><i>🎆</i><b>8 new maps</b><span>Festival Night with fireworks, plus Coastal Cliffs, Sky Fortress, Harbor Docks, Ember Mines, Obsidian Temple, Void Rift and Jungle Outpost.</span></div>
+  <div><i>🎟</i><b>Season 1</b><span>A free 30-tier reward track. Every match fills it.</span></div>
+  <div><i>🔐</i><b>Sign in &amp; cloud save</b><span>Play as a guest or with your account. Progress saves to the cloud.</span></div>
+  <div><i>🧭</i><b>New screens</b><span>Mode cards with your wins, tabbed Settings, Store and Armory, Pass the Bomb and VIP modes.</span></div>
+</div><div class="mrow"><button class="btn" data-act="newsDaily">Play the daily challenge ▶</button><button class="btn ghost" data-act="closeNews">Later</button></div></div></div>
 <div id="crateOv" hidden role="dialog" aria-modal="true" aria-label="Opening a crate"><div class="crStage"><canvas id="crateCv" width="420" height="300" aria-label="Crate"></canvas><div id="crateHint">Tap the crate to open it</div><div id="crateItems"></div><button class="btn" id="crateDone" data-act="crateDone" hidden>Collect</button></div></div>
 <div id="menu">
   <div id="panel">
@@ -1268,7 +1269,7 @@ function resumeGame() {
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
-  openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startDaily: () => startDaily(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
+  openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startDaily: () => startDaily(), newsDaily: () => closeNews(true), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), copyWebUrl: () => copyWebUrl(), setTab: t => { setTab(t); sfx('click'); }, qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   loginClaude: () => loginClaude(),
@@ -2326,6 +2327,7 @@ function loadProg(raw) {
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
     if (raw.login && typeof raw.login === 'object') p.login = {day: clamp(raw.login.day | 0, 0, 7), last: /^\d{4}-\d{2}-\d{2}$/.test(raw.login.last) ? raw.login.last : '', total: clamp(raw.login.total | 0, 0, 1e5)};
     if (raw.weekly && typeof raw.weekly === 'object' && /^\d{4}-W\d{1,2}$/.test(raw.weekly.key)) p.weekly = {key: raw.weekly.key, best: clamp(raw.weekly.best | 0, 0, 1e7)};
+    if (typeof raw.news === 'string') p.news = raw.news.slice(0, 12);
     if (raw.mw && typeof raw.mw === 'object') { p.mw = {}; for (const k of ['gungame', 'team', 'vip', 'ptb', 'ctf']) if (raw.mw[k]) p.mw[k] = clamp(raw.mw[k] | 0, 0, 1e6); }
     if (raw.dch && typeof raw.dch === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dch.last)) p.dch = {last: raw.dch.last, streak: clamp(raw.dch.streak | 0, 0, 9999), best: clamp(raw.dch.best | 0, 0, 9999)};
     // guns, gun parts and crates
@@ -2760,14 +2762,14 @@ function syncRewards(kind) {
   for (const el of els) { el.innerHTML = html; el.hidden = false; }
 }
 // one-time "What's new" card after a big update (once per device)
-const NEWS_V = '2026-12-16';
+const NEWS_V = '2026-12-18';
 function maybeNews() {
   let seen = ''; try { seen = localStorage.getItem('js_news') || ''; } catch (e) {}
-  const ov = document.getElementById ? document.getElementById('newsOv') : null; if (!ov || seen === NEWS_V || state !== 'menu') return;
+  const ov = document.getElementById ? document.getElementById('newsOv') : null; if (PROG.news === NEWS_V) seen = NEWS_V; if (!ov || seen === NEWS_V || state !== 'menu') return;
   if (!PROG.st || !(PROG.st.play | 0)) { try { localStorage.setItem('js_news', NEWS_V); } catch (e) {} return; }   // brand-new players do not need a changelog
   ov.hidden = false;
 }
-function closeNews() { const ov = document.getElementById('newsOv'); if (ov) ov.hidden = true; try { localStorage.setItem('js_news', NEWS_V); } catch (e) {} }
+function closeNews(go) { const ov = document.getElementById('newsOv'); if (ov) ov.hidden = true; try { localStorage.setItem('js_news', NEWS_V); } catch (e) {} if (PROG.news !== NEWS_V) { PROG.news = NEWS_V; saveProg(); } if (go) startDaily(); }
 function crateTotal() { return (PROG.crates.s | 0) + (PROG.crates.e | 0) + (PROG.crates.l | 0); }
 function syncStoreBadge() { const b = document.getElementById ? document.getElementById('storeBadge') : null; if (!b) return; const n = crateTotal() + (PROG.crateMeta.free !== todayKey() ? 1 : 0); b.textContent = n; b.hidden = !n; }
 function checkMedals() {
