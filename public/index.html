@@ -379,6 +379,7 @@ body.touch:not(.standalone) #installTip{display:block}
 .home{grid-template-columns:minmax(200px,270px) 1fr minmax(170px,250px)}
 @media (max-width:620px){.home{grid-template-columns:1fr 1fr}.home .hLeft{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1100px) and (min-height:640px){.home .hLeft .tile{min-height:84px;font-size:14px}.home .hLeft .tile svg.ic{width:32px;height:32px}}
+.qbTw button{min-width:32px;font-size:14px}
 .qbOpts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.qbOpts span{min-width:54px;font-weight:600}
 .qbOpts button{appearance:none;cursor:pointer;min-width:30px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--text);font:700 12px var(--f-display,system-ui)}.qbOpts button.on{border-color:var(--saffron);color:var(--saffron);background:rgba(255,179,71,.12)}
 /* lobby: open rooms as cards with the map picture */
@@ -681,7 +682,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
           <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option><option value="festival">Festival Night</option><option value="coast">Coastal Cliffs</option><option value="skyfort">Sky Fortress</option><option value="harbor">Harbor Docks</option><option value="ember">Ember Mines</option><option value="temple">Obsidian Temple</option><option value="rift">Void Rift</option><option value="wildbase">Jungle Outpost</option></select>
-          <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div>
+          <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div><div class="qbOpts qbTw"><span>Twist</span><button data-act="qb:tw|none">Off</button><button data-act="qb:tw|glass" title="Glass cannon: double damage">💥</button><button data-act="qb:tw|lowgrav" title="Low gravity">🪐</button><button data-act="qb:tw|snipers" title="Sniper duel: everyone has an AWM">🎯</button><button data-act="qb:tw|rockets" title="Rocket party: everyone has a SMAW">🚀</button><button data-act="qb:tw|vamp" title="Vampire: a kill heals to full">🩸</button><button data-act="qb:tw|shotgun" title="Close quarters: everyone has a SPAS-12">💢</button></div>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -890,9 +891,10 @@ let WORLD_W = 2400, WORLD_H = 1300;
 // quick battle options: how many bots, and the kill target
 const QB_BOTS = [['arjun', '#ff5b5b'], ['karan', '#7ed957'], ['bheem', '#c77dff'], ['ekalivya', '#ffd23f'], ['nakul', '#4dc9ff'], ['sahdev', '#ff9a3d'], ['abhimanyu', '#e8e8e8']];
 const QB_COUNTS = [2, 3, 4, 6, 7], QB_KILLS = [10, 15, 25];
-function setQB(kind, v) { v = +v; if (kind === 'bots' && QB_COUNTS.includes(v)) SET.qbBots = v; if (kind === 'kills' && QB_KILLS.includes(v)) SET.qbKills = v; saveSettings(); syncQB(); sfx('click'); }
+function setQB(kind, v) { if (kind === 'tw') { if (v === 'none' || DAILY_MODS.some(m => m.id === v)) SET.qbTw = v; saveSettings(); syncQB(); sfx('click'); return; } v = +v; if (kind === 'bots' && QB_COUNTS.includes(v)) SET.qbBots = v; if (kind === 'kills' && QB_KILLS.includes(v)) SET.qbKills = v; saveSettings(); syncQB(); sfx('click'); }
 function syncQB() {
-  { const q = document.querySelector && document.querySelector('[aria-label="Quick battle"] .ms'); if (q) q.textContent = 'Offline against ' + (SET.qbBots || 4) + ' bots · first to ' + (SET.qbKills || 15) + ' kills'; } for (const b of document.querySelectorAll ? document.querySelectorAll('.qbOpts button') : []) { const [k, v] = b.getAttribute('data-act').split(':')[1].split('|'); b.classList.toggle('on', +v === (k === 'bots' ? (SET.qbBots || 4) : (SET.qbKills || 15))); } }
+  { const q = document.querySelector && document.querySelector('[aria-label="Quick battle"] .ms'); if (q) { const tw = qbTwist(); q.textContent = 'Offline against ' + (SET.qbBots || 4) + ' bots · first to ' + (SET.qbKills || 15) + ' kills' + (tw ? ' · ' + tw.name : ''); } } for (const b of document.querySelectorAll ? document.querySelectorAll('.qbOpts button') : []) { const [k, v] = b.getAttribute('data-act').split(':')[1].split('|'); b.classList.toggle('on', k === 'tw' ? v === (SET.qbTw || 'none') : +v === (k === 'bots' ? (SET.qbBots || 4) : (SET.qbKills || 15))); } }
+function qbTwist() { const id = SET.qbTw; return id && id !== 'none' && typeof DAILY_MODS !== 'undefined' ? DAILY_MODS.find(m => m.id === id) || null : null; }
 let KILL_LIMIT = 15;   // online rooms can change these (match length)
 
 // ---------- Device / layout ----------
@@ -956,7 +958,7 @@ async function keepAwake() {
 }
 try { document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') keepAwake(); }); } catch (e) {}
 // ---------- Player settings (saved on this device) ----------
-const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, char: 'real', sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium', chat: true};
+const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, char: 'real', sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium', chat: true, qbBots: 4, qbKills: 15, qbTw: 'none'};
 let SET = JSON.parse(JSON.stringify(SET_DEFAULT));
 try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
 SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
@@ -1071,7 +1073,7 @@ function spawnEnt(e, at) {
 
 function startGame(diff) {
   CORPSES.length = 0; MARKS.length = 0; markMatch();
-  DCH = dchNext ? dailyChal() : null; dchNext = false;
+  DCH = dchNext ? dailyChal() : null; dchNext = false; QBT = DCH ? null : qbTwist();
   const av = DCH ? DCH.map : (document.getElementById('arenaIn') || {}).value || 'random'; if (!DCH) try { localStorage.setItem('js_arena', av); } catch (e) {}
   storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(DCH ? av : pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -1079,11 +1081,11 @@ function startGame(diff) {
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
-  roundT = 0; streakBanner.t = 0; modeName = (DCH ? 'Daily challenge · ' + DCH.mod.name + ' · ' : 'Quick battle · ') + ARENAS[curArena].name; KILL_LIMIT = DCH ? DCH.goal : QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
+  roundT = 0; streakBanner.t = 0; modeName = (DCH ? 'Daily challenge · ' + DCH.mod.name + ' · ' : 'Quick battle · ' + (QBT ? QBT.name + ' · ' : '')) + ARENAS[curArena].name; KILL_LIMIT = DCH ? DCH.goal : QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
   ents = [player].concat(QB_BOTS.slice(0, DCH ? 4 : QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
   player.loadout = myLoadout();
-  const dg = DCH && DCH.mod.gun;
+  const dg = DCH ? DCH.mod.gun : QBT && QBT.gun;
   ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, dg || botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
   if (dg) { player.loadout = [0, dg]; player.wi = dg; player.ammo[dg] = magOf(player, dg); }
   if (!online) placeDrums();
@@ -1645,7 +1647,7 @@ function drawInvite(u) {
   HUDR.invite = {x, y, w, h};
 }
 function startOnline(opts) {
-  DCH = null;
+  DCH = null; QBT = null;
   opts = opts || {};
   storyMode = false; SPECIAL = null; hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -2782,7 +2784,7 @@ function weeklyInfo() {
   return {key: k, level: pool[h % pool.length], mod: WEEK_MODS[(h >>> 8) % WEEK_MODS.length], best: PROG.weekly && PROG.weekly.key === k ? PROG.weekly.best | 0 : 0};
 }
 let WEEKLY = null, weeklyNext = false;
-const weeklyMod = id => !!((WEEKLY && storyMode && !SPECIAL && WEEKLY.mod.id === id) || (DCH && !storyMode && !online && DCH.mod.id === id));
+const weeklyMod = id => !!((WEEKLY && storyMode && !SPECIAL && WEEKLY.mod.id === id) || (DCH && !storyMode && !online && DCH.mod.id === id) || (QBT && !DCH && !storyMode && !online && QBT.id === id));
 // ---- Daily challenge: one quick battle a day with a twist and a map picked from the date. Win it for coins; win on back-to-back days for a streak.
 const DAILY_MODS = [
   {id: 'glass', name: 'Glass cannon', desc: 'Every hit does double damage', ic: '💥'},
@@ -2793,7 +2795,7 @@ const DAILY_MODS = [
   {id: 'shotgun', name: 'Close quarters', desc: 'Everyone carries a SPAS-12', ic: '💢', gun: 11}
 ];
 const DCH_GOAL = 10, DCH_COINS = 150;
-let DCH = null, dchNext = false;
+let DCH = null, dchNext = false, QBT = null;   // QBT: the twist picked for a normal quick battle
 function dayBefore(k) { const [y, m, d] = String(k).split('-').map(Number); return todayKey(new Date(y, m - 1, d - 1)); }
 function dailyChal() {
   const k = todayKey(), h = hashStr(k + 'dch'), maps = Object.keys(ARENAS).filter(id => !/^(random)$/.test(id)), st = PROG.dch || {};
@@ -3452,7 +3454,7 @@ function getModeMap(def) {
   return MODE_MAPS[def.key];
 }
 function startMode(key) {
-  DCH = null;
+  DCH = null; QBT = null;
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   STORYK = 1;
   if (!MODES[key]) return;
@@ -5309,7 +5311,7 @@ function drawFestiveSky() {
   const dt = Math.min(.05, lastDt || .016);
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050817'); g.addColorStop(.55, '#151a40'); g.addColorStop(1, '#3a2550'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const px = cam.x * zoom * .02, span = W + 200;
-  for (let i = 0; i < 140; i++) {   // stars
+  for (let i = 0, ns = LOWGFX ? 70 : 140; i < ns; i++) {   // stars (half as many on low graphics)
     const x = ((fh(i) * span - px) % span + span) % span - 100, y = fh(i + 500) * H * .62, a = .35 + .5 * Math.abs(Math.sin(time * (.8 + fh(i + 900) * 2) + i));
     ctx.globalAlpha = a; ctx.fillStyle = i % 9 ? '#fff' : '#ffe6b0'; const r = fh(i + 300) < .85 ? 1.2 : 2; ctx.fillRect(x, y, r, r);
   }
@@ -5336,7 +5338,7 @@ function drawFestiveSky() {
     const q = FEST.sp[i]; q.l -= dt; if (q.l <= 0) { FEST.sp.splice(i, 1); continue; }
     q.vx *= Math.pow(.35, dt); q.vy = q.vy * Math.pow(.35, dt) + 70 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
     const a = Math.min(1, q.l / q.L * 1.6) * (q.l < .5 && Math.random() < .3 ? .3 : 1);
-    ctx.globalAlpha = a; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, 1.8, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = q.c; if (LOWGFX) ctx.fillRect(q.x - 1.6, q.y - 1.6, 3.2, 3.2); else { ctx.beginPath(); ctx.arc(q.x, q.y, 1.8, 0, 6.283); ctx.fill(); }
   }
   ctx.restore(); ctx.globalAlpha = 1;
   // far hills as night silhouettes, then strings of lanterns
@@ -8870,7 +8872,7 @@ function syncStoryHub() {   // progress tiles and the next few levels on the Sto
 function continueStory() { startStory(unlocked); }
 
 function startLevel(i, skipCut, retry) {
-  DCH = null;
+  DCH = null; QBT = null;
   CORPSES.length = 0; MARKS.length = 0; markMatch();
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   WEEKLY = weeklyNext ? weeklyInfo() : retry ? WEEKLY : null; weeklyNext = false;

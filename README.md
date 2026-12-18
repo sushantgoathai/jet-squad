@@ -506,3 +506,6 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Daily challenge**: one quick battle a day against 4 bots, first to 10, with a twist and a map picked from the date. Twists: Glass cannon, Low gravity, Sniper duel, Rocket party, Vampire (a kill heals the killer to full), Close quarters (SPAS-12s). A win pays 150 coins plus 25 per streak day (max +150). Wins on back-to-back days build a streak, and every 7th day gives an elite crate. Replays are free but pay once a day. Lives at the top of the "Challenges" hub (renamed from Weekly challenges), plus a "Daily" chip on the home screen. Saved in `PROG.dch`.
 - Title screen: the rotating tip no longer overlaps "Made in India" (which moved to the bottom-right corner).
 - Claude link: the Multiplayer screen shows the website card in place of the online buttons, and the home "⚡ Quick" chip starts an offline quick battle.
+- Quick battle **Twist** row: Off, Glass cannon, Low gravity, Sniper duel, Rocket party, Vampire or Close quarters, for any offline quick battle (the daily challenge keeps its own twist).
+- Fixed: the quick battle Bots / First-to choices were forgotten on reload (they weren't in the saved settings list). They're saved now, along with the twist.
+- Festival Night: lighter sky on Low graphics (half the stars, square sparks).
