@@ -36,11 +36,13 @@ const FLAG_HOMES = {summit: {A: {x: 282, y: 1447}, B: {x: 3456, y: 1319}}, jungl
   storm: {A: {x: 236, y: 1447}, B: {x: 3318, y: 1239}}, lava: {A: {x: 144, y: 1359}, B: {x: 3410, y: 1431}},
   base: {A: {x: 374, y: 1271}, B: {x: 3180, y: 1351}}, factory: {A: {x: 144, y: 1295}, B: {x: 3042, y: 1383}},
   snowbase: {A: {x: 144, y: 1279}, B: {x: 3180, y: 1359}}, city: {A: {x: 144, y: 1343}, B: {x: 3042, y: 1295}}, bunker: {A: {x: 144, y: 1351}, B: {x: 3456, y: 1351}}};
-FLAG_HOMES.festival = FLAG_HOMES.summit;   // Festival Night uses the Mountain Base layout
+FLAG_HOMES.festival = FLAG_HOMES.summit;
+Object.assign(FLAG_HOMES, {coast: {A: {x: 144, y: 1447}, B: {x: 3410, y: 1359}}, skyfort: {A: {x: 144, y: 1295}, B: {x: 3088, y: 1455}}, harbor: {A: {x: 144, y: 1375}, B: {x: 3364, y: 1303}},
+  ember: {A: {x: 604, y: 1399}, B: {x: 3042, y: 1279}}, temple: {A: {x: 144, y: 1415}, B: {x: 3456, y: 1423}}, rift: {A: {x: 282, y: 1391}, B: {x: 3456, y: 1351}}, wildbase: {A: {x: 144, y: 1351}, B: {x: 3180, y: 1303}}});   // Festival Night uses the Mountain Base layout
 const FH = room => FLAG_HOMES[room && room.map] || FLAG_HOMES.summit;
 const FLAG_RETURN_MS = 15000;
 const BOT_MSGS = new Set(['bs', 'bb', 'bd', 'ft', 'fc']);
-const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon', 'storm', 'lava', 'base', 'factory', 'snowbase', 'city', 'bunker', 'festival'];
+const ARENA_IDS = ['summit', 'jungle', 'desert', 'caves', 'neon', 'storm', 'lava', 'base', 'factory', 'snowbase', 'city', 'bunker', 'festival', 'coast', 'skyfort', 'harbor', 'ember', 'temple', 'rift', 'wildbase'];
 const mapsFor = v => ARENA_IDS.slice(0, v >= 7 ? 12 : v >= 6 ? 9 : v >= 5 ? 7 : 5);   // older game versions only know the maps they shipped with
 const isTeam = room => room.mode === 'team' || room.mode === 'ctf' || room.mode === 'surv';   // survival: people are team A, the bot waves are team B
 const SURV_REST_MS = +process.env.SURV_REST_MS || 5000;
