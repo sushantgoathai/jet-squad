@@ -415,6 +415,8 @@ body.touch:not(.standalone) #installTip{display:block}
 #settings .setAcct small{color:var(--muted);font-size:12px}
 #lobby.clMode #lobRooms > .mrow,#lobby.clMode #lobTabs,#lobby.clMode #lobBoard{display:none !important}
 #lobby.clMode #lobRooms{display:block !important}
+#mpHub.clMode .quickRow,#mpHub.clMode [data-act="openLobby"]{display:none !important}
+#mpClaude{margin-top:8px}
 #lobby #lobRooms > #roomList:has(.clOnline),#lobby.clMode #roomList{display:block;max-height:none;margin:8px 0}
 .clOnline{max-width:620px}
 .clOnline{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:rgba(59,169,255,.08);border:1px solid rgba(59,169,255,.35)}
@@ -638,7 +640,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <button class="hCard" data-act="openWeeklyHub"><small>Today</small><b id="homeDaily">Daily missions</b><span class="hBars" id="homeBars"></span><span id="homeWeekly"></span></button>
           <button class="hCard" data-act="openStoryHub"><small>Story</small><b id="homeStory">Level 1</b><span id="homeStars"></span></button>
           <button class="hCard hCrates" data-act="openStore:crates"><small>Crates</small><b id="homeCrates">Win battles to earn crates</b></button>
-          <div class="hQuick"><button class="qChip" data-act="quickMatch">⚡ Quick</button><button class="qChip" data-act="openLobby">🌐 Online</button><button class="qChip dChip" id="homeDch" data-act="startDaily">🎯 Daily</button></div>
+          <div class="hQuick"><button class="qChip" id="homeQuick" data-act="quickMatch">⚡ Quick</button><button class="qChip" data-act="openLobby">🌐 Online</button><button class="qChip dChip" id="homeDch" data-act="startDaily">🎯 Daily</button></div>
         </aside>
         <button class="battleBtn" data-act="openBattle"><span>BATTLE</span><i>▶</i></button>
       </div>
@@ -668,7 +670,7 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Multiplayer</h2></div></div>
       <div class="modes hubGrid">
         <section class="mode lead" aria-label="Online match">
-          <div><div class="mt">Online match</div><div class="ms">Room list, quick join, private rooms with a code · up to 8 players · ranks and a leaderboard</div></div>
+          <div><div class="mt">Online match</div><div class="ms">Room list, quick join, private rooms with a code · up to 8 players · ranks and a leaderboard</div><div id="mpClaude" hidden></div></div>
           <div class="mrow">
             <input id="nameIn" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
             <input id="srvIn" placeholder="Server, e.g. 192.168.1.5:3000" autocomplete="off" aria-label="Server address" style="display:none">
@@ -1136,6 +1138,8 @@ function showMenu(kind, text) {
   syncCrateWon(kind); syncRewards(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
+  if (kind === 'main') { try { const hq = document.getElementById('homeQuick'); if (hq && inClaude()) { hq.setAttribute('data-act', 'startGame:' + (LAST_DIFF || 'normal')); hq.title = 'Quick battle against bots'; } } catch (e) {} }
+  if (kind === 'mpHub') { try { const cl = inClaude(), box = document.getElementById('mpClaude'), hub = document.getElementById('mpHub'); if (hub && hub.classList) hub.classList.toggle('clMode', cl); if (box) { box.hidden = !cl; if (cl && !box.firstChild) box.innerHTML = claudeOnlineCard(); } } catch (e) {} }
   if (kind === 'weeklyHub' || kind === 'battle' || kind === 'main') { try { renderMeta(); syncDailyCard(); } catch (e) {} }
   if (kind === 'weeklyHub') { try { const S = seasonState(), t = seasonTier(), c = seasonClaimable(), into = S.xp - t * SEASON.per; const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }; set('whSeasonTier', 'Tier ' + t + ' / ' + SEASON.tiers); set('whSeasonTxt', c ? c + (c === 1 ? ' reward is' : ' rewards are') + ' ready to claim!' : t >= SEASON.tiers ? 'Season complete!' : (SEASON.per - into) + ' XP to the next reward.'); const bar = document.getElementById('whSeasonBar'); if (bar) bar.style.width = (t >= SEASON.tiers ? 100 : Math.round(100 * into / SEASON.per)) + '%'; } catch (e) {} }
   if (kind === 'battle') { const bc = document.getElementById('battleCoins'); if (bc) bc.textContent = PROG.coins.toLocaleString('en-IN'); const bs = document.getElementById('bStory'); if (bs) bs.textContent = (document.getElementById('contLv') || {}).textContent || ''; const w = weeklyInfo(), bw = document.getElementById('bWeekly'); if (bw) { const dc = dailyChal(); bw.textContent = 'Today: ' + dc.mod.name + (dc.won ? ' ✓' : '') + ' · This week: ' + w.mod.name; } }
@@ -1649,7 +1653,7 @@ function startOnline(opts) {
   const omode0 = opts.mode || (modeEl && modeEl.value), omode = ['team', 'ctf', 'surv', 'gg'].includes(omode0) ? omode0 : 'ffa';
   const room = (opts.room || roomEl.value.trim() || 'public').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'public';
   const base = serverBase();
-  if (base.err) { resultEl.textContent = base.err; if (base.claude) { try { celebrate('PLAY ONLINE ON THE WEBSITE', WEB_URL.replace('https://', '') + ' · or the Android app'); } catch (e) {} } return; }
+  if (base.err) { if (base.claude) { try { celebrate('PLAY ONLINE ON THE WEBSITE', WEB_URL.replace('https://', '') + ' · or the Android app'); } catch (e) {} } else resultEl.textContent = base.err; return; }
   if (isTouch) { enterFS(); keepAwake(); }
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
@@ -9209,10 +9213,11 @@ function drawIntro() {
       ctx.fillText('TURN YOUR PHONE SIDEWAYS TO PLAY', cx, py + ph + 100 * u);
     }
     ctx.font = '600 ' + Math.round(Math.max(11, 12 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = 'rgba(201,211,234,.6)';
-    ctx.fillText('MADE IN INDIA', cx, H - Math.max(inset.b, 0) - 12);
-    if (!portrait) {   // a rotating gameplay tip
+    if (portrait) ctx.fillText('MADE IN INDIA', cx, H - Math.max(inset.b, 0) - 12);
+    else { ctx.textAlign = 'right'; ctx.fillText('MADE IN INDIA', W - Math.max(inset.r || 0, 0) - 14, H - Math.max(inset.b, 0) - 12); ctx.textAlign = 'center'; }
+    if (!portrait) {   // a rotating gameplay tip, on its own line at the bottom
       const tip = INTRO_TIPS[Math.floor(t / 3.2) % INTRO_TIPS.length], ta = clamp(Math.min((t % 3.2) * 3, (3.2 - t % 3.2) * 3), 0, 1);
-      ctx.globalAlpha = fa * ta; ctx.font = '600 ' + Math.round(Math.max(12, 13 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#ffd166'; ctx.fillText('TIP · ' + tip, cx, H - Math.max(inset.b, 0) - 30 * u); ctx.globalAlpha = fa;
+      ctx.globalAlpha = fa * ta; ctx.font = '600 ' + Math.round(Math.max(12, 13 * u)) + 'px Rajdhani, system-ui'; ctx.fillStyle = '#ffd166'; ctx.fillText('TIP · ' + tip, cx, H - Math.max(inset.b, 0) - 12); ctx.globalAlpha = fa;
     }
     ctx.globalAlpha = 1;
   }
