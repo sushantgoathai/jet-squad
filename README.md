@@ -492,3 +492,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Season on result screens:** the XP tile after a match also shows your season tier and says when a season reward is ready.
 - **Sign in with your Claude account (claude.ai page):** when you play from the claude.ai link, the sign-in card offers "✦ Continue as <your first name>". Your progress is then backed up to your Claude account (private to you) and comes back on any device where you open the link signed in. The page only keeps your account's ID, never your name; your call sign is what you type. Already chose Guest? Profile → Account → Link account.
 - **NEW badges** on the eight new maps in the map picker.
+- **Gloved hands:** realistic soldiers now grip their guns with proper gloved hands (palm, thumb on top, finger lines) instead of round blobs.
