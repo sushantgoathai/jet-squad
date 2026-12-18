@@ -596,7 +596,7 @@ body.touch:not(.standalone) #installTip{display:block}
           </div>
         </section>
         <section class="mode" aria-label="Game modes">
-          <div><div class="mt">Game modes</div><div class="ms">Gun Game, Team battle, VIP escort, Capture the flag, Survival, Practice range and Training</div></div>
+          <div><div class="mt">Game modes</div><div class="ms">Gun Game, Team battle, VIP escort, Pass the Bomb, Capture the flag, Survival, Practice range and Training</div></div>
           <div class="mrow"><button class="btn" data-act="openModes">🎮 All modes ▶</button></div>
         </section>
       </div>
@@ -1804,6 +1804,7 @@ function sfx(name, x, y, extra, mine) {
     case 'tink': splay('tink', .14 * v, pan, dist, jit(.1)); break;
     case 'beat': synth('sine', 64, 44, .1, .42); synth('sine', 58, 40, .09, .28, SND.ctx.currentTime + .15); break;
     case 'fwpop': noiseHit(.6, .09, 'lowpass', 900, 120, 1, 0, 0, pan); noiseHit(.35, .03, 'highpass', 4000, 6000, 1, SND.ctx.currentTime + .12, 0, pan); break;
+    case 'bombtick': synth('square', 1320, 1320, .05, .06); break;
     case 'whiz': noiseHit(.13, .2, 'bandpass', 5600 * jit(.15), 1700, 4, 0, 0, pan); break;
     case 'pin': splay('pin', .35 * v, pan, dist); break;
     case 'puff': splay('puff', .35, 0, 0, jit(.15)); break;
@@ -1970,6 +1971,7 @@ function styleStep(M, mood, st, t, beat, D) {
 
 // ---------- Melee: knife strike for close range ----------
 function doMelee(e) {
+  if (SPECIAL && SPECIAL.noFire) return;
   if (!e || e.dead || (e.meleeCd || 0) > 0 || state !== 'play' || cdFrozen()) return;
   e.meleeCd = .55; e.meleeT = .2;
   if (online && e === player) send({t: 'm', x: Math.round(e.x), y: Math.round(e.y), dir: e.dir});
@@ -2978,6 +2980,68 @@ const MODES = {
     brief() { return {speaker: 'Commander Meera', text: 'Team battle. You and three squadmates in blue against four in red. First team to 20 kills wins.', brief: {title: 'Win the fight', big: 'BLUE vs RED', objs: ['First team to 20 kills', 'Your squad is blue', 'No friendly fire']}}; },
     finish(win) { showModeResults(win ? 'Victory · Team battle' : 'Defeat · Team battle', [['Score', this.score.A + ' – ' + this.score.B], ['Your kills', player.kills], ['Deaths', player.deaths], ['Time', fmtTime(roundT)]], win ? 60 : 15, win); }
   }),
+  ptb: () => ({
+    key: 'ptb', name: 'Pass the Bomb', badge: 'BOMB', theme: 'forest', seed: 508, w: 3400, h: 1500, waves: false, respawn: false, noFire: true, holder: null, timer: 0, round: 0, passCd: 0, wait: 0, n: 6, out: 0,
+    setup() {
+      for (let k = 0; k < 5; k++) { const b = mkTeamBot('B', k); b.team = 'P' + k; b.nades = 0; ents.push(b); }
+      player.team = 'A';
+      const sp = spawns.slice().sort((a, b) => a.x - b.x), step = Math.max(1, Math.floor(sp.length / ents.length));
+      ents.forEach((e, i) => spawnEnt(e, sp[Math.min(sp.length - 1, i * step + (step >> 1))]));
+      this.n = ents.length; this.wait = 2.2;
+    },
+    live() { return ents.filter(e => !e.dead && !e.gone); },
+    giveBomb() {
+      const L = this.live(); if (L.length <= 1 || player.dead) return;
+      this.holder = L[(Math.random() * L.length) | 0]; this.round++; this.timer = Math.max(7, 15 - this.round * 1.5); this.passCd = 1.2;
+      showToast(this.holder === player ? 'YOU HAVE THE BOMB!' : 'BOMB → ' + this.holder.name.toUpperCase(), 2, 'Touch another soldier to pass it on · ' + Math.round(this.timer) + ' s');
+    },
+    update(dt) {
+      D = modeD(.35);
+      if (completing) return;
+      if (player.dead) { this.endT = (this.endT || 1.4) - dt; if (this.endT <= 0) this.finish(false); return; }
+      if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) this.giveBomb(); return; }
+      const h = this.holder; if (!h) return;
+      if (h.dead || h.gone) { this.holder = null; this.wait = 1; return; }
+      if (this.passCd > 0) this.passCd -= dt;
+      const prev = this.timer; this.timer -= dt;
+      if (Math.floor(prev * (prev < 3 ? 4 : 1)) !== Math.floor(this.timer * (this.timer < 3 ? 4 : 1))) sfx('bombtick');
+      if (this.passCd <= 0) for (const o of ents) {
+        if (o === h || o.dead || o.gone) continue;
+        if (Math.abs(o.x - h.x) < 22 && Math.abs(o.y - h.y) < 40) { this.holder = o; this.passCd = 1; sfx('pickup'); addFloatText(o.x + 12, o.y - 12, o === player ? 'YOU HAVE IT!' : 'PASSED!', '#ff6b6b'); break; }
+      }
+      if (this.timer <= 0) {
+        const x = h.x + 12, y = h.y + 20; this.holder = null;
+        explode({x, y, owner: null, radius: 95, dmg: 250});
+        if (!h.dead) { h.hp = 0; die(h, null); }
+        const L = this.live();
+        if (player.dead) return;
+        if (L.length <= 1) { this.finish(true); return; }
+        this.wait = 1.6;
+      }
+    },
+    botHook(b, inp) {
+      inp.fire = false; const h = this.holder; if (!h || b.dead) return;
+      if (b === h) {   // the carrier chases the nearest soldier
+        let t = null, bd = 1e9; for (const o of ents) { if (o === b || o.dead || o.gone) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d < bd) { bd = d; t = o; } }
+        if (t) { inp.mx = Math.sign(t.x - b.x) || 1; inp.thrust = (t.y < b.y - 24 || !b.onGround && t.y < b.y + 10) && b.fuel > 8; inp.aim = Math.atan2(t.y - b.y, t.x - b.x); }
+      } else {   // everyone else keeps away from the carrier
+        const dx = b.x - h.x, dy = b.y - h.y, d = Math.hypot(dx, dy);
+        if (d < 520) { inp.mx = Math.sign(dx) || (b.id % 2 ? 1 : -1); inp.thrust = (d < 220 || b.y > h.y - 40) && b.fuel > 20; }
+      }
+    },
+    drawWorld() {
+      const h = this.holder; if (!h || h.dead) return;
+      const x = h.x + 12, y = h.y - 30 + Math.sin(time * 6) * 1.5, k = this.timer < 3 ? (Math.sin(time * 25) > 0 ? 1 : .55) : 1;
+      ctx.save(); ctx.fillStyle = '#16161c'; ctx.beginPath(); ctx.arc(x, y, 8, 0, 6.283); ctx.fill(); ctx.fillStyle = '#3b3b46'; ctx.fillRect(x - 2.5, y - 11, 5, 4);
+      ctx.strokeStyle = '#a58a5a'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y - 11); ctx.quadraticCurveTo(x + 5, y - 16, x + 7, y - 13); ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(x + 7, y - 13, 2.4 + Math.random() * 1.2, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.font = '800 11px Rajdhani, system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const t = Math.max(0, this.timer).toFixed(1); ctx.strokeText(t, x, y + 3.5); ctx.fillStyle = this.timer < 3 ? '#ff6b6b' : '#fff'; ctx.fillText(t, x, y + 3.5); ctx.restore();
+    },
+    sub() { const n = this.live().length; return (this.holder === player ? '💣 YOU HAVE IT · ' : '') + n + ' left' + (this.holder ? ' · ' + Math.max(0, this.timer).toFixed(1) + 's' : ''); },
+    progress() { return 1 - (this.live().length - 1) / Math.max(1, this.n - 1); },
+    brief() { return {speaker: 'Commander Meera', text: 'Pass the Bomb. Guns down. One soldier carries a bomb with a short fuse: touch someone to pass it on. When it blows, the carrier is out and a new bomb comes in. Last one standing wins.', brief: {title: 'Pass the Bomb', big: 'LAST ONE STANDING', objs: ['Touch someone to pass the bomb', 'Stay away from the carrier', 'Guns, grenades and knife are off']}}; },
+    finish(win) { const L = this.live().length; showModeResults(win ? 'Victory · Pass the Bomb' : 'Out! · Pass the Bomb', [['Place', (win ? 1 : L + 1) + ' of ' + this.n], ['Bombs survived', Math.max(0, this.round - (win ? 0 : 1))], ['Time', fmtTime(roundT)]], win ? 60 : 8 + 6 * Math.max(0, this.n - L - 1), win); }
+  }),
   vip: () => ({
     key: 'vip', name: 'VIP escort', badge: 'VIP', theme: 'peaks', seed: 507, w: 4800, h: 1800, waves: false, respawn: true, score: {A: 0, B: 0}, goal: 30,
     setup() {
@@ -3177,6 +3241,7 @@ function openModes() {
     ['gungame', 'Gun Game', 'Every kill gives you the next gun. Kill with the last one to win.'],
     ['team', 'Team battle', 'You + 3 allies vs 4. First to 20 kills.'],
     ['vip', 'VIP escort', 'Each team guards a VIP. VIP kill = 5 points. First to 30.'],
+    ['ptb', 'Pass the Bomb', 'Guns down. Touch someone to pass the bomb before it blows. Last one standing wins.'],
     ['ctf', 'Capture the flag', 'Steal their flag, bring it home. First to 3.'],
     ['range', 'Practice range', 'Try all 20 guns on moving targets.'],
     ['tutorial', 'Training' + (PROG.tut ? ' ✓' : ''), 'Learn the controls in 9 quick steps.']
@@ -3638,6 +3703,7 @@ function isDual(e, wi) { return !!(e && e.dual && e.dual[wi == null ? e.wi : wi]
 const MINE = {radius: 110, dmg: 85, arm: 1, per: 2};
 let mines = [], mineSeq = 1;
 function layMine(e) {
+  if (SPECIAL && SPECIAL.noFire) return;
   if (!e || e.dead || !(e.mines > 0) || state !== 'play' || (e.mineCd || 0) > 0) return;
   e.mineCd = .6;
   const x = Math.round(e.x + 12), y = Math.round(e.y + 44);
@@ -3780,6 +3846,7 @@ function cycleNade(e) {
   if (e === player) { showToast(NADE_NAMES[e.nadeType] + ' GRENADE', 1.2, nadeCount(e, e.nadeType) + ' left'); sfx('pin'); }
 }
 function throwGrenade(e) {
+  if (SPECIAL && SPECIAL.noFire) return;
   if (!e || e.dead || e.nadeCd > 0 || state !== 'play' || cdFrozen()) return;
   let type = e.nadeType || 'frag'; if (nadeCount(e, type) <= 0) type = 'frag';
   if (nadeCount(e, type) <= 0) return;
@@ -3899,6 +3966,7 @@ function burstTick(e, dt) {
   e.burstQ--; e.burstT = .07; const c = e.cool; e.cool = 0; e.inBurst = true; shoot(e); e.inBurst = false; e.cool = Math.max(e.cool, c);
 }
 function shoot(e) {
+  if (SPECIAL && SPECIAL.noFire) return;
   const w = WEAPONS[e.wi];
   if (e.cool > 0 || e.reload > 0) return;
   if (e.ammo[e.wi] <= 0) { if (e === player && e.reload <= 0) sfx('empty'); startReload(e); return; }
@@ -4013,6 +4081,7 @@ function drawMuzzleLights() {
   if (on) ctx.restore();
 }
 function drawPowerAuras() {
+  if (SPECIAL && SPECIAL.drawWorld) SPECIAL.drawWorld();
   for (const e of ents) if (e.vip && !e.dead) {   // VIP: a gold star over the head
     const x = e.x + 12, y = e.y - 30 + Math.sin(time * 3) * 1.5; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = 'rgba(60,40,0,.9)'; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 3.2 : 7.5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -4164,7 +4233,7 @@ function applyInput(e, inp, dt) {
     if (e.fuel < 22 && Math.random() < .35) { addPart(nx, ny, rnd(-40, 40), rnd(30, 80), rnd(.4, .7), 'rgba(40,40,44,.55)', rnd(4, 6), -20, 'smoke'); if (Math.random() < .4) addPart(nx, ny, rnd(-120, 120), rnd(-40, 80), .25, '#ffd27a', 2, 300, 'glow'); }
   }
   e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -430, 560); if (e.boost > 0) e.boost -= dt;
-  if (inp.fire) shoot(e);
+  if (inp.fire && !(SPECIAL && SPECIAL.noFire)) shoot(e);
   if (inp.melee) doMelee(e);
 }
 
