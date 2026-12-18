@@ -413,6 +413,15 @@ body.touch:not(.standalone) #installTip{display:block}
 #settings .setAcct div{display:flex;flex-direction:column;gap:2px;min-width:0}
 #settings .setAcct b{font-family:var(--f-display);font-size:16px}
 #settings .setAcct small{color:var(--muted);font-size:12px}
+#lobby.clMode #lobRooms > .mrow,#lobby.clMode #lobTabs,#lobby.clMode #lobBoard{display:none !important}
+#lobby.clMode #lobRooms{display:block !important}
+#lobby #lobRooms > #roomList:has(.clOnline),#lobby.clMode #roomList{display:block;max-height:none;margin:8px 0}
+.clOnline{max-width:620px}
+.clOnline{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:rgba(59,169,255,.08);border:1px solid rgba(59,169,255,.35)}
+.clOnline b{font-family:var(--f-display);font-size:17px;letter-spacing:.03em}
+.clOnline p,.clOnline small{margin:0;color:var(--muted);font-size:12.5px;line-height:1.35}
+.clUrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clUrl code{user-select:all;-webkit-user-select:all;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 10px;font:600 13px ui-monospace,Menlo,monospace;color:#ffd166}
 #setBody{min-width:0;display:flex;flex-direction:column;gap:8px}
 #settings .setAcct{order:-1}
 #menu #setTabs .btn.on,#setTabs .btn.ghost.on{background:rgba(255,179,71,.18);border-color:#ffb347;color:#ffd166;box-shadow:inset 3px 0 0 #ffb347}
@@ -1224,7 +1233,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), setTab: t => { setTab(t); sfx('click'); }, qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), copyWebUrl: () => copyWebUrl(), setTab: t => { setTab(t); sfx('click'); }, qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   loginClaude: () => loginClaude(),
   openSeason: () => openSeason(), seasonClaim: i => seasonClaim(+i), seasonClaimAll: () => seasonClaimAll(),
@@ -1348,7 +1357,20 @@ function devToken() {
   return t;
 }
 // where the server is: this page's own host, or the address typed in (local file, phone app)
+const WEB_URL = 'https://jet-squad-india.onrender.com';
+// inside a claude.ai link the page can't open game connections: say so plainly and point to the website / app
+function inClaude() { try { return typeof window !== 'undefined' && !!window.claude && typeof window.claude.use === 'function' && !(typeof IS_APP !== 'undefined' && IS_APP); } catch (e) { return false; } }
+const CLAUDE_ONLINE_MSG = 'Online matches can\'t run inside the Claude link. Open ' + WEB_URL.replace('https://', '') + ' in Chrome, or use the Android app, to play online. Your progress and offline modes work here.';
+function claudeOnlineCard() {
+  return '<div class="clOnline"><b>Play online on the website or app</b><p>The Claude link can\'t open game connections, so online rooms don\'t load here. Offline modes, story and your progress all work.</p><div class="clUrl"><code id="webUrl">' + esc(WEB_URL.replace('https://', '')) + '</code><button class="btn" data-act="copyWebUrl">Copy link</button></div><small>Open it in Chrome on your phone. The Android app plays online too.</small></div>';
+}
+function copyWebUrl() {
+  const done = ok => { try { celebrate(ok ? 'LINK COPIED' : 'COPY THE LINK', ok ? 'Paste it in Chrome to play online' : 'Press and hold the link to copy it'); } catch (e) {} };
+  try { navigator.clipboard.writeText(WEB_URL).then(() => done(true), () => { selWebUrl(); done(false); }); } catch (e) { selWebUrl(); done(false); }
+}
+function selWebUrl() { try { const el = document.getElementById('webUrl'), r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} }
 function serverBase() {
+  if (inClaude()) return {err: CLAUDE_ONLINE_MSG, claude: true};
   let host = location.host, secure = location.protocol === 'https:';
   if (location.protocol === 'file:' || !host || IS_APP) {
     const raw = (srvEl.value || '').trim() || DEFAULT_SERVER;
@@ -1383,7 +1405,8 @@ function lobShow(t) {
 let lastRooms = [];
 async function lobRefresh() {
   const b = serverBase(), list = document.getElementById(lobTab === 'rooms' ? 'roomList' : 'lobBoard'), pe = document.getElementById('lobPing');
-  if (b.err) { list.innerHTML = '<p class="lobMsg">' + esc(b.err) + '</p>'; return; }
+  { const lb = document.getElementById('lobby'); if (lb && lb.classList) lb.classList.toggle('clMode', !!b.claude); }
+  if (b.err) { list.innerHTML = b.claude ? claudeOnlineCard() : '<p class="lobMsg">' + esc(b.err) + '</p>'; return; }
   const t0 = performance.now();
   try {
     const r = await fetch(b.http + (lobTab === 'rooms' ? '/rooms' : '/leaderboard'), {cache: 'no-store'});
@@ -1604,7 +1627,7 @@ function startOnline(opts) {
   const omode0 = opts.mode || (modeEl && modeEl.value), omode = ['team', 'ctf', 'surv', 'gg'].includes(omode0) ? omode0 : 'ffa';
   const room = (opts.room || roomEl.value.trim() || 'public').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'public';
   const base = serverBase();
-  if (base.err) { resultEl.textContent = base.err; return; }
+  if (base.err) { resultEl.textContent = base.err; if (base.claude) { try { celebrate('PLAY ONLINE ON THE WEBSITE', WEB_URL.replace('https://', '') + ' · or the Android app'); } catch (e) {} } return; }
   if (isTouch) { enterFS(); keepAwake(); }
   try { localStorage.setItem('js_name', name); localStorage.setItem('js_room', room); localStorage.setItem('js_omode', omode); } catch (e) {}
   resultEl.textContent = 'Connecting…'; netMsg = '';
