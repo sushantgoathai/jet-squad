@@ -515,3 +515,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Home: the season chip reads "Season 1" before your first tier, then "Tier N/30".
 - Polish: gun names display capitalised (Chakra, Trishul, Brahmastra) in the Armory, Loadout, crates and toasts; the Armory's active tab is highlighted; Season "Claim all" looks disabled when there's nothing to claim.
 - Fixed: on the Profile screen the name, account, level and buttons were hidden behind the stats grid (the left column wrapped). They now sit under the soldier. The results XP tile says "Season 1" instead of "Season tier 0".
+- Fixed: in the Character shop the "You" label, the ◀ ▶ turn buttons and "Random look" were hidden the same way as the Profile details. New occltest checks every menu for covered or sideways-pushed content.
