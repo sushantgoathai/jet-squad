@@ -516,6 +516,13 @@ body.touch:not(.standalone) #installTip{display:block}
 #armGrid>.shopnote{margin:0}
 @media (max-width:640px){.armGearGrid{grid-template-columns:1fr}.armSum{grid-template-columns:1fr 1fr}.armSumBar{grid-column:1/-1}}
 .railed > .shopTabs .btn.on,#storeTabs .btn.on{background:rgba(255,179,71,.18);border-color:#ffb347;color:#ffd166;box-shadow:inset 3px 0 0 #ffb347}
+/* home: daily mission bars, crates card, quick chips */
+.hBars{display:flex;gap:4px;width:100%;margin:3px 0 1px}.hBars i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.hBars s{display:block;height:100%;background:linear-gradient(90deg,#7ee0a0,#c4f5a0)}
+.hCrates.hot{border-color:rgba(255,179,71,.55);background:linear-gradient(100deg,rgba(255,179,71,.18),rgba(255,107,53,.06))}.hCrates.hot b{color:#ffd166}
+.hQuick{display:flex;gap:6px;justify-content:flex-end}.hQuick .qChip{flex:1}
+.qChip{pointer-events:auto;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,26,.72);color:#f3f5fb;font:700 12px/1 var(--f-display,system-ui);letter-spacing:.04em;padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.qChip:hover,.qChip:focus-visible{border-color:#ffb347;color:#ffd166;outline:none}
+@media (max-height:480px){.qChip{padding:6px 6px;font-size:11px}.hCard small{font-size:10px}.hInfo{gap:5px}#homeWeekly,#homeStars{display:none}.hCard{padding:5px 10px}.hBars{margin:2px 0 0}}
 </style>
 </head>
 <body>
@@ -562,8 +569,10 @@ body.touch:not(.standalone) #installTip{display:block}
         </nav>
         <div class="hCenter"><div class="pedestal"></div><canvas id="homeSoldier" width="420" height="340" aria-label="Your soldier"></canvas><div class="hTag" id="homeTag"></div></div>
         <aside class="hInfo">
-          <button class="hCard" data-act="openWeeklyHub"><small>Today</small><b id="homeDaily">Daily missions</b><span id="homeWeekly"></span></button>
+          <button class="hCard" data-act="openWeeklyHub"><small>Today</small><b id="homeDaily">Daily missions</b><span class="hBars" id="homeBars"></span><span id="homeWeekly"></span></button>
           <button class="hCard" data-act="openStoryHub"><small>Story</small><b id="homeStory">Level 1</b><span id="homeStars"></span></button>
+          <button class="hCard hCrates" data-act="openStore:crates"><small>Crates</small><b id="homeCrates">Win battles to earn crates</b></button>
+          <div class="hQuick"><button class="qChip" data-act="quickMatch">⚡ Quick</button><button class="qChip" data-act="openLobby">🌐 Online</button><button class="qChip" data-act="startMode:ptb">💣 Bomb</button></div>
         </aside>
         <button class="battleBtn" data-act="openBattle"><span>BATTLE</span><i>▶</i></button>
       </div>
@@ -2681,7 +2690,8 @@ function syncHome() {
   set('homeName', (nameEl.value || '').trim() || 'Pilot'); set('homeLv', 'LV ' + L.l);
   const xb = document.getElementById('homeXp'); if (xb) xb.style.width = Math.round(100 * L.into / L.need) + '%';
   let D = null; try { D = ensureDaily(); } catch (e) {}
-  if (D) set('homeDaily', 'Daily missions ' + D.list.filter(m => m.done).length + '/' + D.list.length);
+  if (D) { set('homeDaily', 'Daily missions ' + D.list.filter(m => m.done).length + '/' + D.list.length); const hb = document.getElementById('homeBars'); if (hb) hb.innerHTML = D.list.map(m => { const def = DAILY_POOL.find(q => q.id === m.id) || {n: 1}, v = m.done ? 1 : Math.min(1, (m.p || 0) / (def.n || 1)); return '<i><s style="width:' + Math.round(v * 100) + '%"></s></i>'; }).join(''); }
+  { const nC = crateTotal(), free = PROG.crateMeta && PROG.crateMeta.free !== todayKey(); set('homeCrates', nC ? nC + (nC === 1 ? ' crate' : ' crates') + ' ready to open ▶' : free ? 'Free daily crate ready ▶' : 'Win battles to earn crates'); const hc = document.querySelector && document.querySelector('.hCrates'); if (hc && hc.classList) hc.classList.toggle('hot', !!(nC || free)); }
   try { const w = weeklyInfo(); set('homeWeekly', 'Weekly: L' + (w.level + 1) + ' · ' + w.mod.name); } catch (e) {}
   const lv = Math.min(unlocked, STORY.length - 1); set('homeStory', 'Level ' + (lv + 1) + ' · ' + STORY[lv].name); set('homeStars', '★ ' + starTotal() + ' / ' + STORY.length * 3);
   set('homeTag', ME ? rankName(ME.r) : 'Recruit');
