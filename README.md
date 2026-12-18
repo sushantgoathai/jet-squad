@@ -503,7 +503,7 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Game modes: new cards with a coloured icon per mode, tags (Solo, 4 v 4, Party…), NEW / DONE badges, and room for the full description. Survival shows your best.
 - Settings: split into tabs (Display, Controls, Sound, Account) on a left rail like the Store. Account shows who you're signed in as, a "Sign-in options" button and the save code.
 - Claude link: online rooms can't run inside a claude.ai link (the page can't open game connections there). The lobby now says so plainly and shows jet-squad-india.onrender.com with a Copy link button. Quick match shows the same hint instead of trying to connect. Nothing changes on the website or in the app.
-- **Daily challenge**: one quick battle a day against 4 bots, first to 10, with a twist and a map picked from the date. Twists: Glass cannon, Low gravity, Sniper duel, Rocket party, Vampire (a kill heals the killer to full), Close quarters (SPAS-12s). A win pays 150 coins plus 25 per streak day (max +150). Wins on back-to-back days build a streak, and every 7th day gives an elite crate. Replays are free but pay once a day. Lives at the top of the "Challenges" hub (renamed from Weekly challenges), plus a "Daily" chip on the home screen. Saved in `PROG.dch`.
+- **Daily challenge**: one quick battle a day against 4 bots, first to 10, with a twist and a map picked from the date. Twists: Glass cannon, Low gravity, Sniper duel, Rocket party, Vampire (a kill heals the killer to full), Shotgun brawl (SPAS-12s). A win pays 150 coins plus 25 per streak day (max +150). Wins on back-to-back days build a streak, and every 7th day gives an elite crate. Replays are free but pay once a day. Lives at the top of the "Challenges" hub (renamed from Weekly challenges), plus a "Daily" chip on the home screen. Saved in `PROG.dch`.
 - Title screen: the rotating tip no longer overlaps "Made in India" (which moved to the bottom-right corner).
 - Claude link: the Multiplayer screen shows the website card in place of the online buttons, and the home "⚡ Quick" chip starts an offline quick battle.
 - Quick battle **Twist** row: Off, Glass cannon, Low gravity, Sniper duel, Rocket party, Vampire or Close quarters, for any offline quick battle (the daily challenge keeps its own twist).
@@ -511,7 +511,7 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Festival Night: lighter sky on Low graphics (half the stars, square sparks).
 - Offline results: while today's Daily challenge is still open, a "Today's daily challenge" card (twist, map, reward) appears under the stats. Hidden after the daily itself.
 - Game modes: each card shows your wins in that mode (🏆 N wins), saved in `PROG.mw`.
-- Two more twists for the Daily challenge and Quick battle: Sidearms (everyone has a Deagle) and Headhunter (headshots do 3x).
+- Two more twists for the Daily challenge and Quick battle: Sidearms (everyone has a Deagle) and Headshot rush (headshots do 3x).
 - Home: the season chip reads "Season 1" before your first tier, then "Tier N/30".
 - Polish: gun names display capitalised (Chakra, Trishul, Brahmastra) in the Armory, Loadout, crates and toasts; the Armory's active tab is highlighted; Season "Claim all" looks disabled when there's nothing to claim.
 - Fixed: on the Profile screen the name, account, level and buttons were hidden behind the stats grid (the left column wrapped). They now sit under the soldier. The results XP tile says "Season 1" instead of "Season tier 0".
@@ -520,3 +520,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - "What's new" card updated for 18 Dec (Daily challenge, twists, 8 new maps, Season 1, sign-in & cloud save, new screens) with a "Play the daily challenge" button. Shown once to returning players. It's now also remembered in progress (cloud), so it doesn't reappear on the Claude link where device storage is lost. Spelling sweep of all visible text: no typos found.
 - Claude link: the sign-in choice (guest / Claude) is now part of the cloud backup (`ac`), so the sign-in card doesn't come back on every visit when the link forgets device storage.
 - Settings → Controls: **Left-handed** toggle mirrors the touch layout (move stick on the right, aim/fire on the left, buttons flipped). The mini scoreboard and minimap move to the right so they don't sit under the buttons. Saved with your settings.
+- Twists renamed to avoid clashing with medal names: Close quarters → Shotgun brawl, Headhunter → Headshot rush.
