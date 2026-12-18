@@ -8838,7 +8838,7 @@ function introEnd() {
   if (state !== 'intro') return;
   INTRO = null; parts = []; state = 'menu'; if (document.body) document.body.classList.remove('intro');
   showMenu('main', ''); audioInit(); sfx('weapon');
-  if (!acctGet() && (!(navigator && navigator.webdriver) || window.__forceLogin)) openLogin();   // automated test browsers skip the card unless a test asks for it
+  if (!acctGet() && (!(typeof navigator !== 'undefined' && navigator.webdriver) || (typeof window !== 'undefined' && window.__forceLogin))) openLogin();   // automated test browsers skip the card unless a test asks for it
   if (isTouch && H > W) enterFS();   // on Android this also turns the screen sideways
   if (INVITE_ROOM) setTimeout(() => { if (state === 'menu') openLobby(); }, 200);
 }
