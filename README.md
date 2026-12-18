@@ -466,3 +466,7 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - On the claude.ai page the browser storage can be wiped, so progress was being lost there. The page now also keeps your progress (coins, XP, crates, guns, upgrades, story levels, loadout, settings, name) in a private record on your own Claude account. Only you can read it.
 - When the page opens it compares the backup with what the device has: the one with more XP wins and you see "PROGRESS RESTORED". After that, every save is copied to the backup a few seconds later (and when you leave the page). Settings → Save code shows "☁ Your progress is backed up to your Claude account" with the last save time.
 - If the backup can't be read, nothing is overwritten. The app and normal browsers don't use this (they keep progress on the device as before).
+
+## 18 Dec: jetpack and more
+
+- **Rocket boots retuned (Mini Militia feel):** you now climb at up to 430 px/s (was 240), a fall is caught in about a quarter second, fuel lasts about 4 seconds of full thrust, and it refills after a short pause: fast on the ground (75/s) and steadily in the air (30/s, was 12), so you can hover by feathering. Falling is a little floatier (max 560 px/s). On touch, pushing the left stick further up gives more lift.

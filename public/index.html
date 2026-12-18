@@ -4052,18 +4052,20 @@ function applyInput(e, inp, dt) {
     sfx('jump', e.x, e.y); for (let k = 0; k < 6; k++) addPart(e.x + 12 + rnd(-8, 8), e.y + e.h, rnd(-60, 60), rnd(-40, -10), rnd(.25, .45), 'rgba(180,170,150,.7)', rnd(2, 4), 120, 'dust');
   }
   if (e.jumpCd > 0) e.jumpCd -= dt;
+  // rocket boots: strong, quick lift (a fall is caught fast), about 4 s of fuel, refills after a short pause - fast on the ground, steady in the air
   if (inp.thrust && e.fuel > 0) {
-    e.vy -= 1500 * dt; e.fuel = Math.max(0, e.fuel - 19 * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true;
+    const k = inp.thrustK || 1;
+    e.vy -= (2050 * k + (e.vy > 0 ? 1100 : 0)) * dt; e.fuel = Math.max(0, e.fuel - (17 + 7 * k) * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true; e.fuelWait = .28;
     addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
   } else {
-    e.thr = false; e.fuel = Math.min(100, e.fuel + (e.onGround ? 45 : 12) * dt);
+    e.thr = false; if ((e.fuelWait = Math.max(0, (e.fuelWait || 0) - dt)) <= 0) e.fuel = Math.min(100, e.fuel + (e.onGround ? 75 : 30) * dt);
   }
   if (e.thr && !LOWGFX) {
     const nx = e.x + 12 - e.dir * 13, ny = e.y + 30;
     if (GFX_HI && Math.random() < .5) addPart(nx + rnd(-3, 3), ny + 6, rnd(-25, 25), rnd(40, 90), rnd(.6, 1), 'rgba(150,152,160,.35)', rnd(4, 7), -30, 'smoke');
     if (e.fuel < 22 && Math.random() < .35) { addPart(nx, ny, rnd(-40, 40), rnd(30, 80), rnd(.4, .7), 'rgba(40,40,44,.55)', rnd(4, 6), -20, 'smoke'); if (Math.random() < .4) addPart(nx, ny, rnd(-120, 120), rnd(-40, 80), .25, '#ffd27a', 2, 300, 'glow'); }
   }
-  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -240, 650); if (e.boost > 0) e.boost -= dt;
+  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -430, 560); if (e.boost > 0) e.boost -= dt;
   if (inp.fire) shoot(e);
   if (inp.melee) doMelee(e);
 }
@@ -4222,8 +4224,8 @@ function updTouch() {
     const dx = (tL.x - tL.sx) / tL.sr, dy = (tL.y - tL.sy) / tL.sr;
     const dz = SET.sDead || .15;
     touch.mx = Math.abs(dx) < dz ? 0 : clamp((dx - Math.sign(dx) * dz) / (1 - dz) * 1.4, -1, 1);
-    touch.thrust = dy < -Math.max(.3, dz + .15);
-  } else { touch.mx = 0; touch.thrust = false; }
+    const th = Math.max(.3, dz + .15); touch.thrust = dy < -th; touch.thrustK = touch.thrust ? clamp(.55 + (-dy - th) / .45 * .45, .55, 1) : 0;   // push further for more lift
+  } else { touch.mx = 0; touch.thrust = false; touch.thrustK = 0; }
   if (tR) {
     const dx = tR.x - tR.sx, dy = tR.y - tR.sy, m = Math.hypot(dx, dy) / tR.sr;
     touch.aimOn = m > (SET.sDead || .15); touch.aim = Math.atan2(dy, dx); touch.fire = m > (SET.sFire || .6);
@@ -4314,7 +4316,7 @@ let CROUCH_TOG = false;   // phones: the crouch button toggles
 const CROUCH_H = 9;          // crouching lowers the top of your hit box by this much
 function playerInput() {
   let mx = ((keys['d'] || keys['arrowright']) ? 1 : 0) - ((keys['a'] || keys['arrowleft']) ? 1 : 0);
-  let thrust = !!(keys['w'] || keys['arrowup'] || keys[' ']);
+  let thrust = !!(keys['w'] || keys['arrowup'] || keys[' ']), thrustK = 1;
   let fire = mouse.down, aim = player.aim;
   const pad = padState();
   if (pad) {
@@ -4323,6 +4325,7 @@ function playerInput() {
   }
   if (isTouch) {
     if (!mx) mx = touch.mx;
+    if (touch.thrust && !thrust) thrustK = touch.thrustK || 1;
     thrust = thrust || touch.thrust; fire = fire || touch.fire;
     if (touch.aimOn) { const want = touch.fire ? assistAim(touch.aim) : touch.aim; aim = (SET.sAim || 1) >= .99 ? want : turn(player.aim, want, (5 + 40 * SET.sAim * SET.sAim) * lastDt); }
   } else {
@@ -4331,7 +4334,7 @@ function playerInput() {
   }
   const jump = jumpQ; jumpQ = false;
   const crouch = !!(keys['s'] || keys['arrowdown'] || keys['c'] || (pad && pad.crouch) || (isTouch && CROUCH_TOG));
-  return {mx, thrust, fire, aim, jump, crouch};
+  return {mx, thrust, thrustK, fire, aim, jump, crouch};
 }
 
 // ---------- Update ----------
