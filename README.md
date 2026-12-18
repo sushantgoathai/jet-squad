@@ -521,3 +521,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Claude link: the sign-in choice (guest / Claude) is now part of the cloud backup (`ac`), so the sign-in card doesn't come back on every visit when the link forgets device storage.
 - Settings → Controls: **Left-handed** toggle mirrors the touch layout (move stick on the right, aim/fire on the left, buttons flipped). The mini scoreboard and minimap move to the right so they don't sit under the buttons. Saved with your settings.
 - Twists renamed to avoid clashing with medal names: Close quarters → Shotgun brawl, Headhunter → Headshot rush.
+- Quick battle opponents get names from a pool of 20 each match (colours unchanged), so matches don't always show the same five. Fixed the spelling "ekalivya" → "eklavya".

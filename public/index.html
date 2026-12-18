@@ -899,7 +899,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 let WORLD_W = 2400, WORLD_H = 1300;
 // quick battle options: how many bots, and the kill target
-const QB_BOTS = [['arjun', '#ff5b5b'], ['karan', '#7ed957'], ['bheem', '#c77dff'], ['ekalivya', '#ffd23f'], ['nakul', '#4dc9ff'], ['sahdev', '#ff9a3d'], ['abhimanyu', '#e8e8e8']];
+// quick battle opponents: colours stay fixed, names are drawn from a bigger pool each match
+const QB_NAMES = ['arjun', 'karan', 'bheem', 'eklavya', 'nakul', 'sahdev', 'abhimanyu', 'drona', 'ghatotkach', 'vikram', 'tanaji', 'prithvi', 'veer', 'kabir', 'raghu', 'shikhar', 'aditya', 'ishaan', 'rudra', 'dhruv'];
+function qbNames(n) { const a = QB_NAMES.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+const QB_BOTS = [['arjun', '#ff5b5b'], ['karan', '#7ed957'], ['bheem', '#c77dff'], ['eklavya', '#ffd23f'], ['nakul', '#4dc9ff'], ['sahdev', '#ff9a3d'], ['abhimanyu', '#e8e8e8']];
 const QB_COUNTS = [2, 3, 4, 6, 7], QB_KILLS = [10, 15, 25];
 function setQB(kind, v) { if (kind === 'tw') { if (v === 'none' || DAILY_MODS.some(m => m.id === v)) SET.qbTw = v; saveSettings(); syncQB(); sfx('click'); return; } v = +v; if (kind === 'bots' && QB_COUNTS.includes(v)) SET.qbBots = v; if (kind === 'kills' && QB_KILLS.includes(v)) SET.qbKills = v; saveSettings(); syncQB(); sfx('click'); }
 function syncQB() {
@@ -1093,7 +1096,8 @@ function startGame(diff) {
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
   roundT = 0; streakBanner.t = 0; modeName = (DCH ? 'Daily challenge · ' + DCH.mod.name + ' · ' : 'Quick battle · ' + (QBT ? QBT.name + ' · ' : '')) + ARENAS[curArena].name; KILL_LIMIT = DCH ? DCH.goal : QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
-  ents = [player].concat(QB_BOTS.slice(0, DCH ? 4 : QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
+  const nb = DCH ? 4 : QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4, nms = qbNames(nb);
+  ents = [player].concat(QB_BOTS.slice(0, nb).map(([n, c], i) => mkEnt(nms[i] || n, c, true)));
   player.loadout = myLoadout();
   const dg = DCH ? DCH.mod.gun : QBT && QBT.gun;
   ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, dg || botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
@@ -7764,7 +7768,7 @@ function buildSummitTerrain() {
   return m;
 }
 PALS.fort = PAL_STONE;
-const NAMES = [['arjun','#ff5b5b'], ['karan','#7ed957'], ['bheem','#c77dff'], ['ekalivya','#ffd23f'], ['mayavi','#2ee6c5'], ['kumbha','#ff6fb5'], ['indrajit','#ff9f43'], ['atikaya','#54a0ff'], ['marich','#a3e635'], ['akampana','#f472b6']];
+const NAMES = [['arjun','#ff5b5b'], ['karan','#7ed957'], ['bheem','#c77dff'], ['eklavya','#ffd23f'], ['mayavi','#2ee6c5'], ['kumbha','#ff6fb5'], ['indrajit','#ff9f43'], ['atikaya','#54a0ff'], ['marich','#a3e635'], ['akampana','#f472b6']];
 const LEVEL_DEFS = [
   {name:'The Divine Summit', zoneMap:true, bots:4, target:18, diff:'easy',
    intro:[['Guru',"Arjun! Mechanical Ravana's guards hold the Soma at the Ancient Summit."], ['Guru','Every zone is sealed. Defeat everyone in it and the gate will open.'], ['You','Village, valley, caves, the frozen pass... then the summit. Jetpack ready!']],
