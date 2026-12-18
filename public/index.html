@@ -2245,7 +2245,7 @@ const SHOP = [
   {id: 'outfit_std', slot: 'outfit', name: 'Suit colour', price: 0}, {id: 'outfit_desert', slot: 'outfit', name: 'Desert camo', price: 120},
   {id: 'outfit_forest', slot: 'outfit', name: 'Forest camo', price: 120}, {id: 'outfit_urban', slot: 'outfit', name: 'Urban grey', price: 140},
   {id: 'outfit_snow', slot: 'outfit', name: 'Snow camo', price: 160}, {id: 'outfit_navy', slot: 'outfit', name: 'Navy', price: 160},
-  {id: 'outfit_red', slot: 'outfit', name: 'Commander red', price: 200}, {id: 'outfit_black', slot: 'outfit', name: 'Black ops', price: 260},
+  {id: 'outfit_red', slot: 'outfit', name: 'Commander red', price: 200}, {id: 'outfit_black', slot: 'outfit', name: 'Black ops', price: 260}, {id: 'outfit_digi', slot: 'outfit', name: 'Digital camo', price: 220}, {id: 'outfit_tiger', slot: 'outfit', name: 'Tiger stripe', price: 240},
   {id: 'pack_std', slot: 'pack', name: 'Steel tank', price: 0}, {id: 'pack_eco', slot: 'pack', name: 'Green tank', price: 80},
   {id: 'pack_copper', slot: 'pack', name: 'Copper tank', price: 120}, {id: 'pack_twin', slot: 'pack', name: 'Twin tanks', price: 180},
   {id: 'pack_rocket', slot: 'pack', name: 'Red rocket', price: 220}, {id: 'pack_gold', slot: 'pack', name: 'Gold tank', price: 350},
@@ -2273,6 +2273,7 @@ const LOOK_SLOTS = ['hair', 'face', 'outfit', 'pack', 'body', 'tone', 'glove', '
 const GLOVES = {glove_tac: '#2a2d33', glove_tan: '#b8956a', glove_red: '#c0392b', glove_gold: '#e0b23a'}, BOOTS = {boot_combat: '#15171b', boot_desert: '#a7845a', boot_red: '#b0302a', boot_snow: '#e9eef3'};
 const OUTFITS = {outfit_desert: {s: '#c8a96a', p: '#a88a52', camo: ['#9c7c45', '#e3cf9f']}, outfit_forest: {s: '#5f7a3e', p: '#4a5f30', camo: ['#3b4d26', '#8fa85e']},
   outfit_urban: {s: '#8c949c', p: '#5d646b', camo: ['#6f777e', '#b9c0c6']}, outfit_snow: {s: '#e6ecf1', p: '#c5ced6', camo: ['#b3bec8', '#ffffff']},
+  outfit_digi: {s: '#6b7a55', p: '#56634a', camo: ['#3f4a33', '#9aa77c'], digi: true}, outfit_tiger: {s: '#7c7a4e', p: '#66643e', camo: ['#2b2a1c', '#a8a46a'], tiger: true},
   outfit_navy: {s: '#2f4e7a', p: '#22385a'}, outfit_red: {s: '#a83232', p: '#3a2f2a', gold: true}, outfit_black: {s: '#2c2f36', p: '#1d1f24', band: '#e5484d'}};
 const PACKS = {pack_std: ['#8f959f', '#c2c8d1'], pack_eco: ['#4f9a4a', '#9fd68f'], pack_copper: ['#b87333', '#e7b07a'], pack_twin: ['#3a3f4a', '#7d8696'], pack_rocket: ['#c0392b', '#f08a7e'], pack_gold: ['#c79a2a', '#f5dc7a']};
 const TONES = {tone_light: '#f3d4b8', tone_medium: '#e2b089', tone_tan: '#c98f5e', tone_brown: '#9b6a42', tone_dark: '#6c4a2f'};
@@ -5357,7 +5358,11 @@ function drawSoldierReal(e) {
   const glove = (!hurt && GLOVES[LK.glove]) || (e.isBot ? '#2b2b2b' : '#3a332a'), boot = (!hurt && BOOTS[LK.boot]) || '#2a241e';
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = O; ctx.lineWidth = .95;
   const CS = (V >= 0 ? V : 11) % 5;   // camo: a few darker and lighter patches, placed per soldier
-  const camo = (x, y, w, h, base) => { if (LOWGFX || hurt) return; ctx.fillStyle = tone(base, -.16); ctx.beginPath(); ctx.ellipse(x + w * (.28 + CS * .04), y + h * (.22 + CS * .05), w * .24, h * .11, .5, 0, 6.283); ctx.ellipse(x + w * .68, y + h * (.66 - CS * .03), w * .2, h * .1, -.4, 0, 6.283); ctx.fill(); ctx.fillStyle = tone(base, .12); ctx.beginPath(); ctx.ellipse(x + w * .58, y + h * .42, w * .17, h * .07, .3, 0, 6.283); ctx.fill(); };
+  const camo = (x, y, w, h, base) => { if (LOWGFX || hurt) return;
+    const C1 = OF && OF.camo ? OF.camo[0] : tone(base, -.16), C2 = OF && OF.camo ? OF.camo[1] : tone(base, .12);
+    if (OF && OF.digi) { for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? C2 : C1; const px = x + w * (((k * 37 + CS * 13) % 10) / 11), py = y + h * (((k * 53 + CS * 7) % 10) / 11); ctx.fillRect(px, py, w * .22, h * .1); } return; }
+    if (OF && OF.tiger) { ctx.strokeStyle = C1; ctx.lineWidth = h * .07; for (let k = 0; k < 3; k++) { const yy = y + h * (.2 + k * .28); ctx.beginPath(); ctx.moveTo(x + w * .05, yy); ctx.quadraticCurveTo(x + w * .5, yy + h * .08 * (k % 2 ? 1 : -1), x + w * .95, yy - h * .04); ctx.stroke(); } ctx.strokeStyle = O; ctx.lineWidth = .95; return; }
+    ctx.fillStyle = C1; ctx.beginPath(); ctx.ellipse(x + w * (.28 + CS * .04), y + h * (.22 + CS * .05), w * .24, h * .11, .5, 0, 6.283); ctx.ellipse(x + w * .68, y + h * (.66 - CS * .03), w * .2, h * .1, -.4, 0, 6.283); ctx.fill(); ctx.fillStyle = C2; ctx.beginPath(); ctx.ellipse(x + w * .58, y + h * .42, w * .17, h * .07, .3, 0, 6.283); ctx.fill(); };
   const bx = -d * 7.5;
   // jetpack: two tanks on the back, nozzles at the hips
   if (e.thr && !(e.fuel < 15 && Math.random() < .35)) for (const ox of [-2.6, 2.6]) {

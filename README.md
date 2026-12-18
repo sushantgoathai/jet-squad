@@ -488,3 +488,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 
 - **Season 1 · Festival of Lights:** a free 30-tier track. Every bit of XP you earn (matches, story levels, daily missions) also fills the season bar, 300 XP per tier. Each tier has a reward: coins on odd tiers, a Supply crate on even ones, an Elite crate every 5th tier and a Legendary crate at tier 30. Claim one at a time or "Claim all". A "🎟 Tier N" chip on the home screen opens it and shows a red dot when rewards are waiting.
 - There is no paid tier: like everything else, crates here are earned by playing and never sold for real money. Progress is saved (and backed up to your Claude account on claude.ai).
+- **Camo that matches the outfit:** the camouflage patches now use each uniform's own camo colours (desert, forest, snow…). Two new uniforms in the Soldier shop: **Digital camo** (pixel blocks, 220 coins) and **Tiger stripe** (240 coins).
