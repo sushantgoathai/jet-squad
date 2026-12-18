@@ -2615,7 +2615,7 @@ function syncRewards(kind) {
   const r = LAST_RW, L = lvlOf(PROG.xp), pct = Math.round(100 * L.into / Math.max(1, L.need)), mt = MEDALS.length, mh = Object.keys(PROG.medals || {}).length;
   const tile = (ic, big, small, extra) => '<div class="rwT"><i>' + ic + '</i><b>' + big + '</b><small>' + small + '</small>' + (extra || '') + '</div>';
   const html = tile('🪙', '+' + r.coins.toLocaleString('en-IN'), 'Coins · ' + PROG.coins.toLocaleString('en-IN') + ' total') +
-    tile('⭐', '+' + r.xp + ' XP', 'Level ' + L.l + ' · ' + L.into + ' / ' + L.need, '<span class="rwBar"><s style="width:' + pct + '%"></s></span>') +
+    tile('⭐', '+' + r.xp + ' XP', 'Level ' + L.l + ' · ' + L.into + ' / ' + L.need + ' · 🎟 Season tier ' + seasonTier() + (seasonClaimable() ? ' (reward ready!)' : ''), '<span class="rwBar"><s style="width:' + pct + '%"></s></span>') +
     tile('💀', String(r.kills), r.kills === 1 ? 'Kill this match' : 'Kills this match') +
     tile('🏅', r.medals ? '+' + r.medals : mh + ' / ' + mt, r.medals ? 'New medal' + (r.medals > 1 ? 's' : '') + '!' : 'Medals earned');
   for (const el of els) { el.innerHTML = html; el.hidden = false; }
@@ -5412,7 +5412,7 @@ function drawSoldierReal(e) {
   ctx.restore(); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
   // neck and head
   ctx.fillStyle = skinD; ctx.fillRect(-1.6, -11, 3.4, 3.2);
-  const hy = -15.0, hr = (BW > 1 ? 5.9 : BW < 1 ? 5.4 : 5.6) * .88, hx = d * .5;   // a smaller head: closer to real proportions
+  const hy = -14.6, hr = (BW > 1 ? 5.9 : BW < 1 ? 5.4 : 5.6) * .8, hx = d * .5;   // a smaller head: closer to real proportions
   if (LK.hair === 'hair_long' && !hurt && !(e.helm && e.helm !== 'helm_classic')) { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-d * (hr + .4), hy + 2.4, 1.8, 4.4, -d * .3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx, hy, hr * .9, hr * 1.04, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(hx + d * hr * .55, hy + hr * .25); ctx.quadraticCurveTo(hx + d * hr * .95, hy + hr * .9, hx + d * hr * .2, hy + hr * 1.02); ctx.lineTo(hx - d * hr * .2, hy + hr * .8); ctx.fill();   // jaw
