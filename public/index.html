@@ -4265,10 +4265,10 @@ function applyInput(e, inp, dt) {
   if (e.jumpCd > 0) e.jumpCd -= dt;
   if (e.powT > 0) e.powT = Math.max(0, e.powT - dt);
   if (e.riotT > 0) { e.riotT -= dt; if (e.riotT <= 0) { e.riotT = 0; e.riot = 0; } }
-  // rocket boots: strong, quick lift (a fall is caught fast), about 4 s of fuel, refills after a short pause - fast on the ground, steady in the air
+  // rocket boots: quick lift (a fall is caught fast), ~5.3 s of fuel as in the reference video, refills after a short pause - fast on the ground, steady in the air
   if (inp.thrust && e.fuel > 0) {
     const k = inp.thrustK || 1;
-    e.vy -= (2050 * k + (e.vy > 0 ? 1100 : 0)) * dt; e.fuel = Math.max(0, e.fuel - (17 + 7 * k) * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true; e.fuelWait = .28;
+    e.vy -= (2050 * k + (e.vy > 0 ? 1100 : 0)) * dt; e.fuel = Math.max(0, e.fuel - (13 + 6 * k) * dt * (storyMode && e.isBot ? .4 : 1)); e.thr = true; e.fuelWait = .28;
     addPart(e.x + 12 - e.dir * 13 + rnd(-3, 3), e.y + 24, rnd(-40, 40), rnd(180, 300), rnd(.15, .3), Math.random() < .5 ? '#ffb347' : '#ff6b35', rnd(2, 4), 0, 'glow'); if (Math.random() < .3) addPart(e.x + 12 - e.dir * 13, e.y + 34, rnd(-30, 30), rnd(60, 120), rnd(.4, .7), 'rgba(190,195,210,.55)', rnd(4, 7), -60, 'smoke');
   } else {
     e.thr = false; if ((e.fuelWait = Math.max(0, (e.fuelWait || 0) - dt)) <= 0) e.fuel = Math.min(100, e.fuel + (e.onGround ? 75 : 30) * dt);
@@ -4278,7 +4278,7 @@ function applyInput(e, inp, dt) {
     if (GFX_HI && Math.random() < .5) addPart(nx + rnd(-3, 3), ny + 6, rnd(-25, 25), rnd(40, 90), rnd(.6, 1), 'rgba(150,152,160,.35)', rnd(4, 7), -30, 'smoke');
     if (e.fuel < 22 && Math.random() < .35) { addPart(nx, ny, rnd(-40, 40), rnd(30, 80), rnd(.4, .7), 'rgba(40,40,44,.55)', rnd(4, 6), -20, 'smoke'); if (Math.random() < .4) addPart(nx, ny, rnd(-120, 120), rnd(-40, 80), .25, '#ffd27a', 2, 300, 'glow'); }
   }
-  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -430, 560); if (e.boost > 0) e.boost -= dt;
+  e.vy = clamp(e.vy, e.boost > 0 ? -1000 : -280, 560);   // climb close to the reference video (~240), a touch quicker if (e.boost > 0) e.boost -= dt;
   if (inp.fire && !(SPECIAL && SPECIAL.noFire)) shoot(e);
   if (inp.melee) doMelee(e);
 }
