@@ -482,6 +482,26 @@ body.touch:not(.standalone) #installTip{display:block}
 @media (max-width:600px),(max-height:420px){.loginCard{grid-template-columns:1fr}.loginBrand{min-height:0;padding:10px 16px;flex-direction:row;align-items:baseline;gap:10px}.loginBrand b{font-size:22px}.loginBody{padding:10px 16px;gap:7px}.loginBody h2{font-size:20px}}
 .profAcct{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .profAcct span{grid-column:1/-1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#aab4cc}.profAcct b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profAcct .btn{min-height:32px;padding:4px 10px}
+/* store: tab rail on the left, content in rows */
+#menu #store .secMain.railed,#store .secMain.railed{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
+#store #storeTabs{flex-direction:column;align-items:stretch;gap:6px;position:sticky;top:0;margin:0}
+#store #storeTabs .btn{justify-content:flex-start;text-align:left;width:100%;min-height:40px}
+#storeBody{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stHero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:linear-gradient(100deg,rgba(255,179,71,.18),rgba(255,107,53,.06));border:1px solid rgba(255,179,71,.4)}
+.stHero img{width:74px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.stHero.ready img{animation:crBob 1.6s ease-in-out infinite}
+@keyframes crBob{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.stHero.ready img{animation:none}}
+.stHeroTxt{display:flex;flex-direction:column;gap:2px;min-width:0}.stHeroTxt .eyebrow{color:#ffb347;font-family:var(--f-display);font-size:11px;letter-spacing:.16em;text-transform:uppercase}.stHeroTxt b{font-size:15px}
+#storeBody .crGrid{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.earnRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.earnRow div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08);min-width:0}
+.earnRow i{font-style:normal;font-size:18px}.earnRow b{font-family:var(--f-display);font-size:14px}.earnRow span{font-size:11.5px;color:var(--muted);line-height:1.3}
+.colBar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.08)}
+.colBar>div{display:flex;flex-direction:column}.colBar b{font-family:var(--f-display);font-size:14px}.colBar>div span{font-size:12px;color:var(--muted)}
+.colTrack{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.colTrack s{display:block;height:100%;background:linear-gradient(90deg,#ff9f1c,#ffd166)}
+#storeBody>.shopnote{margin:0}
+@media (max-width:640px){#store .secMain.railed{grid-template-columns:1fr}#store #storeTabs{flex-direction:row;position:static}.earnRow{grid-template-columns:repeat(2,minmax(0,1fr))}#storeBody .crGrid{grid-template-columns:1fr}}
+@media (max-height:480px){#menu #store .secMain.railed,#store .secMain.railed{grid-template-columns:118px minmax(0,1fr)}.stHero{padding:6px 12px}.stHero img{width:56px}#storeBody .crCard img{width:84px}#storeBody .crCard{padding:6px 8px;gap:4px}#storeBody .crCard .btn{min-height:32px;padding:4px 10px}.earnRow div{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -694,7 +714,7 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="store" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Crates, Gold and Jet Squad Plus</div><h2>Store</h2></div><div class="prog">🪙 <b id="storeCoins">0</b> coins</div></div>
-      <div class="mrow shopTabs" id="storeTabs"><button class="btn ghost" data-act="storeTab:crates">Crates</button><button class="btn ghost" data-act="storeTab:gold">Gold</button><button class="btn ghost" data-act="storeTab:plus">Jet Squad Plus</button></div>
+      <div class="mrow shopTabs" id="storeTabs"><button class="btn ghost" data-act="storeTab:crates">Crates</button><button class="btn ghost" data-act="storeTab:gold">Gold</button><button class="btn ghost" data-act="storeTab:plus">Plus ★</button></div>
       <div id="storeBody"></div>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button><button class="btn ghost" data-act="openArmory">Armory</button><button class="btn ghost" data-act="openLoadout">Loadout</button></div>
     </div>
@@ -2315,7 +2335,9 @@ function adBreak() { if (!ADS.enabled || PROG.plus) return; /* an ad network (e.
 function betaOn(k) { return !!(PROG.plus && PROG.beta && PROG.beta[k]); }
 function betaToggle(k) { if (!PROG.plus || !BETA_FEATURES.some(f => f[0] === k)) return; PROG.beta[k] = PROG.beta[k] ? 0 : 1; saveProg(); buildStore(); }
 let storeTab = 'crates';
-function openStore(t) { if (t && /^(crates|gold|plus)$/.test(t)) storeTab = t; buildStore(); showMenu('store', ''); }
+function openStore(t) { if (t && /^(crates|gold|plus)$/.test(t)) storeTab = t; buildStore(); showMenu('store', ''); railTabs('store', 'storeTabs', 'storeBody'); }
+// put a section's tab row inside its scrolling body, as a rail down the left side
+function railTabs(sec, tabsId, bodyId) { try { const tabs = document.getElementById(tabsId), body = document.getElementById(bodyId); if (!tabs || !body || !body.parentNode || tabs.parentNode === body.parentNode) return; body.parentNode.insertBefore(tabs, body); body.parentNode.classList.add('railed'); } catch (e) {} }
 const _cratePics = {};
 function cratePic(k) { if (_cratePics[k]) return _cratePics[k]; try { const c = document.createElement('canvas'); c.width = 300; c.height = 220; drawCrateArt(c.getContext('2d'), k, 150, 128, 78, 0, 0, 0); return (_cratePics[k] = c.toDataURL()); } catch (e) { return ''; } }
 function crateOdds(k) {
@@ -2341,13 +2363,18 @@ function buildStore() {
       '<table class="plusCmp"><thead><tr><th></th><th>Free</th><th>Plus</th></tr></thead><tbody>' + [['Ads (none yet; planned)', 'A short break after some matches', 'None, ever'], ['Beta lab features', '—', '✓'], ['PLUS badge', '—', '✓'], ['Guns, crates, upgrades', 'Earned by playing', 'Earned by playing']].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table></div>' +
       '<h3>Beta lab</h3>' + BETA_FEATURES.map(([k, n, d]) => '<div class="betaRow"><div><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>' + (PROG.plus ? '<button class="btn' + (PROG.beta[k] ? '' : ' ghost') + '" data-act="betaToggle:' + k + '">' + (PROG.beta[k] ? 'On' : 'Off') + '</button>' : '<button class="btn ghost" disabled>🔒 Plus</button>') + '</div>').join('');
   } else {
-    const freeOk = PROG.crateMeta.free !== todayKey(), left = lockedGuns().length;
-    body.innerHTML = '<div class="stWrap"><div class="stSide"><div class="crFree"><div><b>Free daily crate</b><br><span class="shopnote">' + (freeOk ? 'A Supply Crate is waiting for you' : 'Claimed today. Come back tomorrow') + '</span></div>' + (freeOk ? '<button class="btn" data-act="crateFree">Claim</button>' : '<button class="btn ghost" disabled>Claimed</button>') + '</div>' +
-      '<p class="shopnote">' + gunCount() + ' of ' + WEAPONS.length + ' guns unlocked' + (left ? ' · ' + left + ' still to find' : ' · you have them all') + '</p>' + STORE_EARN + '</div><div class="crGrid">' +
+    const freeOk = PROG.crateMeta.free !== todayKey(), left = lockedGuns().length, have = gunCount(), pct = Math.round(100 * have / WEAPONS.length);
+    const earn = [['🏆', 'Win a battle', 'Quick battle or online · up to 3 a day'], ['📖', 'Clear a level', 'First clear · bosses give Elite'], ['⭐', 'Level up', 'Every 5th level gives Elite'], ['🎯', 'Missions & medals', 'All 3 dailies give Elite']];
+    body.innerHTML = '<div class="stHero' + (freeOk ? ' ready' : '') + '"><img alt="" src="' + cratePic('s') + '"><div class="stHeroTxt"><span class="eyebrow">Free daily crate</span><b>' + (freeOk ? 'A Supply Crate is waiting for you' : 'Claimed today · back tomorrow') + '</b></div>' +
+      (freeOk ? '<button class="btn" data-act="crateFree">Claim free</button>' : '<button class="btn ghost" disabled>Claimed ✓</button>') + '</div>' +
+      '<div class="crGrid">' +
       ['s', 'e', 'l'].map((k, r) => { const C = CRATES[k], n = PROG.crates[k] | 0;
         return '<div class="crCard" style="--rar:' + RARITY[r === 2 ? 3 : r === 1 ? 2 : 1][2] + '"><span class="crCount">×' + n + '</span><img alt="" src="' + cratePic(k) + '"><b>' + C.name + '</b><div class="mrow">' +
           (n ? '<button class="btn" data-act="crateOpen:' + k + '">Open</button>' : '') + (C.price ? '<button class="btn ghost" data-act="crateBuy:' + k + '"' + (PROG.coins < C.price ? ' disabled' : '') + '>Buy · 🪙 ' + C.price + '</button>' : '<span class="shopnote">Earn only</span>') +
-          '</div><details><summary>Drop chances</summary>' + crateOdds(k) + '</details></div>'; }).join('') + '</div></div>';
+          '</div><details><summary>Drop chances</summary>' + crateOdds(k) + '</details></div>'; }).join('') + '</div>' +
+      '<div class="earnRow">' + earn.map(([i, t, d]) => '<div><i>' + i + '</i><b>' + t + '</b><span>' + d + '</span></div>').join('') + '</div>' +
+      '<div class="colBar"><div><b>Gun collection</b><span>' + have + ' / ' + WEAPONS.length + (left ? ' · ' + left + ' still to find in crates' : ' · complete!') + '</span></div><span class="colTrack"><s style="width:' + pct + '%"></s></span></div>' +
+      '<p class="shopnote">Crates cost coins you earn in game and are never sold for real money. A gun you already have turns into its parts.</p>';
   }
 }
 function crateBuy(k) { const C = CRATES[k]; if (!C || !C.price || PROG.coins < C.price) return; PROG.coins -= C.price; PROG.crates[k] = (PROG.crates[k] | 0) + 1; saveProg(); sfx('pickup'); buildStore(); syncStoreBadge(); }
@@ -5092,7 +5119,7 @@ function drawSoldierDoodle(e) {
 // magazine pouches, belt, cargo trousers with knee pads, tactical boots, gloves, helmets. Same size and
 // shoulder point as the cartoon one, so hit boxes, headshots and bullets line up exactly the same.
 function drawSoldierReal(e) {
-  const d = e.dir, hurt = false, O = '#14110e';
+  const d = e.dir, hurt = false, O = 'rgba(16,13,10,.72)';   // soft, thin outlines read as real, not cartoon
   const LK = e.look || {}, OF = OUTFITS[LK.outfit];
   const shirt = hurt ? '#ffffff' : OF ? OF.s : mixHex(e.color.length === 7 ? e.color : '#c9b48a', '#9c9474', .68), shirtD = tone(shirt, -.2);
   const pants = hurt ? '#f2f2f2' : OF ? OF.p : mixHex(e.color.length === 7 ? e.color : '#7d6e52', '#6c6450', .7), pantsD = tone(pants, -.22);
@@ -5103,7 +5130,9 @@ function drawSoldierReal(e) {
   const BW = LK.body === 'body_slim' ? .88 : LK.body === 'body_heavy' ? 1.14 : 1, PK = PACKS[LK.pack] || PACKS.pack_std;
   const moving = e.onGround && Math.abs(e.vx) > 30, ph = Math.sin(time * 15 + e.x * .02), air = !e.onGround;
   const glove = (!hurt && GLOVES[LK.glove]) || (e.isBot ? '#2b2b2b' : '#3a332a'), boot = (!hurt && BOOTS[LK.boot]) || '#2a241e';
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = O; ctx.lineWidth = .95;
+  const CS = (V >= 0 ? V : 11) % 5;   // camo: a few darker and lighter patches, placed per soldier
+  const camo = (x, y, w, h, base) => { if (LOWGFX || hurt) return; ctx.fillStyle = tone(base, -.16); ctx.beginPath(); ctx.ellipse(x + w * (.28 + CS * .04), y + h * (.22 + CS * .05), w * .24, h * .11, .5, 0, 6.283); ctx.ellipse(x + w * .68, y + h * (.66 - CS * .03), w * .2, h * .1, -.4, 0, 6.283); ctx.fill(); ctx.fillStyle = tone(base, .12); ctx.beginPath(); ctx.ellipse(x + w * .58, y + h * .42, w * .17, h * .07, .3, 0, 6.283); ctx.fill(); };
   const bx = -d * 7.5;
   // jetpack: two tanks on the back, nozzles at the hips
   if (e.thr && !(e.fuel < 15 && Math.random() < .35)) for (const ox of [-2.6, 2.6]) {
@@ -5118,10 +5147,10 @@ function drawSoldierReal(e) {
   // legs: thigh, knee pad, shin and boot, bending at the knee
   const leg = (x, a, bend, back) => {
     ctx.save(); ctx.translate(x, 5); ctx.rotate(a);
-    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.9, -1, 5.8, 9.4, 2.2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.9, -1, 5.8, 9.4, 2.2); ctx.fill(); camo(-2.9, -1, 5.8, 9.4, back ? pantsD : pants); ctx.stroke();
     if (!back && !hurt) { ctx.fillStyle = pantsD; rrPath(-d * .2 - 1.6, 2.2, 3.2, 3.6, .8); ctx.fill(); }   // thigh pocket
     ctx.translate(0, 8.2); ctx.rotate(-bend * d);
-    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.6, -.6, 5.2, 8.4, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = back ? pantsD : pants; rrPath(-2.6, -.6, 5.2, 8.4, 2); ctx.fill(); camo(-2.6, -.6, 5.2, 6.4, back ? pantsD : pants); ctx.stroke();
     ctx.fillStyle = hurt ? '#ddd' : '#24262a'; rrPath(-2.8 + d * .6, -1.2, 5, 3.2, 1.4); ctx.fill();   // knee pad
     ctx.fillStyle = boot; ctx.beginPath(); ctx.moveTo(-2.7, 6.6); ctx.lineTo(2.7, 6.6); ctx.lineTo(2.9 + d * 2.6, 8.4); ctx.lineTo(2.9 + d * 3, 9.8); ctx.lineTo(-2.9, 9.8); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-2.9, 9, 5.8 + Math.max(0, d) * 3 + (d < 0 ? -3 : 0), .9);
@@ -5153,7 +5182,7 @@ function drawSoldierReal(e) {
   ctx.restore(); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
   // neck and head
   ctx.fillStyle = skinD; ctx.fillRect(-1.6, -11, 3.4, 3.2);
-  const hy = -15.6, hr = BW > 1 ? 5.9 : BW < 1 ? 5.4 : 5.6, hx = d * .5;
+  const hy = -15.0, hr = (BW > 1 ? 5.9 : BW < 1 ? 5.4 : 5.6) * .88, hx = d * .5;   // a smaller head: closer to real proportions
   if (LK.hair === 'hair_long' && !hurt && !(e.helm && e.helm !== 'helm_classic')) { ctx.fillStyle = '#2a2019'; ctx.beginPath(); ctx.ellipse(-d * (hr + .4), hy + 2.4, 1.8, 4.4, -d * .3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx, hy, hr * .9, hr * 1.04, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(hx + d * hr * .55, hy + hr * .25); ctx.quadraticCurveTo(hx + d * hr * .95, hy + hr * .9, hx + d * hr * .2, hy + hr * 1.02); ctx.lineTo(hx - d * hr * .2, hy + hr * .8); ctx.fill();   // jaw
@@ -5205,7 +5234,7 @@ function drawSoldierReal(e) {
   const GS = .86;   // guns a little smaller than on the cartoon soldier, to match the body
   if (isDual(e)) { ctx.save(); ctx.translate(-3, 6); ctx.scale(GS, GS); ctx.globalAlpha *= .92; drawGun(e.wi, e.skin); ctx.restore(); }
   if (!e.noGun) { ctx.save(); ctx.scale(GS, GS); drawGun(e.wi, e.skin); ctx.restore(); }
-  ctx.fillStyle = shirt; rrPath(-2.6, -2.4, 7.4, 4.6, 2.2); ctx.fill(); ctx.stroke();   // upper arm
+  ctx.fillStyle = shirt; rrPath(-2.6, -2.4, 7.4, 4.6, 2.2); ctx.fill(); camo(-2.6, -2.4, 7.4, 4.6, shirt); ctx.stroke();   // upper arm
   ctx.fillStyle = tone(shirt, -.08); rrPath(3.8, -1.6, 5.6, 3.8, 1.8); ctx.fill(); ctx.stroke();   // forearm
   ctx.fillStyle = hurt ? '#ddd' : '#2a2c30'; rrPath(3, -2.2, 2.4, 4.8, 1); ctx.fill();   // elbow pad
   ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(9.4, .9, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
