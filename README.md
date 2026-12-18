@@ -500,3 +500,5 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 ### 18 Dec (morning)
 - Settings: "Other players' quick chat" toggle hides other players' chat bubbles (and their feed line); yours still shows.
 - Online results: a live "Next round in N" ring, pinned top-right so it's visible on short phone screens. The server now sends the wait time (`next`) with `over`.
+- Game modes: new cards with a coloured icon per mode, tags (Solo, 4 v 4, Party…), NEW / DONE badges, and room for the full description. Survival shows your best.
+- Settings: split into tabs (Display, Controls, Sound, Account) on a left rail like the Store. Account shows who you're signed in as, a "Sign-in options" button and the save code.

@@ -227,11 +227,17 @@ table.lb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin
 .acard .ainfo span{font-size:12px;color:var(--muted);display:block;margin-top:2px}
 .acard .btn{justify-self:start;white-space:nowrap;min-height:40px;padding:8px 14px;font-size:14px;flex:none;width:auto}
 .acard .ainfo .pips{display:inline-flex;gap:3px;margin:0 0 0 10px;vertical-align:middle}.pips i{display:block;width:14px;height:6px;border-radius:2px;background:rgba(255,255,255,.2)}.pips i.on{background:var(--saffron)}
-#modeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:12px 0;max-height:min(56vh,420px);overflow:auto}
-.mcard{appearance:none;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;background:var(--glass);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;color:var(--text);min-height:70px}
-.mcard:hover{border-color:var(--saffron)}
-.mcard b{font-family:var(--f-display);font-size:19px;letter-spacing:.04em;text-transform:uppercase}
-.mcard span{font-size:13px;color:var(--muted)}
+#modeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:max-content;align-items:stretch;gap:8px;margin:12px 0;max-height:min(56vh,420px);overflow:auto;padding:2px}
+.mcard{appearance:none;cursor:pointer;text-align:left;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:11px;row-gap:3px;align-items:start;background:var(--glass);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;color:var(--text);height:auto;position:relative;overflow:visible;transition:border-color .15s,transform .15s}
+.mcard:hover,.mcard:focus-visible{border-color:var(--mc,var(--saffron));transform:translateY(-1px)}
+.mcard .mIco{grid-row:1/span 3;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--mc,#f39c34),rgba(0,0,0,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.mcard .mIco svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mcard b{font-family:var(--f-display);font-size:16.5px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
+.mcard span{font-size:12px;line-height:1.28;color:var(--muted);white-space:normal}
+.mcard .mMeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.mcard .mMeta i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe6f5;white-space:nowrap}
+.mcard .mTag{position:absolute;top:4px;left:4px;font-size:9px;box-shadow:0 1px 4px rgba(0,0,0,.4);font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:var(--mc,#f39c34);color:#111}
+.mcard .mTag.done{background:#2ecc71}
 #installTip{margin:0;font-size:12px;color:#7c88a6;display:none}
 body.touch:not(.standalone) #installTip{display:block}
 #rotate{display:none;position:fixed;inset:0;z-index:10;background:radial-gradient(120% 70% at 50% 100%,#c8664a 0%,#3a2c55 45%,#0b1430 100%);color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:16px;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));font-family:var(--f-body)}
@@ -399,6 +405,17 @@ body.touch:not(.standalone) #installTip{display:block}
 @media (max-width:520px){#pauseStats{grid-template-columns:repeat(2,minmax(0,1fr))}#pauseBtns .mrow{grid-template-columns:1fr}}
 /* settings: grouped sections, each its own grid */
 #settings .setCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#settings[data-tab] .setCols{grid-template-columns:1fr;margin:0}
+#settings[data-tab="disp"] .setGrp:not(.gDisp),#settings[data-tab="touch"] .setGrp:not(.gTouch),#settings[data-tab="sound"] .setGrp:not(.gSound),#settings[data-tab="acct"] .setCols{display:none}
+#settings[data-tab]:not([data-tab="acct"]) .savebox,#settings[data-tab]:not([data-tab="acct"]) .setAcct{display:none}
+#settings[data-tab="acct"] .savebox{margin:0}
+#settings .setAcct{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+#settings .setAcct div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#settings .setAcct b{font-family:var(--f-display);font-size:16px}
+#settings .setAcct small{color:var(--muted);font-size:12px}
+#setBody{min-width:0;display:flex;flex-direction:column;gap:8px}
+#settings .setAcct{order:-1}
+#menu #setTabs .btn.on,#setTabs .btn.ghost.on{background:rgba(255,179,71,.18);border-color:#ffb347;color:#ffd166;box-shadow:inset 3px 0 0 #ffb347}
 #settings .setGrp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;min-width:0}
 #settings .setGrp h3{margin:0 0 8px;font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb347}
 #settings .setGrp .setgrid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -792,6 +809,8 @@ body.touch:not(.standalone) #installTip{display:block}
     </div>
     <div id="settings" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Your setup</div><h2>Settings</h2></div><div class="prog">Saved on this device</div></div>
+      <div class="mrow shopTabs" id="setTabs"><button class="btn ghost" data-act="setTab:disp">Display</button><button class="btn ghost" data-act="setTab:touch">Controls</button><button class="btn ghost" data-act="setTab:sound">Sound</button><button class="btn ghost" data-act="setTab:acct">Account</button></div>
+      <div id="setBody">
       <div class="setCols">
         <section class="setGrp gDisp"><h3>Look &amp; display</h3><div class="setgrid">
           <label class="tg" for="setDoodle"><input type="checkbox" id="setDoodle"><span>Classic cartoon look (Mini Militia style)</span></label>
@@ -823,6 +842,8 @@ body.touch:not(.standalone) #installTip{display:block}
       </div>
       <div class="savebox"><span>Save code</span><textarea id="saveCode" rows="2" placeholder="Press Copy save code, or paste a code here and press Load" spellcheck="false"></textarea>
         <div class="mrow"><button class="btn ghost" data-act="exportSave">Copy save code</button><button class="btn ghost" data-act="importSave">Load code</button><em id="saveMsg"></em></div><p id="cloudNote" hidden></p></div>
+      <div class="setAcct"><div><b id="setAcctName">Guest</b><small id="setAcctSub">Sign in to keep your progress on every device.</small></div><button class="btn ghost" data-act="openLogin">Sign-in options</button></div>
+      </div>
       <div class="mrow"><button class="btn" data-act="editLayout">✥ Move touch buttons</button><button class="btn ghost" data-act="resetSettings">Reset all</button><button class="btn ghost" data-act="closeSettings">◀ Back</button></div>
     </div>
     <p id="installTip">Tip: add this page to your Home Screen for true full-screen play. <button class="btn" id="installBtn" data-act="installApp" style="display:none">📲 Install the app</button></p>
@@ -1203,7 +1224,7 @@ function resumeGame() {
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
-  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
+  shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), setTab: t => { setTab(t); sfx('click'); }, qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   loginClaude: () => loginClaude(),
   openSeason: () => openSeason(), seasonClaim: i => seasonClaim(+i), seasonClaimAll: () => seasonClaimAll(),
@@ -1250,7 +1271,20 @@ function sensiName() { return Object.keys(SENSI).find(n => Object.keys(SENSI[n])
 function setSensi(k) { const p = SENSI[k]; if (!p) return; Object.assign(SET, p); SET.sPre = k; saveSettings(); syncSettingsUI(); }
 for (const [id, k, mul, unit, lo, hi] of SET_IN) { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener('input', () => { SET[k] = clamp(+el.value / mul, lo, hi); if (/^s[A-Z]/.test(k)) SET.sPre = sensiName(); saveSettings(); syncSettingsUI(); applyVolumes(); }); }
 for (const [id, k] of SET_CB) { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener('change', () => { SET[k] = !!el.checked; if (k === 'low') { SET.lowAsked = true; LOWGFX = SET.low; resize(); } saveSettings(); }); }
-function openSettings() { settingsFrom = menuKind === 'pause' ? 'pause' : 'main'; syncSettingsUI(); showMenu('settings', ''); }
+let setTabNow = 'disp';
+function setTab(t) {
+  if (!/^(disp|touch|sound|acct)$/.test(t)) return; setTabNow = t;
+  const el = document.getElementById('settings'); if (el && el.setAttribute) el.setAttribute('data-tab', t);
+  const tb = document.getElementById('setTabs'); if (tb && tb.querySelectorAll) tb.querySelectorAll('.btn').forEach(b => b.classList.toggle('on', b.getAttribute('data-act') === 'setTab:' + t));
+  if (t === 'acct') syncSetAcct();
+  const body = document.getElementById('setBody'); if (body && body.parentNode) body.parentNode.scrollTop = 0;
+}
+function syncSetAcct() {
+  try { const a = acctGet(), n = document.getElementById('setAcctName'), sub = document.getElementById('setAcctSub'); if (!n || !sub) return;
+    const kind = a && a.t; let nm = ''; try { nm = localStorage.getItem('js_name') || ''; } catch (e) {} n.textContent = (typeof nameEl !== 'undefined' && nameEl && nameEl.value) || nm || 'Guest';
+    sub.textContent = kind === 'claude' ? 'Signed in with your Claude account · progress saves to the cloud' : kind === 'google' ? 'Signed in with Google' : kind === 'facebook' ? 'Signed in with Facebook' : 'Guest · sign in to keep your progress on every device'; } catch (e) {}
+}
+function openSettings() { settingsFrom = menuKind === 'pause' ? 'pause' : 'main'; syncSettingsUI(); showMenu('settings', ''); railTabs('settings', 'setTabs', 'setBody'); setTab(setTabNow); }
 function closeSettings() { showMenu(settingsFrom, settingsFrom === 'pause' ? 'Paused' : ''); }
 function resetSettings() { SET = JSON.parse(JSON.stringify(SET_DEFAULT)); LOWGFX = false; resize(); saveSettings(); syncSettingsUI(); applyVolumes(); }
 
@@ -3365,16 +3399,28 @@ function showModeResults(title, rows, coins, win) {
 }
 function openModes() {
   const el = document.getElementById('modeGrid');
+  // icon, accent colour and tags per mode; the newest modes carry a NEW badge
+  const IC = {
+    survival: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8.5 11h2l1-2 1.5 4 1-2h1.5"/>',
+    gungame: '<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M16 4h4v4"/>',
+    team: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M13.5 18.5c.3-2.4 1.6-4 3.5-4 2 0 3.5 1.6 3.5 4"/>',
+    vip: '<path d="M3 18l2-10 5 5 2-7 2 7 5-5 2 10z"/><path d="M3 21h18"/>',
+    ptb: '<circle cx="10" cy="14" r="6.5"/><path d="M14.5 9.5l2.5-2.5M17 7l1.5-.5M18.5 4.5l-.3 1.6M19.8 6.6l1.4-.6"/>',
+    ctf: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+    range: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+    tutorial: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c1.5 1.5 3.2 2 5 2s3.5-.5 5-2v-5"/>'
+  };
+  const sv = PROG.survival | 0;
   if (el) el.innerHTML = [
-    ['survival', 'Survival', 'Endless waves, 3 lives. Best: ' + PROG.survival.toLocaleString('en-IN')],
-    ['gungame', 'Gun Game', 'Every kill gives you the next gun. Kill with the last one to win.'],
-    ['team', 'Team battle', 'You + 3 allies vs 4. First to 20 kills.'],
-    ['vip', 'VIP escort', 'Each team guards a VIP. VIP kill = 5 points. First to 30.'],
-    ['ptb', 'Pass the Bomb', 'Guns down. Touch someone to pass the bomb before it blows. Last one standing wins.'],
-    ['ctf', 'Capture the flag', 'Steal their flag, bring it home. First to 3.'],
-    ['range', 'Practice range', 'Try all 20 guns on moving targets.'],
-    ['tutorial', 'Training' + (PROG.tut ? ' ✓' : ''), 'Learn the controls in 9 quick steps.']
-  ].map(([k, n, d]) => '<button class="mcard" data-act="startMode:' + k + '"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></button>').join('');
+    ['survival', 'Survival', 'Endless waves, 3 lives. Each wave is harder.', '#e74c3c', ['Solo', sv ? 'Best ' + sv.toLocaleString('en-IN') : 'No record yet']],
+    ['gungame', 'Gun Game', 'Every kill gives you the next gun. Win with the last one.', '#f39c34', ['Free for all', '11 guns']],
+    ['team', 'Team battle', 'You and 3 allies against 4. First to 20 kills.', '#3ba9ff', ['4 v 4', 'First to 20']],
+    ['vip', 'VIP escort', 'Guard your VIP, hunt theirs. A VIP kill is worth 5.', '#d4a72c', ['Teams', 'First to 30'], 'NEW'],
+    ['ptb', 'Pass the Bomb', 'No guns. Tag someone to pass the bomb before it blows.', '#9b59b6', ['Party', 'No guns'], 'NEW'],
+    ['ctf', 'Capture the flag', 'Steal their flag and bring it home. First to 3.', '#1abc9c', ['Teams', 'First to 3']],
+    ['range', 'Practice range', 'Try all 20 guns on moving targets.', '#7f8c8d', ['Practice', '20 guns']],
+    ['tutorial', 'Training', 'Learn the controls in 9 quick steps.', '#2ecc71', ['9 steps'], PROG.tut ? 'DONE' : '']
+  ].map(([k, n, d, c, meta, tag]) => '<button class="mcard" style="--mc:' + c + '" data-act="startMode:' + k + '"><em class="mIco"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg></em><b>' + esc(n) + '</b><span>' + esc(d) + '</span><div class="mMeta">' + meta.map(t => '<i>' + esc(t) + '</i>').join('') + '</div>' + (tag ? '<small class="mTag' + (tag === 'DONE' ? ' done' : '') + '">' + tag + '</small>' : '') + '</button>').join('');
   showMenu('modes', '');
 }
 function drawFlags() {
