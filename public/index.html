@@ -689,7 +689,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <section class="mode" aria-label="Quick battle">
           <div><div class="mt">Quick battle</div><div class="ms">Offline against bots · first to 15 kills</div></div>
           <button class="btn ghost mapPickBtn" data-act="openMaps:arenaIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span id="arenaName">Random map</span></button><select id="arenaIn" aria-label="Map" hidden><option value="random">🎲 Random map</option><option value="summit">Mountain Base</option><option value="jungle">Jungle Ruins</option><option value="desert">Desert Warzone</option><option value="caves">Crystal Catacombs</option><option value="neon">Neon Rooftops</option><option value="storm">Thunder Peak</option><option value="lava">Lava Forge</option><option value="base">Military Base</option><option value="factory">Industrial Factory</option><option value="snowbase">Snow Base</option><option value="city">Abandoned City</option><option value="bunker">Underground Bunker</option><option value="festival">Festival Night</option><option value="coast">Coastal Cliffs</option><option value="skyfort">Sky Fortress</option><option value="harbor">Harbor Docks</option><option value="ember">Ember Mines</option><option value="temple">Obsidian Temple</option><option value="rift">Void Rift</option><option value="wildbase">Jungle Outpost</option></select>
-          <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div><div class="qbOpts qbTw"><span>Twist</span><button data-act="qb:tw|none">Off</button><button data-act="qb:tw|glass" title="Glass cannon: double damage">💥</button><button data-act="qb:tw|lowgrav" title="Low gravity">🪐</button><button data-act="qb:tw|snipers" title="Sniper duel: everyone has an AWM">🎯</button><button data-act="qb:tw|rockets" title="Rocket party: everyone has a SMAW">🚀</button><button data-act="qb:tw|vamp" title="Vampire: a kill heals to full">🩸</button><button data-act="qb:tw|shotgun" title="Close quarters: everyone has a SPAS-12">💢</button></div>
+          <div class="qbOpts"><span>Bots</span><button data-act="qb:bots|2">2</button><button data-act="qb:bots|3">3</button><button data-act="qb:bots|4">4</button><button data-act="qb:bots|6">6</button><button data-act="qb:bots|7">7</button></div><div class="qbOpts"><span>First to</span><button data-act="qb:kills|10">10</button><button data-act="qb:kills|15">15</button><button data-act="qb:kills|25">25</button></div><div class="qbOpts qbTw"><span>Twist</span><button data-act="qb:tw|none">Off</button><button data-act="qb:tw|glass" title="Glass cannon: double damage">💥</button><button data-act="qb:tw|lowgrav" title="Low gravity">🪐</button><button data-act="qb:tw|snipers" title="Sniper duel: everyone has an AWM">🎯</button><button data-act="qb:tw|rockets" title="Rocket party: everyone has a SMAW">🚀</button><button data-act="qb:tw|vamp" title="Vampire: a kill heals to full">🩸</button><button data-act="qb:tw|shotgun" title="Close quarters: everyone has a SPAS-12">💢</button><button data-act="qb:tw|pistols" title="Sidearms: everyone has a Deagle">🔫</button><button data-act="qb:tw|heads" title="Headhunter: headshots do triple damage">💀</button></div>
           <div class="seg">
             <button data-act="startGame:easy">Easy<span class="d">Warm up</span></button>
             <button data-act="startGame:normal">Normal<span class="d">Fair fight</span></button>
@@ -2802,7 +2802,9 @@ const DAILY_MODS = [
   {id: 'snipers', name: 'Sniper duel', desc: 'Everyone carries an AWM', ic: '🎯', gun: 10},
   {id: 'rockets', name: 'Rocket party', desc: 'Everyone fires SMAW rockets', ic: '🚀', gun: 15},
   {id: 'vamp', name: 'Vampire', desc: 'Every kill heals the killer to full', ic: '🩸'},
-  {id: 'shotgun', name: 'Close quarters', desc: 'Everyone carries a SPAS-12', ic: '💢', gun: 11}
+  {id: 'shotgun', name: 'Close quarters', desc: 'Everyone carries a SPAS-12', ic: '💢', gun: 11},
+  {id: 'pistols', name: 'Sidearms', desc: 'Everyone carries a Deagle', ic: '🔫', gun: 7},
+  {id: 'heads', name: 'Headhunter', desc: 'Headshots do triple damage', ic: '💀'}
 ];
 const DCH_GOAL = 10, DCH_COINS = 150;
 let DCH = null, dchNext = false, QBT = null;   // QBT: the twist picked for a normal quick battle
@@ -4310,7 +4312,7 @@ function drawShells() {
 }
 // headshots: single bullets in the top of the body do 1.5x (story enemies don't get them on you)
 const HEAD_K = 1.5, HEAD_H = 13;
-function headK(b, e, ey) { b.head = !!(b.hs && !e.isBoss && !e.obj && b.y < ey + HEAD_H && !(storyMode && b.owner !== player)); return b.head ? HEAD_K : 1; }
+function headK(b, e, ey) { b.head = !!(b.hs && !e.isBoss && !e.obj && b.y < ey + HEAD_H && !(storyMode && b.owner !== player)); return b.head ? (weeklyMod('heads') ? 3 : HEAD_K) : 1; }
 function hit(e, dmg, owner, b) {
   if (e.shield > 0) return;
   if (e.riot > 0 && b && b.life !== undefined && b.vx && Math.sign(b.vx) === -e.dir && !e.dead) {   // riot shield: stops bullets coming at your front
