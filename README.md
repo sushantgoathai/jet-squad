@@ -513,3 +513,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Game modes: each card shows your wins in that mode (🏆 N wins), saved in `PROG.mw`.
 - Two more twists for the Daily challenge and Quick battle: Sidearms (everyone has a Deagle) and Headhunter (headshots do 3x).
 - Home: the season chip reads "Season 1" before your first tier, then "Tier N/30".
+- Polish: gun names display capitalised (Chakra, Trishul, Brahmastra) in the Armory, Loadout, crates and toasts; the Armory's active tab is highlighted; Season "Claim all" looks disabled when there's nothing to claim.
