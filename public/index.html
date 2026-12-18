@@ -553,6 +553,7 @@ body.touch:not(.standalone) #installTip{display:block}
 .hCrates.hot{border-color:rgba(255,179,71,.55);background:linear-gradient(100deg,rgba(255,179,71,.18),rgba(255,107,53,.06))}.hCrates.hot b{color:#ffd166}
 .hQuick{display:flex;gap:6px;justify-content:flex-end}.hQuick .qChip{flex:1}
 .qChip{pointer-events:auto;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,26,.72);color:#f3f5fb;font:700 12px/1 var(--f-display,system-ui);letter-spacing:.04em;padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.qChip.dChip{border-color:rgba(255,91,122,.7);background:linear-gradient(120deg,rgba(255,91,122,.35),rgba(10,14,26,.72))}.qChip.dChip.done{border-color:rgba(46,204,113,.6);background:rgba(10,14,26,.72)}
 .qChip:hover,.qChip:focus-visible{border-color:#ffb347;color:#ffd166;outline:none}
 @media (max-height:480px){.qChip{padding:6px 6px;font-size:11px}.hCard small{font-size:10px}.hInfo{gap:5px}#homeWeekly,#homeStars{display:none}.hCard{padding:5px 10px}.hBars{margin:2px 0 0}}
 /* season track */
@@ -576,7 +577,17 @@ body.touch:not(.standalone) #installTip{display:block}
 .bMode:hover,.bMode:focus-visible{border-color:#ffb347;outline:none}.bMode i{font-style:normal;font-size:20px}.bMode b{font-family:var(--f-display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bMode span{font-size:11px;color:var(--muted)}
 @media (max-width:900px){.bModes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){#battle .bCard{min-height:33vh;padding:10px 14px}#battle .bCard b{font-size:20px}.bModesHead{margin:6px 2px 4px}.bModes{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bMode{padding:6px 7px;align-items:center;text-align:center}.bMode i{font-size:18px}.bMode b{font-size:11.5px}.bMode span{display:none}}
-#weeklyHub .seasonHub{grid-column:1/-1}#weeklyHub .seasonHub .pBar{margin-top:6px}
+#weeklyHub .seasonHub{grid-column:1/-1}
+#weeklyHub .dchCard{grid-column:1/-1;background:linear-gradient(120deg,rgba(255,91,122,.22),rgba(255,179,71,.14) 55%,rgba(14,20,38,.6));border-color:rgba(255,179,71,.55)}
+.dchTop{display:flex;gap:12px;align-items:flex-start}
+.dchIc{font-style:normal;font-size:30px;line-height:1;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14)}
+.dchName{font-family:var(--f-display);font-size:20px;letter-spacing:.03em;color:#ffd166;margin:2px 0}
+.dchNew{font-family:var(--f-body,inherit);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#ff5b7a;color:#fff;margin-left:6px;vertical-align:middle}
+.dchDots{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 2px}
+.dchDots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.dchDots i.on{background:#ffb347;border-color:#ffd166;box-shadow:0 0 8px rgba(255,179,71,.6)}
+.dchDots i.crate{border-radius:4px;border-color:#b98cff}
+.dchDots small{margin-left:6px;color:var(--muted);font-size:12px}#weeklyHub .seasonHub .pBar{margin-top:6px}
 </style>
 </head>
 <body>
@@ -627,7 +638,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <button class="hCard" data-act="openWeeklyHub"><small>Today</small><b id="homeDaily">Daily missions</b><span class="hBars" id="homeBars"></span><span id="homeWeekly"></span></button>
           <button class="hCard" data-act="openStoryHub"><small>Story</small><b id="homeStory">Level 1</b><span id="homeStars"></span></button>
           <button class="hCard hCrates" data-act="openStore:crates"><small>Crates</small><b id="homeCrates">Win battles to earn crates</b></button>
-          <div class="hQuick"><button class="qChip" data-act="quickMatch">⚡ Quick</button><button class="qChip" data-act="openLobby">🌐 Online</button><button class="qChip" data-act="startMode:ptb">💣 Bomb</button></div>
+          <div class="hQuick"><button class="qChip" data-act="quickMatch">⚡ Quick</button><button class="qChip" data-act="openLobby">🌐 Online</button><button class="qChip dChip" id="homeDch" data-act="startDaily">🎯 Daily</button></div>
         </aside>
         <button class="battleBtn" data-act="openBattle"><span>BATTLE</span><i>▶</i></button>
       </div>
@@ -637,7 +648,7 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="bRow">
         <button class="bCard story" data-act="openStoryHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6M9 11h4"/></svg><b>Story mode</b><span id="bStory">20 levels · 2 bosses</span></button>
         <button class="bCard mp" data-act="openMpHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Multiplayer</b><span>Online rooms, quick battle and modes</span></button>
-        <button class="bCard weekly" data-act="openWeeklyHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg><b>Weekly challenges</b><span id="bWeekly">Daily missions and this week's challenge</span></button>
+        <button class="bCard weekly" data-act="openWeeklyHub"><svg class="bIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg><b>Challenges</b><span id="bWeekly">Daily challenge, daily missions and this week's twist</span></button>
       </div>
             <div class="bModesHead">Quick start</div>
       <div class="bModes"><button class="bMode" data-act="quickMatch"><i>⚡</i><b>Quick battle</b><span>Bots, your map</span></button><button class="bMode" data-act="startMode:ptb"><i>💣</i><b>Pass the Bomb</b><span>Last one standing</span></button><button class="bMode" data-act="startMode:vip"><i>👑</i><b>VIP escort</b><span>Guard your VIP</span></button><button class="bMode" data-act="startMode:survival"><i>🛡</i><b>Survival</b><span>Endless waves</span></button><button class="bMode" data-act="startMode:ctf"><i>⚑</i><b>Capture the flag</b><span>Steal 3 flags</span></button><button class="bMode" data-act="startMode:gungame"><i>🔫</i><b>Gun Game</b><span>A new gun each kill</span></button></div>
@@ -683,8 +694,13 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="mrow"><button class="btn ghost" data-act="openBattle">◀ Back</button></div>
     </div>
     <div id="weeklyHub" style="display:none">
-      <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Weekly challenges</h2></div></div>
+      <div class="lvHead"><div><div class="eyebrow">Battle</div><h2>Challenges</h2></div></div>
       <div class="modes hubGrid">
+        <section class="mode dchCard" aria-label="Daily challenge">
+          <div class="dchTop"><em id="dchIc" class="dchIc" aria-hidden="true">🎯</em><div><div class="mt">Daily challenge <span class="dchNew">New every day</span></div><div class="dchName" id="dchTxt"></div><div class="ms" id="dchSub"></div></div></div>
+          <div class="dchDots" id="dchDots"></div>
+          <div class="mrow"><button class="btn" id="dchBtn" data-act="startDaily">Play today's challenge ▶</button></div>
+        </section>
         <section class="mode lead" aria-label="This week">
           <div><div class="mt">This week</div><div class="ms" id="weeklyTxt"></div><div class="ms">A story level with a twist that changes every week. Beat your best score.</div></div>
           <div class="mrow"><button class="btn" data-act="startWeekly">Weekly challenge ▶</button></div>
@@ -1053,18 +1069,21 @@ function spawnEnt(e, at) {
 
 function startGame(diff) {
   CORPSES.length = 0; MARKS.length = 0; markMatch();
-  const av = (document.getElementById('arenaIn') || {}).value || 'random'; try { localStorage.setItem('js_arena', av); } catch (e) {}
-  storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(pickArena(av))); hideStory();
+  DCH = dchNext ? dailyChal() : null; dchNext = false;
+  const av = DCH ? DCH.map : (document.getElementById('arenaIn') || {}).value || 'random'; if (!DCH) try { localStorage.setItem('js_arena', av); } catch (e) {}
+  storyMode = false; SPECIAL = null; SPECIAL_KEY = ''; STORYK = 1; applyMap(getArenaMap(DCH ? av : pickArena(av))); hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
   online = false;
   if (isTouch) { enterFS(); keepAwake(); }
   D = DIFF[diff] || DIFF.normal;
   bullets = []; parts = []; shells = []; feed = []; grenades = []; booms = []; clouds = []; scorches = []; guns = []; mines = []; MISSION = null; CAPTIVES = []; scopeOn = false; scopeK = 1; isHost = false;
-  roundT = 0; streakBanner.t = 0; modeName = 'Quick battle · ' + ARENAS[curArena].name; KILL_LIMIT = QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
+  roundT = 0; streakBanner.t = 0; modeName = (DCH ? 'Daily challenge · ' + DCH.mod.name + ' · ' : 'Quick battle · ') + ARENAS[curArena].name; KILL_LIMIT = DCH ? DCH.goal : QB_KILLS.includes(SET.qbKills) ? SET.qbKills : 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   player = dressPlayer(mkEnt('You', '#ffd700', false));
-  ents = [player].concat(QB_BOTS.slice(0, QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
+  ents = [player].concat(QB_BOTS.slice(0, DCH ? 4 : QB_COUNTS.includes(SET.qbBots) ? SET.qbBots : 4).map(([n, c]) => mkEnt(n, c, true)));
   player.loadout = myLoadout();
-  ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
+  const dg = DCH && DCH.mod.gun;
+  ents.forEach(e => { e.team = null; if (e.isBot) armBot(e, dg || botGunFor(diff === 'easy' ? 2 : diff === 'hard' ? 14 : 8)); spawnEnt(e); });
+  if (dg) { player.loadout = [0, dg]; player.wi = dg; player.ammo[dg] = magOf(player, dg); }
   if (!online) placeDrums();
   pickups = arenaPickups();
   cam.x = player.x - 400; cam.y = player.y - 300;
@@ -1117,9 +1136,9 @@ function showMenu(kind, text) {
   syncCrateWon(kind); syncRewards(kind);
   if (kind === 'storyHub') { syncSDiff(); const ss = document.getElementById('storyStars'); if (ss) ss.textContent = '★ ' + starTotal() + ' / ' + STORY.length * 3; }
   if (kind === 'mpHub') { syncMapName(); }
-  if (kind === 'weeklyHub' || kind === 'battle') { try { renderMeta(); } catch (e) {} }
+  if (kind === 'weeklyHub' || kind === 'battle' || kind === 'main') { try { renderMeta(); syncDailyCard(); } catch (e) {} }
   if (kind === 'weeklyHub') { try { const S = seasonState(), t = seasonTier(), c = seasonClaimable(), into = S.xp - t * SEASON.per; const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }; set('whSeasonTier', 'Tier ' + t + ' / ' + SEASON.tiers); set('whSeasonTxt', c ? c + (c === 1 ? ' reward is' : ' rewards are') + ' ready to claim!' : t >= SEASON.tiers ? 'Season complete!' : (SEASON.per - into) + ' XP to the next reward.'); const bar = document.getElementById('whSeasonBar'); if (bar) bar.style.width = (t >= SEASON.tiers ? 100 : Math.round(100 * into / SEASON.per)) + '%'; } catch (e) {} }
-  if (kind === 'battle') { const bc = document.getElementById('battleCoins'); if (bc) bc.textContent = PROG.coins.toLocaleString('en-IN'); const bs = document.getElementById('bStory'); if (bs) bs.textContent = (document.getElementById('contLv') || {}).textContent || ''; const w = weeklyInfo(), bw = document.getElementById('bWeekly'); if (bw) bw.textContent = 'This week: L' + (w.level + 1) + ' ' + STORY[w.level].name + ' · ' + w.mod.name; }
+  if (kind === 'battle') { const bc = document.getElementById('battleCoins'); if (bc) bc.textContent = PROG.coins.toLocaleString('en-IN'); const bs = document.getElementById('bStory'); if (bs) bs.textContent = (document.getElementById('contLv') || {}).textContent || ''; const w = weeklyInfo(), bw = document.getElementById('bWeekly'); if (bw) { const dc = dailyChal(); bw.textContent = 'Today: ' + dc.mod.name + (dc.won ? ' ✓' : '') + ' · This week: ' + w.mod.name; } }
   { const pn = document.getElementById('panel'); if (pn && pn.classList) pn.classList.toggle('homeMode', kind === 'main'); }
   syncSecMode();
   if (menu.classList) { menu.classList.remove('fade'); void menu.offsetWidth; menu.classList.add('fade'); }
@@ -1182,12 +1201,14 @@ function showVD(kind, sub) {
 }
 function endGame(winner) {
   if (!online && winner === player) { addCoins(25); stat('qwin'); gainXp(XPG.quickWin); }
+  const dRes = DCH && !online && winner === player ? dailyWin() : null;
   sfx(winner === player ? 'win' : 'lose');
   const won = winner === player; if (won) winCrate();
   beginEnding([winner], won ? 'VICTORY' : 'DEFEAT', () => {
     state = 'over';
     showMenu(online ? 'over' : 'offOver', won ? (online ? 'You win! 🏆' : 'You win! 🏆  +25 coins') : winner.name + ' wins the match');
-    if (!online) { const ab = document.getElementById('againBtn'); if (ab && ab.setAttribute) ab.setAttribute('data-act', 'startGame:' + (LAST_DIFF || 'normal')); }
+    if (!online) { const ab = document.getElementById('againBtn'); if (ab && ab.setAttribute) ab.setAttribute('data-act', DCH ? 'startDaily' : 'startGame:' + (LAST_DIFF || 'normal')); }
+    if (dRes && !dRes.again) celebrate('DAILY CHALLENGE WON', '+' + dRes.coins + ' coins · ' + dRes.streak + '-day streak' + (dRes.streak % 7 === 0 ? ' · elite crate!' : ''));
     showMyStats(); showVD(won ? 'win' : 'lose', won ? 'You won the match' : winner.name + ' wins the match'); adBreak();
   });
 }
@@ -1232,7 +1253,7 @@ function resumeGame() {
 // ---------- UI actions: no inline handlers, so the page can run under a strict Content-Security-Policy ----------
 const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => continueStory(), showLevels: () => showLevels(), startGame: d => { startGame(d); LAST_DIFF = d; startCountdown(); }, startOnline: () => startOnline(),
   leaveMatch: () => leaveMatch(), resumeGame: () => resumeGame(), advanceDialog: () => advanceDialog(), startStory: i => startStory(+i),
-  openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
+  openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startDaily: () => startDaily(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), copyWebUrl: () => copyWebUrl(), setTab: t => { setTab(t); sfx('click'); }, qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
   loginClaude: () => loginClaude(),
@@ -1620,6 +1641,7 @@ function drawInvite(u) {
   HUDR.invite = {x, y, w, h};
 }
 function startOnline(opts) {
+  DCH = null;
   opts = opts || {};
   storyMode = false; SPECIAL = null; hideStory();
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
@@ -2289,6 +2311,7 @@ function loadProg(raw) {
       p.daily = {date: raw.daily.date, list: raw.daily.list.map(m => ({id: String(m && m.id || '').slice(0, 8), p: clamp(+(m && m.p) || 0, 0, 1e6), done: m && m.done ? 1 : 0}))};
     if (raw.login && typeof raw.login === 'object') p.login = {day: clamp(raw.login.day | 0, 0, 7), last: /^\d{4}-\d{2}-\d{2}$/.test(raw.login.last) ? raw.login.last : '', total: clamp(raw.login.total | 0, 0, 1e5)};
     if (raw.weekly && typeof raw.weekly === 'object' && /^\d{4}-W\d{1,2}$/.test(raw.weekly.key)) p.weekly = {key: raw.weekly.key, best: clamp(raw.weekly.best | 0, 0, 1e7)};
+    if (raw.dch && typeof raw.dch === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dch.last)) p.dch = {last: raw.dch.last, streak: clamp(raw.dch.streak | 0, 0, 9999), best: clamp(raw.dch.best | 0, 0, 9999)};
     // guns, gun parts and crates
     if (raw.guns && typeof raw.guns === 'object') { p.guns = {}; for (const k in raw.guns) { const i = +k; if (i >= 0 && i < WEAPONS.length && raw.guns[k]) p.guns[i] = 1; } for (const i of STARTER_GUNS) p.guns[i] = 1; }
     else {   // a save from before crates: keep every gun this player already put coins into, and give a welcome crate
@@ -2755,7 +2778,42 @@ function weeklyInfo() {
   return {key: k, level: pool[h % pool.length], mod: WEEK_MODS[(h >>> 8) % WEEK_MODS.length], best: PROG.weekly && PROG.weekly.key === k ? PROG.weekly.best | 0 : 0};
 }
 let WEEKLY = null, weeklyNext = false;
-const weeklyMod = id => !!(WEEKLY && storyMode && !SPECIAL && WEEKLY.mod.id === id);
+const weeklyMod = id => !!((WEEKLY && storyMode && !SPECIAL && WEEKLY.mod.id === id) || (DCH && !storyMode && !online && DCH.mod.id === id));
+// ---- Daily challenge: one quick battle a day with a twist and a map picked from the date. Win it for coins; win on back-to-back days for a streak.
+const DAILY_MODS = [
+  {id: 'glass', name: 'Glass cannon', desc: 'Every hit does double damage', ic: '💥'},
+  {id: 'lowgrav', name: 'Low gravity', desc: 'Jump higher, fall slower', ic: '🪐'},
+  {id: 'snipers', name: 'Sniper duel', desc: 'Everyone carries an AWM', ic: '🎯', gun: 10},
+  {id: 'rockets', name: 'Rocket party', desc: 'Everyone fires SMAW rockets', ic: '🚀', gun: 15},
+  {id: 'vamp', name: 'Vampire', desc: 'Every kill heals the killer to full', ic: '🩸'},
+  {id: 'shotgun', name: 'Close quarters', desc: 'Everyone carries a SPAS-12', ic: '💢', gun: 11}
+];
+const DCH_GOAL = 10, DCH_COINS = 150;
+let DCH = null, dchNext = false;
+function dayBefore(k) { const [y, m, d] = String(k).split('-').map(Number); return todayKey(new Date(y, m - 1, d - 1)); }
+function dailyChal() {
+  const k = todayKey(), h = hashStr(k + 'dch'), maps = Object.keys(ARENAS).filter(id => !/^(random)$/.test(id)), st = PROG.dch || {};
+  const streakLive = st.last === k || st.last === dayBefore(k) ? st.streak | 0 : 0;
+  return {key: k, mod: DAILY_MODS[h % DAILY_MODS.length], map: maps[(h >>> 7) % maps.length], goal: DCH_GOAL, won: st.last === k, streak: streakLive};
+}
+function startDaily() { dchNext = true; startGame('normal'); }
+function dailyWin() {
+  const c = dailyChal(); if (c.won) return {again: true};
+  const st = PROG.dch || {}, streak = st.last === dayBefore(c.key) ? (st.streak | 0) + 1 : 1;
+  PROG.dch = {last: c.key, streak, best: Math.max(streak, st.best | 0)};
+  const bonus = Math.min(6, streak - 1) * 25, coins = DCH_COINS + bonus; addCoins(coins); gainXp(120);
+  if (streak % 7 === 0) grantCrate('e', 'Daily challenge · 7-day streak');
+  saveProg(); return {coins, streak};
+}
+function syncDailyCard() {
+  const c = dailyChal(), t = document.getElementById('dchTxt'), s = document.getElementById('dchSub'), b = document.getElementById('dchBtn'), ic = document.getElementById('dchIc'), dots = document.getElementById('dchDots'), hc = document.getElementById('homeDch');
+  const mapName = ARENAS[c.map] ? ARENAS[c.map].name : c.map;
+  if (ic) ic.textContent = c.mod.ic; if (t) t.textContent = c.mod.name + ' · ' + mapName;
+  if (s) s.textContent = c.won ? 'Done for today ✓ Come back tomorrow for a new twist.' : c.mod.desc + '. First to ' + c.goal + ' kills wins +' + (DCH_COINS + Math.min(6, c.streak) * 25) + ' coins.';
+  if (b) b.textContent = c.won ? 'Play again ▶' : 'Play today\'s challenge ▶';
+  if (dots) { let h = ''; const n = c.streak % 7 === 0 && c.streak && c.won ? 7 : c.streak % 7; for (let i = 0; i < 7; i++) h += '<i class="' + (i < n ? 'on' : '') + (i === 6 ? ' crate' : '') + '"></i>'; dots.innerHTML = h + '<small>' + (c.streak ? c.streak + '-day streak' : 'Win on back-to-back days for a streak') + ' · day 7 gives an elite crate</small>'; }
+  if (hc) { hc.textContent = c.won ? '✓ Daily' : c.mod.ic + ' Daily'; hc.classList.toggle('done', c.won); }
+}
 function startWeekly() { weeklyNext = true; startLevel(weeklyInfo().level, true); }
 // ---- the main menu's "Today" card
 function renderMeta() {
@@ -3390,6 +3448,7 @@ function getModeMap(def) {
   return MODE_MAPS[def.key];
 }
 function startMode(key) {
+  DCH = null;
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   STORYK = 1;
   if (!MODES[key]) return;
@@ -4347,6 +4406,7 @@ function die(e, killer) {
   if (online && onlineMode === 'surv' && e === player) e.respawn = 1e9;   // survival: back when the squad clears the wave
   if (e === player) { player.killedBy = killer && killer !== e ? {name: killer.name, wi: killer.wi, color: killer.color} : null; player.killerRef = killer && killer !== e ? killer : null; }
   dropOnDeath(e);
+  if (weeklyMod('vamp') && killer && killer !== e && !killer.dead) { killer.hp = killer.maxhp || 100; if (killer === player) addFloatText(player.x + player.w / 2, player.y - 20, '+HP', '#ff5b7a'); }
   if (online) {
     const hd = e.lastHead && killer && killer !== e ? 1 : undefined;
     const kn = e.knifedT != null && time - e.knifedT < .15 ? 1 : undefined;
@@ -8806,6 +8866,7 @@ function syncStoryHub() {   // progress tiles and the next few levels on the Sto
 function continueStory() { startStory(unlocked); }
 
 function startLevel(i, skipCut, retry) {
+  DCH = null;
   CORPSES.length = 0; MARKS.length = 0; markMatch();
   KILL_LIMIT = 15; TEAM_LIMIT = 25; CTF_LIMIT = 3;
   WEEKLY = weeklyNext ? weeklyInfo() : retry ? WEEKLY : null; weeklyNext = false;
