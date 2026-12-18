@@ -6479,8 +6479,9 @@ function drawHud() {
     feedY = py + ph + 18 * u;
   } else if (!storyMode) {   // all vs all and Gun Game: match timer and the goal
     const lead = ents.filter(e => !e.obj).reduce((m, e) => Math.max(m, e.kills | 0), 0);
-    const goal = online && onlineMode === 'gg' ? 'Gun ' + ((player.gg | 0) + 1) + '/' + GG_LADDER.length : 'First to ' + KILL_LIMIT + ' · best ' + lead;
-    const pw = Math.min(W * .4, 230 * u), px = W / 2 - pw / 2, py = HUDR.top, ph = 26 * u;
+    const tw = !online && !storyMode ? (DCH ? DCH.mod : QBT) : null;   // show the active twist so players remember it
+    const goal = online && onlineMode === 'gg' ? 'Gun ' + ((player.gg | 0) + 1) + '/' + GG_LADDER.length : 'First to ' + KILL_LIMIT + (tw ? ' · ' + tw.ic + ' ' + tw.name : ' · best ' + lead);
+    const pw = Math.min(W * .56, Math.max(230 * u, (74 + goal.length * 6.4) * u)), px = W / 2 - pw / 2, py = HUDR.top, ph = 26 * u;   // widen for a twist name
     glass(px, py, pw, ph, ph / 2);
     iconClock(px + 17 * u, py + ph / 2, 12 * u, '#ffffff'); hudText(fmtTime(roundT), px + 28 * u, py + 17.5 * u, 13 * u, '#ffffff', 'left', 800);
     hudText(goal, px + pw - 12 * u, py + 17.5 * u, 11.5 * u, '#ffd9a0', 'right', 700);

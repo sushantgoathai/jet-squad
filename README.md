@@ -522,3 +522,4 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - Settings → Controls: **Left-handed** toggle mirrors the touch layout (move stick on the right, aim/fire on the left, buttons flipped). The mini scoreboard and minimap move to the right so they don't sit under the buttons. Saved with your settings.
 - Twists renamed to avoid clashing with medal names: Close quarters → Shotgun brawl, Headhunter → Headshot rush.
 - Quick battle opponents get names from a pool of 20 each match (colours unchanged), so matches don't always show the same five. Fixed the spelling "ekalivya" → "eklavya".
+- In-match timer chip shows the active twist (e.g. "First to 10 · 💥 Glass cannon") in the Daily challenge and twisted quick battles, and widens to fit it.
