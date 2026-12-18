@@ -870,6 +870,7 @@ body.touch:not(.standalone) #installTip{display:block}
           <label class="sl" for="setSDead"><span>Dead zone</span><input type="range" id="setSDead" min="5" max="35" step="5"><b id="setSDeadV"></b></label>
           <label class="sl" for="setCtrl"><span>Touch button size</span><input type="range" id="setCtrl" min="70" max="140" step="5"><b id="setCtrlV"></b></label>
           <label class="tg" for="setVib"><input type="checkbox" id="setVib"><span>Vibration</span></label>
+          <label class="tg" for="setLefty"><input type="checkbox" id="setLefty"><span>Left-handed (move stick on the right)</span></label>
         </div></section>
         <section class="setGrp gSound"><h3>Sound</h3><div class="setgrid">
           <label class="sl" for="setVm"><span>Master volume</span><input type="range" id="setVm" min="0" max="100" step="5"><b id="setVmV"></b></label>
@@ -967,7 +968,7 @@ async function keepAwake() {
 }
 try { document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') keepAwake(); }); } catch (e) {}
 // ---------- Player settings (saved on this device) ----------
-const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, char: 'real', sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium', chat: true, qbBots: 4, qbKills: 15, qbTw: 'none'};
+const SET_DEFAULT = {hud: 1, alpha: 1, ctrl: 1, mini: true, dmg: true, aim: true, shake: true, vib: true, layout: {}, vm: 1, vmu: .6, vs: 1, low: false, lowAsked: false, doodle: true, char: 'real', sAim: 1, sFire: .6, sStick: 1, sDead: .15, sPre: 'classic', sdiff: 'normal', gfx: 'medium', chat: true, qbBots: 4, qbKills: 15, qbTw: 'none', lefty: false};
 let SET = JSON.parse(JSON.stringify(SET_DEFAULT));
 try { const raw = JSON.parse(localStorage.getItem('js_settings') || 'null'); if (raw && typeof raw === 'object') for (const k in SET_DEFAULT) if (k in raw && typeof raw[k] === typeof SET_DEFAULT[k]) SET[k] = raw[k]; } catch (e) {}
 SET.sAim = clamp(+SET.sAim || 1, .3, 1); SET.sFire = clamp(+SET.sFire || .6, .4, .95); SET.sStick = clamp(+SET.sStick || 1, .7, 1.4); SET.sDead = clamp(+SET.sDead || .15, .05, .35);
@@ -1298,7 +1299,7 @@ if (document.addEventListener) document.addEventListener('click', e => {
 
 // ---------- Settings screen ----------
 let settingsFrom = 'main';
-const SET_IN = [['setHud', 'hud', 100, '%', .7, 1.4], ['setAlpha', 'alpha', 100, '%', .3, 1], ['setCtrl', 'ctrl', 100, '%', .7, 1.4], ['setVm', 'vm', 100, '%', 0, 1], ['setVmu', 'vmu', 100, '%', 0, 1], ['setVs', 'vs', 100, '%', 0, 1], ['setSAim', 'sAim', 100, '%', .3, 1], ['setSFire', 'sFire', 100, '%', .4, .95], ['setSStick', 'sStick', 100, '%', .7, 1.4], ['setSDead', 'sDead', 100, '%', .05, .35]], SET_CB = [['setDoodle', 'doodle'], ['setLow', 'low'], ['setMini', 'mini'], ['setDmg', 'dmg'], ['setAim', 'aim'], ['setShake', 'shake'], ['setVib', 'vib'], ['setChat', 'chat']];
+const SET_IN = [['setHud', 'hud', 100, '%', .7, 1.4], ['setAlpha', 'alpha', 100, '%', .3, 1], ['setCtrl', 'ctrl', 100, '%', .7, 1.4], ['setVm', 'vm', 100, '%', 0, 1], ['setVmu', 'vmu', 100, '%', 0, 1], ['setVs', 'vs', 100, '%', 0, 1], ['setSAim', 'sAim', 100, '%', .3, 1], ['setSFire', 'sFire', 100, '%', .4, .95], ['setSStick', 'sStick', 100, '%', .7, 1.4], ['setSDead', 'sDead', 100, '%', .05, .35]], SET_CB = [['setDoodle', 'doodle'], ['setLow', 'low'], ['setMini', 'mini'], ['setDmg', 'dmg'], ['setAim', 'aim'], ['setShake', 'shake'], ['setVib', 'vib'], ['setChat', 'chat'], ['setLefty', 'lefty']];
 function setChar(q) { SET.char = q === 'cartoon' ? 'cartoon' : 'real'; saveSettings(); syncSettingsUI(); sfx('click'); for (const k in _lookPics) delete _lookPics[k]; }
 function setGfx(q) {
   if (!['low', 'medium', 'high'].includes(q)) return;
@@ -4700,6 +4701,7 @@ function layout() {
     pause: {x: right - 96 * u, y: top + 28 * u, r: 18 * u},
     full: {x: right - 140 * u, y: top + 28 * u, r: 18 * u}
   };
+  if (SET.lefty) for (const k in o) if (o[k] && o[k].x !== undefined) o[k].x = W - o[k].x;   // left-handed: mirror the whole layout
   for (const k in SET.layout) if (o[k] && SET.layout[k]) {
     const r = o[k].r || sr, q = SET.layout[k];
     o[k].x = clamp(q.fx * W, r + inset.l, W - inset.r - r); o[k].y = clamp(q.fy * H, r + inset.t, H - inset.b - r);
@@ -4745,7 +4747,7 @@ cv.addEventListener('touchstart', e => {
     if (hitBtn(lay.melee, x, y)) { doMelee(player); continue; }
     if (hitBtn(lay.jump, x, y)) { jumpQ = true; CROUCH_TOG = false; buzz(6); continue; }
     if (hitBtn(lay.crouch, x, y)) { CROUCH_TOG = !CROUCH_TOG; buzz(6); continue; }
-    if (x < W / 2) { if (!tL) tL = {id: t.identifier, sx: x, sy: y, x, y, sr: lay.sr}; }
+    if ((x < W / 2) !== !!SET.lefty) { if (!tL) tL = {id: t.identifier, sx: x, sy: y, x, y, sr: lay.sr}; }
     else if (!tR) tR = {id: t.identifier, sx: x, sy: y, x, y, sr: lay.sr};
   }
   updTouch();
@@ -6102,6 +6104,7 @@ function circleBtn(b, label, alpha) {
 
 function drawMinimap(x, y, u, maxW) {
   const mw = Math.min(W * .4, (maxW || 230) * u), mh = Math.max(24 * u, mw * WORLD_H / WORLD_W), sx = mw / WORLD_W, sy = mh / WORLD_H;
+  if (SET.lefty && isTouch) x = W - inset.r - 10 * u - mw;   // left-handed: the buttons moved left, so the map moves right
   glass(x - 4, y - 4, mw + 8, mh + 8, 8 * u);
   ctx.fillStyle = 'rgba(255,255,255,.5)';
   if (TERR) { const curMap = SPECIAL ? MODE_MAPS[SPECIAL.key] : storyMode ? STORY[currentLevel] && STORY[currentLevel]._map : ARENA_MAP; const im = curMap && terrainMinimap(curMap, mw, mh); if (im) ctx.drawImage(im, x, y, mw, mh); }
@@ -6440,14 +6443,14 @@ function drawHud() {
   const sb = ents.slice().sort((a, b) => b.kills - a.kills);
   const rows = storyMode ? [] : isTouch ? sb.slice(0, 4) : sb;
   if (!storyMode && isTouch && sb.length > 4 && !rows.includes(player)) rows[3] = player;
-  const rh = Math.round(17 * u), sy = below, sw = 150 * u; HUDR.sb = null;
+  const rh = Math.round(17 * u), sy = below, sw = 150 * u, xS = SET.lefty && isTouch ? W - inset.r - 10 * u - sw : xL; HUDR.sb = null;
   if (rows.length) {
-    glass(xL, sy, sw, 8 * u + rows.length * rh, 10 * u); HUDR.sb = {x: xL, y: sy, w: sw, h: 8 * u + rows.length * rh};
+    glass(xS, sy, sw, 8 * u + rows.length * rh, 10 * u); HUDR.sb = {x: xS, y: sy, w: sw, h: 8 * u + rows.length * rh};
     rows.forEach((e, i) => {
       const yy = sy + 4 * u + (i + 1) * rh - 4 * u;
-      ctx.fillStyle = e.color; ctx.fillRect(xL + 8 * u, yy - 9 * u, 3 * u, 11 * u);
-      hudText(e.name + (e === player && e.name !== 'You' ? ' (you)' : ''), xL + 16 * u, yy, 13 * u, e === player ? '#ffd23f' : '#e7ecf7', 'left', e === player ? 700 : 600);
-      hudText(e.kills, xL + sw - 8 * u, yy, 14 * u * (e === player ? 1 + .3 * HUDT.kpop : 1), e === player && HUDT.kpop > 0 ? '#ffd23f' : '#fff', 'right');
+      ctx.fillStyle = e.color; ctx.fillRect(xS + 8 * u, yy - 9 * u, 3 * u, 11 * u);
+      hudText(e.name + (e === player && e.name !== 'You' ? ' (you)' : ''), xS + 16 * u, yy, 13 * u, e === player ? '#ffd23f' : '#e7ecf7', 'left', e === player ? 700 : 600);
+      hudText(e.kills, xS + sw - 8 * u, yy, 14 * u * (e === player ? 1 + .3 * HUDT.kpop : 1), e === player && HUDT.kpop > 0 ? '#ffd23f' : '#fff', 'right');
     });
     below = sy + 8 * u + rows.length * rh + 6 * u;
   }
