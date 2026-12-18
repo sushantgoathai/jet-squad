@@ -2679,7 +2679,8 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 function gunUnlocked(wi) { return !!(PROG.guns && PROG.guns[wi]); }
 function gunCount() { return WEAPONS.filter((w, i) => gunUnlocked(i)).length; }
 function canPickGun(wi) { return gunUnlocked(wi) || (online && onlineMode === 'gg'); }
-function gName(w) { return w && w.name ? w.name[0].toUpperCase() + w.name.slice(1) : ''; }   // display name (internal names like 'chakra' stay lowercase)
+const GNAME_FIX = {brahamstra: 'Brahmastra'};   // internal ids stay as they are (saves use them); only the shown name changes
+function gName(w) { return w && w.name ? GNAME_FIX[w.name] || w.name[0].toUpperCase() + w.name.slice(1) : ''; }   // display name (internal names like 'chakra' stay lowercase)
 function gunRar(wi) { const t = GUN_TIER[WEAPONS[wi].name] || 2; return t <= 2 ? 0 : t === 3 ? 1 : t === 4 ? 2 : 3; }
 const CRATES = {
   s: {name: 'Supply Crate', items: 3, coins: [40, 90], parts: [3, 6], w: {gun: 12, parts: 58, coins: 25, look: 5}, rar: [55, 30, 12, 3], price: 300},
@@ -3797,7 +3798,7 @@ function gunUnder() {
 function pickFx(p) { const cx = p.x + p.w / 2, cy = p.y + p.h / 2; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addPart(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6, Math.cos(a) * 120, Math.sin(a) * 120 - 30, .32, '#ffe08a', 2.2, 0, 'glow'); } }   // a ring of sparks when you grab a gun
 function pickUpGun(g) {
   g = g || gunUnder(); if (!g || !player || player.dead) return false;
-  if (!canPickGun(g.wi)) { if (time - (pickUpGun.warn || -9) > 1.2) { pickUpGun.warn = time; showToast('LOCKED · ' + WEAPONS[g.wi].name.toUpperCase(), 1.8, 'Find this gun in a crate to use it'); sfx('empty'); } return false; }
+  if (!canPickGun(g.wi)) { if (time - (pickUpGun.warn || -9) > 1.2) { pickUpGun.warn = time; showToast('LOCKED · ' + gName(WEAPONS[g.wi]).toUpperCase(), 1.8, 'Find this gun in a crate to use it'); sfx('empty'); } return false; }
   if (online && g.net) { g.pending = true; send({t: 'p', id: g.nid}); setTimeout(() => { g.pending = false; }, 1500); return true; }
   equipGun(g.wi, g.ammo); g.dead = true; guns = guns.filter(q => !q.dead);
   if (g.air && !online) stat('air');
@@ -3808,7 +3809,7 @@ function equipGun(wi, ammo) {
   const p = player;
   if (!p.loadout) p.loadout = online ? [0, 1, 2] : [0, 1, 2];
   if (p.loadout.includes(wi)) {
-    if (DUAL_OK.has(wi) && !isDual(p, wi)) { p.dual = p.dual || {}; p.dual[wi] = 1; scopeOn = false; showToast('DUAL ' + WEAPONS[wi].name.toUpperCase() + '!', 2, 'Two guns: double the fire rate and magazine'); }
+    if (DUAL_OK.has(wi) && !isDual(p, wi)) { p.dual = p.dual || {}; p.dual[wi] = 1; scopeOn = false; showToast('DUAL ' + gName(WEAPONS[wi]).toUpperCase() + '!', 2, 'Two guns: double the fire rate and magazine'); }
     p.ammo[wi] = Math.max(p.ammo[wi] | 0, magOf(p, wi)); switchWeapon(p, wi); sfx('weapon'); return;
   }
   else {
@@ -3820,14 +3821,14 @@ function equipGun(wi, ammo) {
     p.loadout[slot] = wi; p.ammo[wi] = ammo == null ? magOf(p, wi) : ammo; p.wi = wi; p.reload = 0; p.cool = .2;
     if (!online) { p.res = p.res || {}; p.res[wi] = resOf(p, wi); }
   }
-  showToast('PICKED UP ' + WEAPONS[wi].name.toUpperCase(), 1.8, WEAPONS[wi].desc || '');
+  showToast('PICKED UP ' + gName(WEAPONS[wi]).toUpperCase(), 1.8, WEAPONS[wi].desc || '');
   sfx('weapon'); buzz(12); pickFx(p);
 }
 // a gun the server dropped (a fallen player's gun, or an airdrop on a parachute)
 function netDrop(d) {
   if (!d || !WEAPONS[d.wi] || guns.some(q => q.net && q.nid === d.id)) return;
   const g = dropGun(+d.x, +d.y, d.wi, null, {net: true, nid: d.id, air: !!d.air, vx: 0, vy: d.air ? 0 : -150, age: (+d.age || 0) / 1000});
-  if (g && d.air && !d.age) showToast('AIRDROP: ' + WEAPONS[d.wi].name.toUpperCase(), 2.2, 'A parachute is coming down');
+  if (g && d.air && !d.age) showToast('AIRDROP: ' + gName(WEAPONS[d.wi]).toUpperCase(), 2.2, 'A parachute is coming down');
 }
 function drawGuns() {
   for (const g of guns) {
@@ -3847,7 +3848,7 @@ function drawGunPrompt() {
   const g = gunUnder();
   if (g && state === 'play') {
     ctx.font = '700 12px Rajdhani, system-ui'; ctx.textAlign = 'center';
-    const t = (isTouch ? '' : '[E] ') + 'PICK UP ' + WEAPONS[g.wi].name.toUpperCase(), tw = ctx.measureText(t).width + 14;
+    const t = (isTouch ? '' : '[E] ') + 'PICK UP ' + gName(WEAPONS[g.wi]).toUpperCase(), tw = ctx.measureText(t).width + 14;
     ctx.fillStyle = 'rgba(9,13,26,.75)'; rrPath(g.x - tw / 2, g.y - 44, tw, 18, 9); ctx.fill();
     ctx.fillStyle = '#ffd23f'; ctx.fillText(t, g.x, g.y - 31);
   }
@@ -8306,7 +8307,7 @@ function updateWaves(dt) {
 // ---- weapon drops: a random gun at the start of every level, plus airdrops during the level ----
 function giveWeapon(wi) {
   player.loadout[1] = wi; player.wi = wi; player.ammo[wi] = magOf(player, wi); player.reload = 0; player.cool = .2;
-  showToast('WEAPON DROP: ' + WEAPONS[wi].name.toUpperCase(), 3.2, WEAPONS[wi].desc);
+  showToast('WEAPON DROP: ' + gName(WEAPONS[wi]).toUpperCase(), 3.2, WEAPONS[wi].desc);
   buzz(20); sfx('weapon');
 }
 function spawnAirdrop() {
@@ -8934,7 +8935,7 @@ function startLevel(i, skipCut, retry) {
   showDialogBox([missionBrief(i, L, map)].concat(retry ? [] : L.intro), () => {
     state = 'play'; startCountdown();
     const w = WEAPONS[player.wi];
-    showToast('YOUR GUN: ' + w.name.toUpperCase(), 3.2, w.desc);
+    showToast('YOUR GUN: ' + gName(w).toUpperCase(), 3.2, w.desc);
   });
 }
 function startStory(level) {
