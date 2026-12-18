@@ -523,6 +523,18 @@ body.touch:not(.standalone) #installTip{display:block}
 .qChip{pointer-events:auto;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,26,.72);color:#f3f5fb;font:700 12px/1 var(--f-display,system-ui);letter-spacing:.04em;padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .qChip:hover,.qChip:focus-visible{border-color:#ffb347;color:#ffd166;outline:none}
 @media (max-height:480px){.qChip{padding:6px 6px;font-size:11px}.hCard small{font-size:10px}.hInfo{gap:5px}#homeWeekly,#homeStars{display:none}.hCard{padding:5px 10px}.hBars{margin:2px 0 0}}
+/* season track */
+.hSeason{display:flex;align-items:center;gap:5px;position:relative;appearance:none;border:1px solid rgba(255,179,71,.45);background:linear-gradient(100deg,rgba(255,179,71,.2),rgba(122,46,143,.2));color:#ffd166;border-radius:999px;padding:6px 12px;font:800 13px/1 var(--f-display,system-ui);cursor:pointer}
+.hSeason i{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #0e1424}.hSeason i[hidden]{display:none}
+.sTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:linear-gradient(100deg,rgba(255,179,71,.16),rgba(122,46,143,.12));border:1px solid rgba(255,179,71,.35)}
+.sTop>div{display:flex;flex-direction:column}.sTop b{font-family:var(--f-display);font-size:18px}.sTop span{font-size:12px;color:var(--muted)}.sTop .pBar{height:9px}
+.sTrack{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px}
+.sTier{scroll-snap-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:14px;background:var(--glass);border:1px solid rgba(255,255,255,.08);text-align:center;opacity:.6}
+.sTier i{font-style:normal;font-size:26px}.sTier b{font-size:13px}.sNum{position:absolute;top:6px;left:8px;font:800 11px var(--f-display,system-ui);color:var(--muted)}.sSt{font-size:11.5px;color:var(--muted)}
+.sTier.ready{opacity:1;border-color:#ffb347;background:linear-gradient(180deg,rgba(255,179,71,.22),rgba(255,179,71,.04))}.sTier.next{opacity:1;border-color:rgba(255,255,255,.3)}.sTier.got{opacity:.85}.sTier.got i{filter:grayscale(.6)}
+.sTier.elite{box-shadow:inset 0 3px 0 #9d7bff}.sTier.big{box-shadow:inset 0 3px 0 #ffc53d}.sTier .btn{min-height:30px;padding:4px 12px}
+#seasonBody{display:flex;flex-direction:column;gap:10px}
+@media (max-height:480px){.sTrack{grid-auto-columns:116px}.sTier{padding:7px 6px}.sTier i{font-size:20px}.hSeason{padding:5px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -557,7 +569,7 @@ body.touch:not(.standalone) #installTip{display:block}
         <div class="hTop">
           <button class="hPlayer" data-act="openProfile" aria-label="Your profile"><canvas id="homeHead" width="96" height="96"></canvas><span class="hWho"><b id="homeName">Pilot</b><span class="hLv"><span id="homeLv">LV 1</span><span class="xpbar"><i id="homeXp"></i></span></span></span></button>
           <div class="hBrand">Jet<span>Squad</span></div>
-          <div class="hRight"><span class="hCoins" title="Coins">🪙 <b id="coinChip">0</b></span><button class="iconBtn" data-act="openSettings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+          <div class="hRight"><button class="hSeason" data-act="openSeason" aria-label="Season track"><b>🎟</b><span id="homeSeason">Tier 0</span><i id="homeSeasonDot" hidden></i></button><span class="hCoins" title="Coins">🪙 <b id="coinChip">0</b></span><button class="iconBtn" data-act="openSettings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
         </div>
         <nav class="hLeft" aria-label="Your soldier">
           <button class="tile" data-act="openShop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13a7 7 0 0 1 14 0v1H5z"/><path d="M4 14h16"/><circle cx="12" cy="17" r="3.2"/><path d="M8.5 21h7"/></svg><span>Character</span></button>
@@ -735,6 +747,11 @@ body.touch:not(.standalone) #installTip{display:block}
       <div class="mrow shopTabs" id="armTabs"><button class="btn ghost" data-act="armTab:guns">🔫 Guns</button><button class="btn ghost" data-act="armTab:gear">🛡️ Gear</button><button class="btn ghost" data-act="armTab:parts">⚙ Parts</button></div>
       <div id="armGrid"></div>
       <div class="mrow"><button class="btn ghost" data-act="leaveMatch">◀ Back</button><button class="btn ghost" data-act="openStore:crates">📦 Get parts from crates</button></div>
+    </div>
+    <div id="season" style="display:none">
+      <div class="lvHead"><div><div class="eyebrow">Free season track · earned by playing</div><h2 id="seasonName">Season</h2></div><div class="prog" id="seasonTierTop">Tier 0</div></div>
+      <div id="seasonBody"></div>
+      <div class="mrow"><button class="btn ghost" data-act="goHome">◀ Home</button><button class="btn" data-act="seasonClaimAll" id="seasonAllBtn">Claim all</button></div>
     </div>
     <div id="store" style="display:none">
       <div class="lvHead"><div><div class="eyebrow">Crates, Gold and Jet Squad Plus</div><h2>Store</h2></div><div class="prog">🪙 <b id="storeCoins">0</b> coins</div></div>
@@ -1002,7 +1019,7 @@ function startGame(diff) {
 window.startGame = startGame;
 
 // Screens laid out like an app: a fixed header, a body that scrolls inside itself (grids of 3-4 rows), a fixed footer
-const SEC_IDS = ['shop', 'loadout', 'armory', 'store', 'maps', 'profile', 'medals', 'settings', 'modes', 'levels', 'storyHub', 'mpHub', 'weeklyHub', 'battle', 'lobby'];
+const SEC_IDS = ['shop', 'loadout', 'armory', 'store', 'season', 'maps', 'profile', 'medals', 'settings', 'modes', 'levels', 'storyHub', 'mpHub', 'weeklyHub', 'battle', 'lobby'];
 function syncSecMode() {
   const pn = document.getElementById('panel'); if (!pn || !pn.classList) return;
   let on = null;
@@ -1036,9 +1053,10 @@ function showMenu(kind, text) {
   document.getElementById('armory').style.display = kind === 'armory' ? 'block' : 'none';
   document.getElementById('lobby').style.display = kind === 'lobby' ? 'block' : 'none';
   document.getElementById('loadout').style.display = kind === 'loadout' ? 'block' : 'none';
-  for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver', 'store']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
+  for (const id of ['medals', 'login', 'profile', 'maps', 'battle', 'storyHub', 'mpHub', 'weeklyHub', 'offOver', 'store', 'season']) { const el = document.getElementById(id); if (el) el.style.display = kind === id ? 'block' : 'none'; }
   if (kind === 'main') { try { renderMeta(); const got = checkLogin(); if (got && PROG.login.total > 1) { showLoginCal(got); return; } if (got) celebrate('DAILY REWARD · DAY 1', '+' + got.coins + ' coins. Come back tomorrow for day 2'); } catch (e) {} }
   const cc = document.getElementById('coinChip'); if (cc) cc.textContent = PROG.coins.toLocaleString('en-IN');
+  if (kind === 'main') syncSeasonChip();
   if (kind === 'main') { if (CLOUD.pending) { const d = CLOUD.pending; CLOUD.pending = null; cloudApply(d); } syncHome(); syncStoreBadge(); maybeNews(); }
   if (kind === 'storyHub') syncStoryHub();
   if (kind === 'mpHub') syncQB();
@@ -1162,6 +1180,7 @@ const ACTIONS = { installApp: () => installApp(), setSensi,continueStory: () => 
   openSettings: () => openSettings(), goFS: () => enterFS(), resultsContinue: () => resultsContinue(), openModes: () => openModes(), openMedals: () => openMedals(), startWeekly: () => startWeekly(), closeLogin: () => showMenu('main', ''), openLoadout: () => openLoadout(), loPick: a => loPick(a), openLobby: () => openLobby(), lobTab: t => { lobShow(t); lobRefresh(); }, quickJoin: m => quickJoin(m), joinRoom: a => joinRoom(a), createRoom: () => createRoom(), openArmory: () => openArmory(), armUp: k => armUp(k), startMode: k => startMode(k), resultsReplay: () => resultsReplay(), openShop: () => openShop(),
   shopTab: t => { shopTab = t; buildShop(); }, setChar: q => setChar(q), qb: a => { const [k, v] = String(a).split('|'); setQB(k, v); }, openBattle: () => { showMenu('battle', ''); sfx('click'); }, quickMatch: () => { try { localStorage.setItem('js_name', (nameEl.value.trim() || 'Pilot').slice(0, 14)); } catch (e) {} lobRefresh && lobRefresh(); setTimeout(() => quickJoin('ffa'), 350); }, privateRoom: () => { openLobby(); const pv = document.getElementById('privIn'); if (pv) pv.checked = true; if (roomEl) { roomEl.value = randCode(5).toLowerCase(); roomEl.focus && roomEl.focus(); } }, openStoryHub: () => showMenu('storyHub', ''), openMpHub: () => showMenu('mpHub', ''), openWeeklyHub: () => showMenu('weeklyHub', ''), goHome: () => leaveMatch(), openProfile: () => openProfile(), openMaps: t => openMaps(t), pickMap: id => pickMap(id), mapsBack: () => mapsBack(), setSDiff: d => setSDiff(d), shopBuy: id => shopBuy(id), shopEquip: id => shopEquip(id), shopTry: id => shopTryOn(id), setGfx: q => setGfx(q), shopRandom: () => shopRandom(), shopTurn: d => { shopDir = +d; sfx('click'); }, exportSave: () => exportSave(), importSave: () => importSave(), closeSettings: () => closeSettings(), resetSettings: () => resetSettings(), editLayout: () => startLayoutEdit()};
 Object.assign(ACTIONS, {
+  openSeason: () => openSeason(), seasonClaim: i => seasonClaim(+i), seasonClaimAll: () => seasonClaimAll(),
   armTab: t => { if (/^(guns|gear|parts)$/.test(t)) { armTab = t; buildArmory(); sfx('click'); } },
   loginGuest: () => loginGuest(), loginGoogle: () => loginSocial('google'), loginFacebook: () => loginSocial('facebook'), openLogin: () => openLogin(),
   closeNews: () => closeNews(),
@@ -2183,6 +2202,7 @@ function loadProg(raw) {
     if (raw.crates && typeof raw.crates === 'object') for (const k of ['s', 'e', 'l']) p.crates[k] = clamp(raw.crates[k] | 0, 0, 999);
     if (raw.crateMeta && typeof raw.crateMeta === 'object') p.crateMeta = {pity: clamp(raw.crateMeta.pity | 0, 0, 99), day: /^\d{4}-\d{2}-\d{2}$/.test(raw.crateMeta.day) ? raw.crateMeta.day : '', wins: clamp(raw.crateMeta.wins | 0, 0, 99), free: /^\d{4}-\d{2}-\d{2}$/.test(raw.crateMeta.free) ? raw.crateMeta.free : '', opened: clamp(raw.crateMeta.opened | 0, 0, 1e6)};
     if (raw.beta && typeof raw.beta === 'object') for (const k of BETA_FEATURES.map(f => f[0])) if (raw.beta[k]) p.beta[k] = 1;
+    if (raw.season && typeof raw.season === 'object' && raw.season.id === SEASON.id) { p.season = {id: SEASON.id, xp: clamp(+raw.season.xp || 0, 0, 1e7) | 0, got: {}}; if (raw.season.got && typeof raw.season.got === 'object') for (const k in raw.season.got) { const i = +k; if (i >= 0 && i < SEASON.tiers && raw.season.got[k]) p.season.got[i] = 1; } }
     p.plus = 0;   // Jet Squad Plus can only be turned on by a real payment, which is not live yet
   }
   return p;
@@ -2277,7 +2297,45 @@ function celebrate(title, sub) {
   if (el && el.classList && state !== 'play') { el.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : ''); el.classList.add('on'); celebrate.on = true; clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.remove('on'), 3200); }
   sfx('streak');
 }
+// ---------- Season track: 30 free tiers filled by XP from playing (no paid tier; crates are never sold for money) ----------
+const SEASON = {id: 's1', name: 'Season 1 · Festival of Lights', tiers: 30, per: 300};
+function seasonReward(i) {
+  if (i === SEASON.tiers - 1) return {crate: 'l', label: 'Legendary crate', ic: '🏆'};
+  if ((i + 1) % 5 === 0) return {crate: 'e', label: 'Elite crate', ic: '💎'};
+  if (i % 2 === 0) return {coins: 80 + i * 10, label: (80 + i * 10) + ' coins', ic: '🪙'};
+  return {crate: 's', label: 'Supply crate', ic: '📦'};
+}
+function seasonState() { if (!PROG.season || PROG.season.id !== SEASON.id) PROG.season = {id: SEASON.id, xp: 0, got: {}}; return PROG.season; }
+function seasonTier() { return Math.min(SEASON.tiers, Math.floor(seasonState().xp / SEASON.per)); }
+function seasonClaimable() { const S = seasonState(), t = seasonTier(); let n = 0; for (let i = 0; i < t; i++) if (!S.got[i]) n++; return n; }
+function seasonClaim(i, quiet) {
+  const S = seasonState(); i = i | 0; if (i < 0 || i >= seasonTier() || S.got[i]) return false;
+  const r = seasonReward(i); S.got[i] = 1;
+  if (r.coins) addCoins(r.coins); else PROG.crates[r.crate] = (PROG.crates[r.crate] | 0) + 1;
+  saveProg(); syncStoreBadge(); if (!quiet) { sfx('pickup'); celebrate('TIER ' + (i + 1) + ' REWARD', r.label); buildSeason(); }
+  return true;
+}
+function seasonClaimAll() { let n = 0; for (let i = 0; i < seasonTier(); i++) if (seasonClaim(i, true)) n++; if (n) { sfx('pickup'); celebrate('SEASON REWARDS', n + (n === 1 ? ' reward' : ' rewards') + ' claimed'); } buildSeason(); }
+function openSeason() { buildSeason(); showMenu('season', ''); setTimeout(() => { try { const t = document.querySelector('#seasonBody .sTier.next, #seasonBody .sTier.ready'); if (t) t.scrollIntoView({block: 'nearest', inline: 'center'}); } catch (e) {} }, 50); }
+function buildSeason() {
+  const body = document.getElementById('seasonBody'); if (!body) return;
+  const S = seasonState(), t = seasonTier(), into = S.xp - t * SEASON.per, pct = t >= SEASON.tiers ? 100 : Math.round(100 * into / SEASON.per), can = seasonClaimable();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('seasonName', SEASON.name); set('seasonTierTop', 'Tier ' + t + ' / ' + SEASON.tiers);
+  const ab = document.getElementById('seasonAllBtn'); if (ab) { ab.disabled = !can; ab.textContent = can ? 'Claim all (' + can + ')' : 'Claim all'; }
+  let track = '';
+  for (let i = 0; i < SEASON.tiers; i++) {
+    const r = seasonReward(i), got = !!S.got[i], ready = i < t && !got, next = i === t;
+    track += '<div class="sTier' + (got ? ' got' : ready ? ' ready' : next ? ' next' : '') + (r.crate === 'l' ? ' big' : r.crate === 'e' ? ' elite' : '') + '"><span class="sNum">' + (i + 1) + '</span><i>' + r.ic + '</i><b>' + esc(r.label) + '</b>' +
+      (got ? '<span class="sSt">✓ Claimed</span>' : ready ? '<button class="btn" data-act="seasonClaim:' + i + '">Claim</button>' : next ? '<span class="sSt">' + into + ' / ' + SEASON.per + ' XP</span>' : '<span class="sSt">🔒 Tier ' + (i + 1) + '</span>') + '</div>';
+  }
+  body.innerHTML = '<div class="sTop"><div><b>Tier ' + t + '</b><span>' + (t >= SEASON.tiers ? 'Season complete!' : (SEASON.per - into) + ' XP to tier ' + (t + 1)) + '</span></div><i class="pBar"><s style="width:' + pct + '%"></s></i><div><b>' + can + '</b><span>ready to claim</span></div></div>' +
+    '<div class="sTrack">' + track + '</div>' +
+    '<div class="earnRow"><div><i>⚔️</i><b>Every match</b><span>Kills, wins and headshots give XP</span></div><div><i>📖</i><b>Story levels</b><span>Clearing a level gives a big XP boost</span></div><div><i>🎯</i><b>Daily missions</b><span>Each finished mission gives XP</span></div><div><i>🎁</i><b>All free</b><span>No paid tier. Crates are never sold for money</span></div></div>';
+}
+function syncSeasonChip() { try { const el = document.getElementById('homeSeason'); if (el) el.textContent = 'Tier ' + seasonTier(); const d = document.getElementById('homeSeasonDot'); if (d) d.hidden = !seasonClaimable(); } catch (e) {} }
 function gainXp(n) {
+  try { const S = seasonState(); S.xp = Math.min(1e7, (S.xp | 0) + Math.max(0, n | 0)); } catch (e) {}
   const before = lvlOf(PROG.xp).l; PROG.xp = Math.min(1e8, (PROG.xp | 0) + Math.max(0, n | 0)); const after = lvlOf(PROG.xp).l;
   for (let l = before + 1; l <= after; l++) {
     const id = LVL_REWARDS[l], it = id && shopItem(id); let sub = 'Keep going for new rewards';

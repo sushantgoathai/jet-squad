@@ -483,3 +483,8 @@ Known limits: unlocked guns, coins and crates are kept on the device, so a modif
 - **Riot Shield pickup (offline):** a blue shield pickup in offline arenas. You hold a see-through shield in front of you that stops bullets coming at your front (not from behind, and not explosions) until it has absorbed 150 damage or 20 seconds pass. Bots can grab it too.
 - **20 arenas (7 new):** Coastal Cliffs (sea and palms), Sky Fortress (floating islands), Harbor Docks (containers and cranes), Ember Mines (glowing crystals in red rock), Obsidian Temple (purple stone and shrines), Void Rift (dark energy) and Jungle Outpost (base in the trees). All work offline and online (server map list and Capture the Flag spots added).
 - **Shadows and gun edges:** every soldier casts a soft shadow on the ground that shrinks and fades as they fly higher (off in Low graphics; the ground is looked up on the terrain grid ~10× a second to stay cheap). In realistic style, guns get a thin, soft edge instead of the bold cartoon outline.
+
+## Season track (18 Dec)
+
+- **Season 1 · Festival of Lights:** a free 30-tier track. Every bit of XP you earn (matches, story levels, daily missions) also fills the season bar, 300 XP per tier. Each tier has a reward: coins on odd tiers, a Supply crate on even ones, an Elite crate every 5th tier and a Legendary crate at tier 30. Claim one at a time or "Claim all". A "🎟 Tier N" chip on the home screen opens it and shows a red dot when rewards are waiting.
+- There is no paid tier: like everything else, crates here are earned by playing and never sold for real money. Progress is saved (and backed up to your Claude account on claude.ai).
