@@ -3223,7 +3223,7 @@ function placeDrums() {
 }
 function arenaPickups() {
   const st = Math.max(2, Math.floor(spawns.length / (WORLD_W / 420)));
-  return spawns.filter((_, j) => j % st === 0).map((s, j) => ({x: s.x + 12, y: s.y + 28, type: !online && j % 6 === 3 ? 'boost' : j % 2 ? 'ammo' : 'health', cd: 0})).concat((ARENA_MAP && ARENA_MAP.extraPickups || []).map(p => Object.assign({}, p)));
+  return spawns.filter((_, j) => j % st === 0).map((s, j) => ({x: s.x + 12, y: s.y + 28, type: !online && j % 6 === 3 ? 'boost' : !online && j % 8 === 5 ? 'riot' : j % 2 ? 'ammo' : 'health', cd: 0})).concat((ARENA_MAP && ARENA_MAP.extraPickups || []).map(p => Object.assign({}, p)));
 }
 function getModeMap(def) {
   if (!MODE_MAPS[def.key]) { const m = genTerrain(def.theme, def.seed, def.w, def.h, {}); const T = buildTerrain(m); m.spawns = T.spawns; MODE_MAPS[def.key] = m; }
@@ -4065,6 +4065,11 @@ const HEAD_K = 1.5, HEAD_H = 13;
 function headK(b, e, ey) { b.head = !!(b.hs && !e.isBoss && !e.obj && b.y < ey + HEAD_H && !(storyMode && b.owner !== player)); return b.head ? HEAD_K : 1; }
 function hit(e, dmg, owner, b) {
   if (e.shield > 0) return;
+  if (e.riot > 0 && b && b.life !== undefined && b.vx && Math.sign(b.vx) === -e.dir && !e.dead) {   // riot shield: stops bullets coming at your front
+    e.riot -= dmg; sparks(e.x + 12 + e.dir * 14, b.y, '#bfe6ff', 5); if (e === player) sfx('tink', e.x, e.y);
+    if (e.riot <= 0) { e.riot = 0; e.riotT = 0; if (e === player) addFloatText(e.x + 12, e.y - 8, 'SHIELD BROKEN', '#8fd3ff'); }
+    return;
+  }
   e.lastHitGun = !!(b && b.life !== undefined);
   if (weeklyMod('glass')) dmg *= 2;
   if (owner && owner.powT > 0) dmg *= 1.6;   // Power Boost
@@ -4116,6 +4121,11 @@ function drawMuzzleLights() {
   if (on) ctx.restore();
 }
 function drawPowerAuras() {
+  for (const e of ents) if (e.riot > 0 && !e.dead) {   // see-through riot shield held in front
+    const x = e.x + 12 + e.dir * 13, top = e.y + 2, a = .35 + .25 * Math.min(1, e.riot / 150);
+    ctx.save(); ctx.fillStyle = 'rgba(150,205,255,' + a.toFixed(3) + ')'; ctx.strokeStyle = 'rgba(225,242,255,.9)'; ctx.lineWidth = 1.5;
+    rrPath(x - 3, top, 6, 38, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(20,50,90,.7)'; ctx.fillRect(x - 2.2, top + 10, 4.4, 2); ctx.restore();
+  }
   if (SPECIAL && SPECIAL.drawWorld) SPECIAL.drawWorld();
   for (const e of ents) if (e.vip && !e.dead) {   // VIP: a gold star over the head
     const x = e.x + 12, y = e.y - 30 + Math.sin(time * 3) * 1.5; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = 'rgba(60,40,0,.9)'; ctx.lineWidth = 1.5; ctx.beginPath();
@@ -4254,6 +4264,7 @@ function applyInput(e, inp, dt) {
   }
   if (e.jumpCd > 0) e.jumpCd -= dt;
   if (e.powT > 0) e.powT = Math.max(0, e.powT - dt);
+  if (e.riotT > 0) { e.riotT -= dt; if (e.riotT <= 0) { e.riotT = 0; e.riot = 0; } }
   // rocket boots: strong, quick lift (a fall is caught fast), about 4 s of fuel, refills after a short pause - fast on the ground, steady in the air
   if (inp.thrust && e.fuel > 0) {
     const k = inp.thrustK || 1;
@@ -4640,8 +4651,9 @@ function update(dt) {
       if (pk.type === 'health') { if (e.hp >= 100) continue; ftxt = '+' + Math.round(Math.min(40, 100 - e.hp)) + ' HP'; e.hp = Math.min(100, e.hp + 40); }
       else if (pk.type === 'nade') { if ((e.nades || 0) >= 5) continue; e.nades = (e.nades || 0) + 1; ftxt = '+1 GRENADE'; }
       else if (pk.type === 'boost') { e.powT = 10; ftxt = 'POWER BOOST · 10s'; if (e === player) sfx('weapon'); }
+      else if (pk.type === 'riot') { e.riot = 150; e.riotT = 20; ftxt = 'RIOT SHIELD'; if (e === player) sfx('weapon'); }
       else { refillAmmo(e); ftxt = 'AMMO FULL'; }
-      pk.cd = pk.once ? 1e9 : pk.type === 'boost' ? 35 : 14; if (e === player) { sfx('pickup'); addFloatText(e.x + 12, e.y - 8, ftxt, pk.type === 'health' ? '#7ee0a0' : pk.type === 'boost' ? '#ff6b8a' : '#ffd23f'); } break;
+      pk.cd = pk.once ? 1e9 : pk.type === 'boost' || pk.type === 'riot' ? 35 : 14; if (e === player) { sfx('pickup'); addFloatText(e.x + 12, e.y - 8, ftxt, pk.type === 'health' ? '#7ee0a0' : pk.type === 'boost' ? '#ff6b8a' : pk.type === 'riot' ? '#8fd3ff' : '#ffd23f'); } break;
     }
   }
 
@@ -5626,10 +5638,13 @@ function render() {
   for (const pk of pickups) {
     if (pk.cd > 0) continue;
     const bob = Math.sin(time * 3 + pk.x) * 3;
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .2 * Math.sin(time * 4 + pk.x); ctx.drawImage(pk.type === 'health' || pk.type === 'boost' ? GLOW.red : GLOW.gold, pk.x - 30, pk.y + bob - 30, 60, 60); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .2 * Math.sin(time * 4 + pk.x); ctx.drawImage(pk.type === 'health' || pk.type === 'boost' ? GLOW.red : pk.type === 'riot' ? GLOW.cyan : GLOW.gold, pk.x - 30, pk.y + bob - 30, 60, 60); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (pk.type === 'health') {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pk.x, pk.y + bob, 13, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e53935'; ctx.fillRect(pk.x - 3, pk.y + bob - 8, 6, 16); ctx.fillRect(pk.x - 8, pk.y + bob - 3, 16, 6);
+    } else if (pk.type === 'riot') {   // Riot Shield: a blue shield
+      const y = pk.y + bob; ctx.fillStyle = 'rgba(120,190,255,.85)'; ctx.strokeStyle = '#e6f4ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pk.x, y - 13); ctx.lineTo(pk.x + 11, y - 8); ctx.lineTo(pk.x + 9, y + 5); ctx.quadraticCurveTo(pk.x + 5, y + 11, pk.x, y + 13); ctx.quadraticCurveTo(pk.x - 5, y + 11, pk.x - 9, y + 5); ctx.lineTo(pk.x - 11, y - 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#123a66'; ctx.fillRect(pk.x - 5, y - 2, 10, 3);
     } else if (pk.type === 'boost') {   // Power Boost: a red disc with a lightning bolt
       ctx.fillStyle = '#c4123f'; ctx.beginPath(); ctx.arc(pk.x, pk.y + bob, 13, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffd0da'; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#ffe66b'; ctx.beginPath(); const y = pk.y + bob; ctx.moveTo(pk.x + 2, y - 10); ctx.lineTo(pk.x - 6, y + 1); ctx.lineTo(pk.x - 1, y + 1); ctx.lineTo(pk.x - 3, y + 10); ctx.lineTo(pk.x + 6, y - 2); ctx.lineTo(pk.x + 1, y - 2); ctx.closePath(); ctx.fill();
